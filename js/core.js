@@ -50,6 +50,7 @@ function save() {
   catch { toast(tx('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.'), 6000); return false; }
   if (Cloud.session()) { Cloud.setMeta({ ...Cloud.meta(), dirty: Date.now() }); queueSync(); }
   newBadges();
+  if (typeof montre === 'function') montre(); // l'Apple Watch suit
   return true;
 }
 function newBadges() { // première fois : on mémorise sans rien annoncer
