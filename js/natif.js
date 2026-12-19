@@ -182,6 +182,7 @@ if (NATIF) {
   });
   Capacitor.addListener('App', 'backButton', () => { // Android
     if ($('#dlg').open) return $('#dlg').close();
+    if ($('#fete')) return $('#fete').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // une fête ouverte : retour la ferme
     const back = view.querySelector(`#pb, #fb, [aria-label="${tx('Retour')}"]`);
     if (back) return back.click();
     if (tab !== 'jour') return $('#tabs [data-tab="jour"]').click();
