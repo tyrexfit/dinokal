@@ -174,22 +174,24 @@ function natifBind() {
   sw('#matin', MATIN, 'Rappel de pesée activé', 'Rappel de pesée arrêté');
 }
 
-/* ---------- Apple Watch ---------- */
-/* La montre reçoit les chiffres du jour avec ses textes déjà traduits, et renvoie les pesées faites à la molette. */
+/* ---------- Apple Watch et widgets ---------- */
+/* La montre et les widgets de l'écran d'accueil reçoivent les chiffres du jour avec leurs textes déjà traduits.
+   Sur iPhone, un seul envoi sert aux deux ; la montre renvoie les pesées faites à la molette. */
 const montreOk = () => NATIF && OS === 'ios' && Capacitor.isPluginAvailable?.('Watch');
+const widgetOk = () => NATIF && OS === 'android' && Capacitor.isPluginAvailable?.('Widget');
 let montreT;
 function montre() {
-  if (!montreOk() || !state?.plan) return;
+  if (!(montreOk() || widgetOk()) || !state?.plan) return;
   clearTimeout(montreT);
   montreT = setTimeout(() => {
     const t = today(), en = state.entries, e = en[t] || {}, pl = Calc.dayPlan(state, t), pn = Calc.dayPlan(state, Calc.addDays(t, 1));
     const wd = Object.keys(en).filter(d => d <= t && Number.isFinite(en[d].w)).sort().pop() || null, st = Calc.friendStats(state, t).streak;
-    const data = { v: 1, d: t, u: imperial ? 'lb' : 'kg', k: Math.round(e.k || 0), kg: pl.kcal, p: Math.round(e.p || 0), pg: pl.p, s: e.s || 0, sg: pl.steps || 0,
+    const data = { v: 1, d: t, lc: document.documentElement.lang || 'fr', u: imperial ? 'lb' : 'kg', k: Math.round(e.k || 0), kg: pl.kcal, p: Math.round(e.p || 0), pg: pl.p, s: e.s || 0, sg: pl.steps || 0,
       kn: pn.kcal, pn: pn.p, w: wd ? en[wd].w : null, wd, a: Calc.avg7(en, t), st: st >= 2 ? txn(st, '{n} jour de suite', '{n} jours de suite') : null, zt: Number.isFinite(e.z) && e.z > 0 ? hours(e.z) : null,
       L: { today: tx('Aujourd’hui'), kcal: tx('kcal restantes'), over: tx('kcal au-dessus de l’objectif'), prot: tx('Protéines'), steps: tx('Pas'), sleep: tx('Sommeil'), wt: tx('Poids'),
         weigh: tx('Pesée'), save: tx('Enregistrer le poids'), saved: tx('Poids enregistré'), edit: tx('Modifier le poids'), avg: tx('Moyenne 7 jours'),
         rest: tx('Temps de repos'), go: tx('Série suivante !'), stop: tx('Arrêter'), restDone: tx('Repos terminé, place à la série suivante 💪') } };
-    nat('Watch', 'update', { json: JSON.stringify(data) }).catch(() => {});
+    nat(montreOk() ? 'Watch' : 'Widget', 'update', { json: JSON.stringify(data) }).catch(() => {});
   }, 600);
 }
 async function montrePull() { // pesées faites sur la montre, gardées par l'iPhone jusqu'ici
@@ -216,6 +218,7 @@ if (NATIF) {
     else { santeSync().catch(() => {}); montrePull().catch(() => {}); }
   });
   if (montreOk()) { Capacitor.addListener('Watch', 'weigh', () => montrePull().catch(() => {})); setTimeout(() => montrePull().catch(() => {}), 1500); }
+  else setTimeout(montre, 1500); // Android : les widgets ont les chiffres dès l'ouverture
   Capacitor.addListener('App', 'backButton', () => { // Android
     if ($('#dlg').open) return $('#dlg').close();
     if ($('#fete')) return $('#fete').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // une fête ouverte : retour la ferme
