@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Zapisano ważenie z zegarka",
   "{n} jour de suite": "{n} dzień z rzędu",
   "{n} jours de suite": {"one": "{n} dzień z rzędu", "few": "{n} dni z rzędu", "many": "{n} dni z rzędu", "other": "{n} dnia z rzędu"},
+  "Poids": "Waga",
 };

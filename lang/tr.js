@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Saatinden gelen tartım kaydedildi",
   "{n} jour de suite": "{n} gün üst üste",
   "{n} jours de suite": "{n} gün üst üste",
+  "Poids": "Kilo",
 };

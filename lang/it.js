@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Pesata dall’orologio salvata",
   "{n} jour de suite": "{n} giorno di fila",
   "{n} jours de suite": "{n} giorni di fila",
+  "Poids": "Peso",
 };

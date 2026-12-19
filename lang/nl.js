@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Weging van je horloge opgeslagen",
   "{n} jour de suite": "{n} dag op rij",
   "{n} jours de suite": "{n} dagen op rij",
+  "Poids": "Gewicht",
 };

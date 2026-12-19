@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Wiegen von deiner Watch gespeichert",
   "{n} jour de suite": "{n} Tag in Folge",
   "{n} jours de suite": "{n} Tage in Folge",
+  "Poids": "Gewicht",
 };

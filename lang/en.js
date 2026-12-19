@@ -1304,4 +1304,5 @@
   "Pesée de ta montre enregistrée": "Weigh-in from your watch saved",
   "{n} jour de suite": "{n}-day streak",
   "{n} jours de suite": "{n}-day streak",
+  "Poids": "Weight",
 };

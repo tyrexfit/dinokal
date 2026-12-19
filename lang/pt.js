@@ -1401,4 +1401,5 @@
   "Pesée de ta montre enregistrée": "Pesagem do relógio guardada",
   "{n} jour de suite": "{n} dia seguido",
   "{n} jours de suite": "{n} dias seguidos",
+  "Poids": "Peso",
 };
