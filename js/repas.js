@@ -33,7 +33,7 @@ const OFF_FIELDS = () => `product_name,product_name_${lang.slice(0, 2)},brands,n
 let offPays;
 const offCountry = () => offPays !== undefined ? offPays : (offPays = (() => {
   const r = (navigator.languages || [navigator.language]).map(l => /-([A-Za-z]{2})$/.exec(l || '')?.[1]?.toUpperCase()).find(Boolean)
-    || { fr: 'FR', 'fr-CA': 'CA', es: 'ES', pt: 'BR', de: 'DE', it: 'IT', nl: 'NL', pl: 'PL', tr: 'TR' }[lang];
+    || { fr: 'FR', 'fr-CA': 'CA', es: 'ES', 'es-MX': 'MX', pt: 'BR', de: 'DE', it: 'IT', nl: 'NL', pl: 'PL', tr: 'TR' }[lang];
   if (!r) return null;
   const x = { TR: 'turkey', CZ: 'czech-republic' }[r]; if (x) return 'en:' + x;
   try { return 'en:' + new Intl.DisplayNames(['en'], { type: 'region' }).of(r).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); } catch { return null; }
@@ -143,7 +143,7 @@ function foodView() {
         if (s.length >= 3 && hits.length < 3 && navigator.onLine) offAuto = setTimeout(() => $('#go')?.click(), 700);
       }
       h += `<div class="row" style="justify-content:center;gap:4px;flex-wrap:wrap"><button class="btn link" id="own" style="background:none;width:auto">${tx('Créer un aliment')}</button>${rd ? '' : `<button class="btn link" id="newrec" style="background:none;width:auto">${tx('Créer une recette')}</button>`}</div>`;
-      if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
+      if (s) h += `<p class="mut small" style="margin-top:8px">${tx('Aliments simples : table Ciqual de l’Anses. Marques : {off}, remplie par des bénévoles. Seul le mot cherché est envoyé.', { off: `<a href="https://${({ en: 'world', 'fr-CA': 'ca-fr', 'es-MX': 'mx', pt: 'br' })[lang] || lang}.openfoodfacts.org" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a>` })}</p>`;
       res.innerHTML = h;
       res.querySelectorAll('[data-h]').forEach(b => b.onclick = () => pick(hits[b.dataset.h]));
       res.querySelectorAll('[data-b]').forEach(b => b.onclick = () => pick(basics[b.dataset.b]));
@@ -173,7 +173,7 @@ function foodView() {
       if (!r.ok) throw new Error(r.status);
       // Les plus scannés d'abord (les produits connus), et parmi eux ceux vendus dans le pays de la personne
       const P = offCountry(), H = ((await r.json()).hits || []).sort((a, b) => !!b.countries?.includes(P) - !!a.countries?.includes(P));
-      const seen = new Set(), L = H.map(h => Calc.offItem(h, lang)).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
+      const seen = new Set(), L = H.map(h => Calc.offItem(h, lang.slice(0, 2))).filter(f => f && !seen.has(f.n + f.k) && seen.add(f.n + f.k)).slice(0, 15);
       if (!box.isConnected) return;
       if (!L.length) return fail(tx('Aucun produit avec des valeurs complètes. Essaie un autre nom, ou crée l’aliment avec son étiquette.'));
       box.innerHTML = `<h2>${tx('Marques')}</h2><section class="card list">${L.map((f, i) => pickRow(f, `data-o="${i}"`)).join('')}</section>`;
@@ -283,15 +283,15 @@ function foodView() {
       try {
         const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=${OFF_FIELDS()}`);
         if (!alive) return;
-        const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(r.status), f = j.status === 1 ? Calc.offItem(j.product, lang) : null;
+        const j = r.status === 404 ? {} : r.ok ? await r.json() : Promise.reject(r.status), f = j.status === 1 ? Calc.offItem(j.product, lang.slice(0, 2)) : null;
         if (f) return pick({ ...f, serv: f.g });
         msg(j.status === 1 ? tx('Ce produit est connu, mais ses valeurs sont incomplètes.') : tx('Le code {c} n’est pas dans la base.', { c: code }));
         // Le produit manque (ou ses valeurs) : on propose aussi de le compléter sur Open Food Facts, pour le prochain qui le scannera
-        const site = `https://${({ en: 'world', 'fr-CA': 'ca-fr', pt: 'br' })[lang] || lang}.openfoodfacts.org/cgi/product.pl?type=${j.status === 1 ? 'edit' : 'add'}&code=${code}`;
+        const site = `https://${({ en: 'world', 'fr-CA': 'ca-fr', 'es-MX': 'mx', pt: 'br' })[lang] || lang}.openfoodfacts.org/cgi/product.pl?type=${j.status === 1 ? 'edit' : 'add'}&code=${code}`;
         $('#sx').innerHTML = `<button type="button" class="btn" id="own" style="margin-top:12px">${tx('Créer l’aliment avec son étiquette')}</button>
           <a class="btn ghost" href="${site}" target="_blank" rel="noopener" style="margin-top:8px">${j.status === 1 ? tx('Le compléter sur Open Food Facts') : tx('L’ajouter à Open Food Facts')}</a>
           <p class="mut small" style="margin-top:6px;text-align:center">${tx('Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.')}</p>`;
-        $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: j.product?.['product_name_' + lang] || j.product?.product_name || '', g: 100, k: NaN, p: NaN } });
+        $('#own').onclick = () => leave({ v: 'item', q: food.q, own: true, it: { n: j.product?.['product_name_' + lang.slice(0, 2)] || j.product?.product_name || '', g: 100, k: NaN, p: NaN } });
       } catch { if (alive) msg(navigator.onLine ? tx('La base des produits ne répond pas. Réessaie.') : tx('Il faut internet pour chercher un produit.')); }
       finally { busy = false; if (alive) setTimeout(() => { if (alive && !busy) loop(); }, 2500); }
     }

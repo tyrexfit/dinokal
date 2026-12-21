@@ -38,7 +38,7 @@ const Cloud = (() => {
     CloudError, session,
     meta: () => read(META) || {},
     setMeta: m => write(META, m),
-    sendCode: (email, lang = 'fr') => call('/auth/v1/otp', { method: 'POST', body: { email, create_user: true, data: { lang } } }), // lang : langue de l'e-mail (gardée à la création du compte)
+    sendCode: (email, lang = 'fr') => call('/auth/v1/otp', { method: 'POST', body: { email, create_user: true, data: { lang: lang === 'es-MX' ? 'es' : lang } } }), // lang : langue de l'e-mail (gardée à la création du compte) ; l'e-mail espagnol sert aussi au Mexique
     async verify(email, code) {
       let d;
       try { d = await call('/auth/v1/verify', { method: 'POST', body: { type: 'email', email, token: code } }); }
@@ -75,7 +75,7 @@ const Cloud = (() => {
     stepStop: async () => call('/rest/v1/rpc/step_stop', { method: 'POST', token: await token(), body: {} }),
     stepsSince: async day => await call(`/rest/v1/palier_steps?select=day,steps&day=gte.${day}`, { token: await token() }) || [],
     /* Saisie rapide : la fonction « repas » découpe le texte en aliments + grammes (voir supabase/functions/repas). */
-    mealText: async (text, lang, image) => (await call('/functions/v1/repas', { method: 'POST', token: await token(), body: { text, lang, ...(image ? { image } : {}) } }))?.items || [],
+    mealText: async (text, lang, image) => (await call('/functions/v1/repas', { method: 'POST', token: await token(), body: { text, ...(lang === 'es-MX' ? { lang: 'es', v: lang } : { lang }), ...(image ? { image } : {}) } }))?.items || [],
     stepUrl: tok => `${BASE}/functions/v1/pas?t=${tok}&n=`,
     async deleteAccount() { await call('/rest/v1/rpc/delete_me', { method: 'POST', token: await token(), body: {} }); write(AUTH, null); write(META, null); }
   };

@@ -45,7 +45,7 @@ async function aboEssai(ent) {
   if (!(at > new Date())) return;
   const p = await nat('LocalNotifications', 'checkPermissions').catch(() => ({}));
   if (p.display !== 'granted') return;
-  await nat('LocalNotifications', 'schedule', { notifications: [{ id: ESSAI_ID, title: 'Dinokal Premium', body: tx('Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.', { s: STORE() }), schedule: { at, allowWhileIdle: true } }] });
+  await nat('LocalNotifications', 'schedule', { notifications: [{ id: ESSAI_ID, title: 'Dinokal Premium', body: tx('Ton essai gratuit se termine dans 2 jours. Pour ne rien payer, arrête-le dans les réglages de ton compte {s}.', { s: STORE() }), schedule: { at, allowWhileIdle: true }, isExactNotification: false }] });
 }
 /* Jours d'essai gratuit proposés par le store pour ce produit (0 s'il n'y en a pas). */
 const DAYS = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 };
