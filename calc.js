@@ -420,10 +420,11 @@ const Calc = (() => {
     const top = new Map(common.map((n, i) => [n, i]));
     return rows.map(([n, k, p, c, f]) => ({ n, k, p, ...(c == null ? {} : { c }), ...(f == null ? {} : { f }), t: norm([TAGS[n], LTAGS[n], n].filter(Boolean).join(' ')).split(' ').map(stem), b: top.has(n) ? 100 - top.get(n) / 10 + norm(n).split(' ').length : 0 }));
   };
+  const bare = s => norm(s).split(' ').filter(w => w && !STOP.includes(w)).map(stem).join(' '); // nom sans petits mots, pour comparer deux noms
   function searchFoods(index, query, limit = 12) {
     const q = norm(query).split(' ').filter(w => w && !['de', 'du', 'la', 'le', 'les', 'au', 'aux', 'a', 'd', 'l', 'et', 'en', 'del', 'el', 'los', 'las', 'y'].includes(w)).map(stem);
     if (!q.length) return [];
-    const out = [];
+    const out = [], whole = bare(query);
     for (const f of index) {
       let score = f.b - f.t.length;
       for (const w of q) {
@@ -431,7 +432,7 @@ const Calc = (() => {
         if (i < 0) { score = null; break; }
         score += (f.t[i] === w ? 20 : 0) + (i === 0 ? 15 : 0) - Math.min(i, 8);
       }
-      if (score !== null) out.push([score, f]);
+      if (score !== null) out.push([bare(f.n) === whole ? score + 40 : score, f]); // nom exact : devant (« cerveza » avant « cerveza sin alcohol »)
     }
     return out.sort((a, b) => b[0] - a[0] || a[1].n.length - b[1].n.length).slice(0, limit).map(x => x[1]);
   }
@@ -467,7 +468,7 @@ const Calc = (() => {
     const late = f => LATE.test(norm(f.n)) && !LATE.test(q);
     // « cuit », « grillé »… : le cru passe après ; le nom qui commence par le premier mot passe devant (« frites » avant le tacos aux frites)
     const cooked = /\b(cuit|grille|roti|poele|vapeur|bouilli|frit|cooked|grilled|roasted|baked|boiled|fried)/.test(q) && !/\b(cru|crue|raw)\b/.test(q);
-    const raw = f => cooked && /\b(cru|crue|raw)\b/.test(norm(f.n)), head = f => f.t[0].startsWith(words[0]) ? 0 : 1;
+    const raw = f => cooked && /\b(cru|crue|raw)\b/.test(norm(f.n)), whole = words.join(' '), head = f => bare(f.n) === whole ? -1 : f.t[0].startsWith(words[0]) ? 0 : 1;
     const odd = f => est && est.k > 0 && Math.abs(f.k - est.k) > 40 && (f.k / est.k > 1.8 || f.k / est.k < 0.55);
     const rank = f => (late(f) ? 8 : 0) + (odd(f) ? 4 : 0) + (raw(f) ? 2 : 0) + head(f);
     return L.map((f, i) => [rank(f), i, f]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]).slice(0, limit);

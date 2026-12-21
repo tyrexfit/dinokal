@@ -5,11 +5,13 @@
 /* Ajouter une langue : lang/xx.js (textes), foods-xx.js (aliments du pays), puis une ligne ici dans LANGS et LOCS.
    Le français et l'anglais ont leur code à part (tables Ciqual et USDA) ; les autres passent par lx() et les fichiers de la langue.
    Le québécois (fr-CA) est une variante : il garde le français et lang/fr-CA.js ne remplace que ce qui se dit autrement au Québec ;
-   ses aliments = table Ciqual + foods-fr-CA.js (plats d'ici, portions et mots d'ici). */
-const LANG = 'palier.lang', UNITS = 'palier.units', LANGS = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English', es: 'Español', pt: 'Português', de: 'Deutsch', it: 'Italiano', nl: 'Nederlands', pl: 'Polski', tr: 'Türkçe' };
-const LOCS = { fr: 'fr-FR', 'fr-CA': 'fr-CA', en: 'en-US', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL', tr: 'tr-TR' };
+   ses aliments = table Ciqual + foods-fr-CA.js (plats d'ici, portions et mots d'ici).
+   Le mexicain (es-MX) est une variante de l'espagnol : lang/es.js, puis lang/es-MX.js par-dessus ; sa liste d'aliments est complète (foods-es-MX.js).
+   Il sert aussi aux téléphones réglés en espagnol d'Amérique latine (es-419) ou des États-Unis (es-US). */
+const LANG = 'palier.lang', UNITS = 'palier.units', LANGS = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English', es: 'Español (España)', 'es-MX': 'Español (México)', pt: 'Português', de: 'Deutsch', it: 'Italiano', nl: 'Nederlands', pl: 'Polski', tr: 'Türkçe' };
+const LOCS = { fr: 'fr-FR', 'fr-CA': 'fr-CA', en: 'en-US', es: 'es-ES', 'es-MX': 'es-MX', pt: 'pt-BR', de: 'de-DE', it: 'it-IT', nl: 'nl-NL', pl: 'pl-PL', tr: 'tr-TR' };
 const navLang = () => (navigator.language || 'fr').toLowerCase();
-const navPick = () => { const n = navLang(), L = Object.keys(LANGS); return L.find(l => l.includes('-') && n.startsWith(l.toLowerCase())) || L.find(l => n.startsWith(l)); };
+const navPick = () => { const n = navLang().replace(/^es-(419|us)\b/, 'es-mx'), L = Object.keys(LANGS); return L.find(l => l.includes('-') && n.startsWith(l.toLowerCase())) || L.find(l => n.startsWith(l)); };
 let lang = localStorage.getItem(LANG) || navPick() || 'en';
 if (!LANGS[lang]) lang = 'fr';
 let imperial = (localStorage.getItem(UNITS) || (/^en-(us|lr)\b|^my\b/.test(navLang()) ? 'imperial' : 'metric')) === 'imperial';
@@ -19,11 +21,16 @@ const LOC = () => lang === 'fr' ? 'fr-FR' : navLang().startsWith(lang) ? navigat
 function langLoad() {
   document.documentElement.lang = lang;
   if (lang === 'fr') { DICT = {}; return Promise.resolve(); }
-  return new Promise(ok => {
-    const s = document.createElement('script'); s.src = `lang/${lang}.js`;
-    s.onload = () => { DICT = self.I18N?.[lang] || {}; ok(); };
-    s.onerror = () => { s.remove(); lang = 'fr'; DICT = {}; ok(); }; // fichier introuvable (hors ligne, premier lancement) : français
+  const file = l => new Promise(ok => {
+    const s = document.createElement('script'); s.src = `lang/${l}.js`;
+    s.onload = () => ok(self.I18N?.[l] || {});
+    s.onerror = () => { s.remove(); ok(null); };
     document.head.append(s);
+  });
+  // es-MX : l'espagnol d'abord, les mots du Mexique par-dessus ; s'il en manque un des deux, l'autre suffit
+  return Promise.all([lang === 'es-MX' ? file('es') : {}, file(lang)]).then(([base, own]) => {
+    if (own || (base && lang === 'es-MX')) DICT = { ...base, ...own };
+    else { lang = 'fr'; DICT = {}; } // fichier introuvable (hors ligne, premier lancement) : français
   });
 }
 const fill = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s;
