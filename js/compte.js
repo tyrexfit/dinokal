@@ -277,7 +277,8 @@ function infoView() {
       'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
       'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.',
       ...(NATIF ? [OS === 'ios' ? '<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.' : '<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.'] : []),
-      ...(NATIF ? ['<b>Ton âge</b> : seulement là où la loi l’exige, comme au Texas ou au Brésil, ton compte {m} dit à Dinokal si tu as 18 ans ou plus. Cette réponse sert uniquement à vérifier que l’appli est pour toi et ne quitte pas ton téléphone.'] : [])])}
+      ...(NATIF ? ['<b>Ton âge</b> : seulement là où la loi l’exige, comme au Texas ou au Brésil, ton compte {m} dit à Dinokal si tu as 18 ans ou plus. Cette réponse sert uniquement à vérifier que l’appli est pour toi et ne quitte pas ton téléphone.'] : []),
+      ...(CUISINE_L[lang] ? [CUISINE_L[lang][6]] : [])])}
     ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement avec les amis que tu as ajoutés, ton prénom, ton dino, tes pas de cette semaine et de la précédente, ton nombre de séances de la semaine et de trophées. Jamais ton poids, tes repas ni tes mesures.',
       '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
       '<b>Décrire ou prendre en photo un repas</b> : ton texte ou ta photo passe par le serveur Dinokal jusqu’à l’IA Claude d’Anthropic, qui renvoie la liste des aliments. Dinokal ne garde ni le texte ni la photo. Anthropic ne s’en sert pas pour entraîner son IA et les efface sous 30 jours.',
@@ -295,7 +296,7 @@ function infoView() {
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
     ${sec('Sources', [isFr() ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
-      'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
+      ...(CUISINE_L[lang] ? [CUISINE_L[lang][7]] : []), 'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
     <section class="card list" style="margin-top:12px"><button type="button" class="frow infol" data-info="calcul"><span>${tx('Comment c’est calculé')}</span><b aria-hidden="true">›</b></button></section>
     ${sec('Qui publie Dinokal', ['Dinokal est édité par une micro-entreprise française. Contact : {c}.',
       'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}

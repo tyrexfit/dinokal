@@ -135,7 +135,7 @@ self.Menu = (() => {
       let n = 0, po = 0, le = 0, ro = 0, ja = 0, oe = 0, av = null; const vu = new Map();
       S.forEach((id, i) => { const f = fiche[i].get(id); n += f.fixe; oe += f.oe; if (ev[i].t === 1) { po += f.po; le += f.le; ro += f.ro; ja += f.ja; if (av) { if (av.cle && av.cle === f.cle) n += 1.1; if (av.fec === f.fec) n += 1.2; } av = f; } vu.set(id, (vu.get(id) || 0) + 1); });
       for (const [id, x] of vu) if (x > 1) n += (R.get(id).t === 1 ? 5 : 2.5) * (x - 1) ** 1.5;
-      if (nPlats) { if (peuPo) n += 1.3 * Math.max(0, Math.round(2 * s) - po); if (peuLe) n += Math.max(0, Math.round(2 * s) - le); n += 3 * Math.max(0, ro / 650 - s) + 3 * Math.max(0, ja / 150 - s); }
+      if (nPlats) { if (peuPo) n += 1.3 * Math.max(0, Math.round(2 * s) - po); if (peuLe) n += Math.max(0, Math.round(2 * s) - le); n += 3 * Math.max(0, ro / 650 - s) + 8 * Math.max(0, ja / 150 - s); }
       n += 6 * Math.max(0, oe / 660 - s); // une douzaine d'œufs par semaine, pas beaucoup plus
       const c = caisse(S);
       return n + (o.vise === 'mini' ? c * 3 / q.pers : o.vise === 'libre' || !q.bud ? c * 0.03 / q.pers : 130 * Math.max(0, c / q.bud - 0.98) + 2 * c / q.bud);

@@ -156,7 +156,7 @@ rec: [
 {"id":"v14","t":1,"n":1,"p":6,"c":18,"e":"p","g":1,"i":[["colin",190,"p"],["quinoa",65,"c"],["courgette",250],["huile",13],["citron",15],["ail",4],["persil",5],["sel",0.8]]},
 {"id":"v15","t":1,"n":1,"p":6,"c":8,"e":"p","g":1,"i":[["tortilla",124,"c"],["hr",100],["emmental",30],["tomate",150],["skyr",90,"p"],["oignon",20],["cumin",1],["citron",5]]},
 {"id":"v16","t":1,"n":1,"p":6,"c":16,"e":"p","g":1,"i":[["riz",65,"c"],["oeuf",110,"p"],["jambon",80,"p"],["petitspois",120],["carotte",60],["oignon",40],["huile",7],["saucesoja",4]]},
-{"id":"v17","t":1,"n":1,"p":7,"c":10,"e":"f","g":1,"bloc":1,"i":[["tortilla",124],["mozza",60],["oeuf",110],["tomconc",100],["champi",90],["salade",40],["herbes",1]]},
+{"id":"v17","t":1,"n":1,"p":7,"c":10,"e":"f","g":1,"bloc":1,"i":[["tortilla",124],["mozza",50],["oeuf",110],["tomconc",100],["champi",90],["salade",40],["herbes",1]]},
 {"id":"v18","t":1,"n":1,"p":7,"c":15,"e":"p","g":2,"i":[["porc",150,"p"],["riz",65,"c"],["poivron",200],["oignon",50],["tomconc",100],["creme",40],["huile",6],["paprika",3],["ail",4],["sel",0.8]]},
 {"id":"v19","t":1,"n":1,"p":6,"c":16,"e":"p","g":1,"i":[["riz",60,"c"],["tofu",160,"p"],["petitspois",130],["carotte",80],["oignon",40],["huile",7],["saucesoja",12],["ail",4],["citron",5]]},
 {"id":"v20","t":1,"n":1,"p":8,"c":17,"e":"p","g":2,"i":[["oeuf",165,"p"],["pdt",230,"c"],["oignon",80],["huile",9],["tomate",150],["salade",40],["vinaigre",5],["sel",0.8]]},

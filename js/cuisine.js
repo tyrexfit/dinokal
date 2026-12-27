@@ -5,9 +5,11 @@
    Les réponses (budget, régime, allergies) restent sur le téléphone : ni compte, ni serveur.
    Les prix sont des moyennes : toujours affichés avec « ≈ », et la personne peut les corriger avec son ticket. */
 const CUISINE_K = 'palier.cuisine';
-/* Langues où les recettes sont écrites : bouton de Repas (nom, détail), chargement, panne, ligne de Repas (nom, bouton +). Ailleurs, rien ne s'affiche.
+/* Langues où les recettes sont écrites : bouton de Repas (nom, détail), chargement, panne, ligne de Repas (nom, bouton +), puis deux lignes de « Vie privée et infos » (js/compte.js). Ailleurs, rien ne s'affiche.
    Les autres textes de ces écrans sont en français dans le code (cx) et traduits dans recettes-xx.js (ui). */
-const CUISINE_L = { fr: ['Menu et courses', 'Des repas à ton budget, et la liste', 'Chargement des recettes…', 'Les recettes n’ont pas pu se charger. Vérifie ta connexion.', 'Au menu', 'Ajouter {n} à ma journée'] };
+const CUISINE_L = { fr: ['Menu et courses', 'Des repas à ton budget, et la liste', 'Chargement des recettes…', 'Les recettes n’ont pas pu se charger. Vérifie ta connexion.', 'Au menu', 'Ajouter {n} à ma journée',
+  '<b>Menu et courses</b> : ton budget, ton magasin et ce que tu ne manges pas restent sur ton téléphone. Le menu est calculé dessus, rien n’est envoyé.',
+  'Prix du menu : moyennes tirées de l’<b>Insee</b> et d’<b>Open Prices</b> (licence ODbL), où des bénévoles relèvent les prix en magasin.'] };
 const MENU_PREMIUM = false; // vrai : après un premier menu offert, les suivants sont réservés à Premium. Les recettes restent ouvertes à tous.
 let CU = null, CT = null, cuisineP = null, cuPort = new Map();
 const cuisineOk = () => !!CUISINE_L[lang] && !!state;
@@ -189,16 +191,18 @@ function cuPose(M, C) {
   return cuSave();
 }
 function cuFais(q, d0) {
-  const c = cu();
+  const c = cu(), t0 = Date.now();
   view.innerHTML = `<section class="empty" style="padding-top:22vh" role="status">${cuRex('')}<h1>${cx('Rex compose ton menu…')}</h1></section>`; scrollTo(0, 0);
   setTimeout(() => {
     // Les courses du dernier menu ont été faites : ce qui se garde n'est pas racheté
     if (c.menu) { const L = Menu.courses(c.menu, cuQ(), cuStock()).L; if (L.length && L.filter(x => c.pris[x.id]).length >= L.length / 2) c.stock = Menu.restes(c.menu, cuQ(), c.stock); c.vus = [...new Set(c.menu.ev.map(e => e.r))]; }
     const Q = { ...q, cal: c.cal || 1, fav: c.fav, non: c.non }, C = cuCible(q, d0), M = Menu.genere(Q, C, { graine: Math.random() * 2 ** 31 | 0, vus: c.vus, stock: c.stock });
     if (!M) { if (food) render(); return toast(cx('Trop peu de recettes pour tout ça à la fois : enlève un repas, ou une case de « Ce que tu ne manges pas ».'), 7000); }
-    c.q = q; c.d0 = d0; c.pris = {}; c.chez = {}; c.essai = 1; if (!cuPose(M, C)) return;
-    if (food?.v !== 'cuisine') return; // parti ailleurs pendant le calcul : le menu l'attend
-    food.z = null; food.o = 0; food.d = undefined; render(); dinoReact('eat', cx('Ton menu est prêt !'), true);
+    c.q = q; c.d0 = d0; c.pris = {}; c.chez = {}; c.essai = 1; cuPose(M, C);
+    setTimeout(() => { // calculé en un dixième de seconde : sans cette petite attente, l'écran d'avant ne serait qu'un éclair
+      if (food?.v !== 'cuisine') return; // parti ailleurs entre-temps : le menu l'attend
+      food.z = null; food.o = 0; food.d = undefined; render(); dinoReact('eat', cx('Ton menu est prêt !'), true);
+    }, Math.max(0, 700 - (Date.now() - t0)));
   }, 60);
 }
 
@@ -318,18 +322,20 @@ function cuTexte() {
 const CU_T = [[1, 'Plats'], [0, 'Petits-déj'], [3, 'Collations'], ['f', '★ Préférées']];
 const CU_F = { vite: ['15 min', r => r.p + r.c <= 15], prix: ['Petit prix', (r, p) => p <= (r.t === 1 ? 2.3 : r.t ? 0.9 : 1.4)], prot: ['Riche en protéines', (r, p, t) => t.p * 4 >= t.k * 0.29], vege: ['Végétarien', r => Menu.permis(r, { sans: ['vege'] })], vegan: ['Végan', r => Menu.permis(r, { sans: ['vegan'] })], four: ['Sans four', r => !r.e.includes('f')], froid: ['Sans cuisson', r => !r.c], gele: ['Se congèle', r => r.cg] };
 const sansAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase();
+/* Les mots où une recette se cherche : son titre, puis ses ingrédients et les autres noms qu'on leur donne (« steak », « poisson »). */
+const cuMots = r => { const s = CT.rec[r.id]; return s.mots ||= [sansAcc(s[0]), sansAcc([s[0], ...r.i.map(([id]) => `${CT.ing[id][0]} ${CT.syn?.[id] || ''}`)].join(' '))]; };
 function cuCarnet(el) {
   const c = cu(), q = cuQ(), f = food.f ??= { q: '', t: 1, on: [] };
   el.innerHTML = `<div class="field cu-q"><input id="cq" type="search" autocomplete="off" placeholder="${cx('Un plat, un ingrédient…')}" aria-label="${cx('Chercher une recette')}" value="${esc(f.q)}"></div>
     <div class="chips pkg" id="ctt">${CU_T.map(([k, n]) => `<button data-k="${k}" aria-pressed="${String(f.t) === String(k)}">${cx(n)}</button>`).join('')}</div>
     <div class="chips pkg" id="cff">${Object.entries(CU_F).map(([k, [n]]) => `<button data-k="${k}" aria-pressed="${f.on.includes(k)}">${cx(n)}</button>`).join('')}</div><p class="small mut" id="cnb" role="status" style="margin:12px 4px 8px"></p><section class="card list" id="cls"></section><p class="small mut" id="cca" style="margin:10px 4px 0"></p>`;
   const liste = () => {
-    const mots = sansAcc(f.q).split(/\s+/).filter(Boolean); let caches = 0;
-    const L = Menu.D.rec.filter(r => f.t === 'f' ? c.fav.includes(r.id) : r.t === f.t).map(r => { const i = cuPortion(r); return { r, t: Menu.total(i), e: Menu.cout(i, q) }; }).filter(x => f.on.every(k => CU_F[k][1](x.r, x.e, x.t)) && (!mots.length || (s => mots.every(m => s.includes(m)))(sansAcc([cuTit(x.r.id), ...x.r.i.map(y => CT.ing[y[0]][0])].join(' ')))))
-      .filter(x => { const ok = f.t === 'f' || Menu.permis(x.r, q); if (!ok) caches++; return ok; });
+    const mots = sansAcc(f.q).split(/\s+/).filter(Boolean).map(m => m.length > 4 ? m.replace(/(?:es|e|s|x)$/, '') : m), dans = s => mots.every(m => s.includes(m)); let caches = 0; // « hachée », « courgettes » : la fin du mot ne compte pas
+    const L = Menu.D.rec.filter(r => f.t === 'f' ? c.fav.includes(r.id) : r.t === f.t).map(r => { const i = cuPortion(r); return { r, t: Menu.total(i), e: Menu.cout(i, q) }; }).filter(x => f.on.every(k => CU_F[k][1](x.r, x.e, x.t)) && (!mots.length || dans(cuMots(x.r)[1])))
+      .filter(x => { const ok = f.t === 'f' || Menu.permis(x.r, q); if (!ok) caches++; return ok; }).sort((a, b) => mots.length ? dans(cuMots(b.r)[0]) - dans(cuMots(a.r)[0]) : 0);
     $('#cnb').textContent = L.length ? `${cxn(L.length, '{n} recette', '{n} recettes')}, ${cx('avec tes quantités')}` : '';
     $('#cls').hidden = !L.length; $('#cls').innerHTML = L.map(x => `<button class="frow cu-r" data-r="${x.r.id}">${cuPlat(x.r)}<span><b>${esc(cuTit(x.r.id))}</b><small>${cuDuree(x.r)} · ${nf(x.t.k)}${NB}kcal · ${tx('P')}${NB}${nf(x.t.p)}${NB}g</small></span><em>≈${NB}${eur(x.e, 2)}</em></button>`).join('');
-    $('#cca').textContent = !L.length ? f.t === 'f' && !c.fav.length ? cx('Touche l’étoile d’une recette pour la retrouver ici. Tes préférées passent aussi en premier dans tes menus.') : cx('Aucune recette ne correspond. Enlève un filtre.') : caches ? cxn(caches, '{n} recette cachée : elle contient ce que tu ne manges pas.', '{n} recettes cachées : elles contiennent ce que tu ne manges pas.') : '';
+    $('#cca').textContent = !L.length && !caches ? f.t === 'f' && !c.fav.length ? cx('Touche l’étoile d’une recette pour la retrouver ici. Tes préférées passent aussi en premier dans tes menus.') : cx('Aucune recette ne correspond. Enlève un filtre.') : caches ? cxn(caches, '{n} recette cachée : elle contient ce que tu ne manges pas.', '{n} recettes cachées : elles contiennent ce que tu ne manges pas.') : '';
     $('#cls').querySelectorAll('[data-r]').forEach(b => b.onclick = () => cuVa({ p: 'rec', r: b.dataset.r }));
   };
   const puces = (id, fn) => $(id).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; fn(b.dataset.k); $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', id === '#ctt' ? x === b : f.on.includes(x.dataset.k))); liste(); };
