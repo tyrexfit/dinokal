@@ -93,7 +93,7 @@ pd12: ['Porridge pomme-cannelle au soja', [
 'Ajoute {avoine} de flocons d’avoine et {soja} de boisson au soja. Mélange et remets 3 min. Surveille la fin : ça déborde vite.',
 'Laisse reposer 1 min, puis mélange avec {yaourtsoja} de yaourt au soja.',
 'Parsème de {amande} d’amandes concassées.'],
-'Prends un très grand bol, rempli à moitié : ça ne débordera pas.'],
+'Sans micro-ondes : tout se fait dans une petite casserole à feu doux, 8 min en remuant.'],
 pd13: ['Skyr, banane, fruits rouges et noix', [
 'Chauffe {fruitsr} de fruits rouges surgelés 1 min au micro-ondes, ou laisse-les décongeler au frigo la veille.',
 'Verse {skyr} de skyr dans un bol.',
@@ -107,10 +107,27 @@ pd14: ['Omelette tomate-feta et kiwi', [
 'Verse les œufs et laisse prendre 3 min, en ramenant les bords vers le centre.',
 'Parsème de feta, plie en deux et sers. Mange {kiwi} à côté.'],
 'Plie l’omelette quand le dessus est encore un peu humide : elle reste moelleuse.'],
+pd15: ['Tartines houmous-tomate et chocolat au soja', [
+'Fais griller {painc} de pain complet et étale {houmous} de houmous.',
+'Coupe {tomate} de tomate en tranches, pose-les dessus et poivre.',
+'Mélange {cacao} de cacao avec un peu de {soja} de boisson au soja, puis verse le reste. Bois-le froid, ou chauffé 1 min 30 au micro-ondes.'],
+'Le cacao se mélange mieux avec un fond de liquide d’abord : pas de grumeaux.'],
+pd16: ['Bol soja, banane et beurre de cacahuète', [
+'Verse {yaourtsoja} de yaourt au soja dans un bol et mélange avec {chia} de graines de chia.',
+'Laisse reposer 3 min : les graines gonflent et épaississent le yaourt.',
+'Coupe {banane} en rondelles et ajoute-les.',
+'Termine avec {cacahuete} de beurre de cacahuète.'],
+'Prends un yaourt au soja enrichi en calcium : c’est écrit sur le pot.'],
+pd17: ['Omelette aux petits pois et banane', [
+'Mets {petitspois} de petits pois surgelés dans une poêle avec 2 c. à soupe d’eau. Couvre et cuis 4 min à feu moyen, puis laisse l’eau s’évaporer.',
+'Bats {oeuf} avec {sel} de sel, {persil} de persil haché et du poivre.',
+'Ajoute {huile} d’huile dans la poêle et verse les œufs. Laisse prendre 3 min, en ramenant les bords vers le centre.',
+'Plie en deux et sers. Mange {banane} à côté.'],
+'Les petits pois surgelés sont cueillis et congelés le même jour : ils valent les frais.'],
 z1: ['Wraps thon, maïs et carottes', [
 'Égoutte {thon} de thon. Mélange-le avec {fromblanc} de fromage blanc, {citron} de jus de citron, {paprika} de paprika et du poivre.',
 'Ajoute {mais} de maïs rincé et égoutté et {carotte} de carottes râpées. Mélange.',
-'Passe {tortilla} 15 secondes au micro-ondes : ça se roule sans casser.',
+'Réchauffe {tortilla} 15 secondes au micro-ondes ou à la poêle : ça se roule sans casser.',
 'Répartis {salade} de salade et la garniture au centre. Rentre les côtés et roule bien serré.',
 'Coupe en biais et mange tout de suite, ou emballe pour midi.'],
 'Rincer le maïs enlève une bonne partie du sel. Même chose pour toutes les boîtes de légumes.'],
@@ -123,7 +140,7 @@ z2: ['Salade grecque aux pois chiches', [
 'Pas de sel dans la sauce : la feta en apporte assez.'],
 z3: ['Salade de lentilles, poulet et moutarde', [
 'Coupe {poulet} de poulet en lamelles d’un demi-centimètre. Étale-les dans une assiette creuse avec 2 c. à soupe d’eau.',
-'Couvre avec une autre assiette et cuis 4 min au micro-ondes à 800 W, en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Laisse reposer 1 min : le centre doit être bien blanc. Sinon, remets 1 min.',
+'Couvre avec une autre assiette et cuis 4 min au micro-ondes à 800 W, en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Laisse reposer 1 min : le centre doit être bien blanc. Sinon, remets 1 min. Sans micro-ondes : 6 min à la poêle.',
 'Rince {lentilles} de lentilles et égoutte-les bien.',
 'Dans un saladier, mélange {moutarde} de moutarde, {vinaigre} de vinaigre et {huile} d’huile : la sauce épaissit.',
 'Ajoute les lentilles, {carotte} de carottes râpées, {tomate} de tomates en dés et {oignon} d’oignon émincé.',
@@ -138,7 +155,7 @@ z4: ['Taboulé minute aux sardines', [
 'Garde les arêtes des sardines : elles sont tendres et pleines de calcium.'],
 z5: ['Sandwich complet poulet-crudités', [
 'Coupe {poulet} de poulet en lamelles d’un demi-centimètre. Étale-les dans une assiette creuse avec 2 c. à soupe d’eau.',
-'Couvre et cuis 4 min au micro-ondes à 800 W, en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Laisse reposer 1 min : le centre doit être bien blanc. Sinon, remets 1 min.',
+'Couvre et cuis 4 min au micro-ondes à 800 W, en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Laisse reposer 1 min : le centre doit être bien blanc. Sinon, remets 1 min. Sans micro-ondes : 6 min à la poêle.',
 'Mélange {skyr} de skyr, {moutarde} de moutarde et du poivre : c’est ta sauce.',
 'Fais griller {painc} de pain complet et étale la sauce dessus.',
 'Ajoute {salade} de salade, {tomate} de tomate en tranches, {carotte} de carottes râpées et le poulet égoutté.',
@@ -147,7 +164,7 @@ z5: ['Sandwich complet poulet-crudités', [
 z6: ['Wraps houmous et tofu fumé', [
 'Coupe {tofuf} de tofu fumé en bâtonnets. Il se mange tel quel, sans cuisson.',
 'Râpe {carotte} de carottes et coupe {concombre} de concombre en longs bâtonnets.',
-'Passe {tortilla} 15 secondes au micro-ondes : ça se roule sans casser.',
+'Réchauffe {tortilla} 15 secondes au micro-ondes ou à la poêle : ça se roule sans casser.',
 'Étale {houmous} de houmous, puis ajoute {salade} de salade, les légumes et le tofu.',
 'Arrose avec {citron} de jus de citron, poivre et roule bien serré.'],
 'Le houmous sert de colle : étale-le jusqu’au bord et le wrap ne s’ouvrira pas.'],
@@ -167,8 +184,8 @@ z8: ['Pommes de terre garnies au thon', [
 'Choisis des pommes de terre de la même taille : elles cuisent en même temps.'],
 z9: ['Bowl saumon, riz et avocat', [
 'Coupe {saumon} de saumon en gros cubes, sans la peau. Mets-les dans une assiette creuse avec {saucesoja} de sauce soja et {citron} de jus de citron.',
-'Couvre et cuis 2 min au micro-ondes à 600 W. Compte 1 min de plus par portion ajoutée. Le saumon doit se défaire en pétales.',
-'Réchauffe {rizmin} de riz précuit et {petitspois} de petits pois ensemble, 2 min à 800 W.',
+'Couvre et cuis 2 min au micro-ondes à 600 W. Compte 1 min de plus par portion ajoutée. Le saumon doit se défaire en pétales. Sans micro-ondes : 4 min à la poêle.',
+'Réchauffe {rizmin} de riz précuit et {petitspois} de petits pois ensemble, 2 min à 800 W, ou à la poêle avec un peu d’eau.',
 'Coupe {concombre} de concombre en rondelles et {avocat} en lamelles. Râpe {carotte} de carottes.',
 'Mets le riz dans un bol, range tout dessus et verse le jus du saumon.'],
 'Pas de riz en sachet ? Prends un reste de riz de la veille, gardé au frigo.'],
@@ -181,11 +198,56 @@ z10: ['Couscous minute pois chiches et feta', [
 'Garde la sauce à part si tu l’emportes : la semoule ne ramollit pas.'],
 z11: ['Vermicelles de riz au poulet, façon bo bun', [
 'Plonge {nouilles} de vermicelles de riz dans un saladier d’eau bouillante. Laisse 4 min, égoutte et passe sous l’eau froide.',
-'Coupe {poulet} de poulet en lamelles d’un demi-centimètre. Couvre et cuis 4 min au micro-ondes à 800 W avec la moitié de la sauce soja ({saucesoja} en tout), en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Le centre doit être bien blanc.',
+'Coupe {poulet} de poulet en lamelles d’un demi-centimètre. Couvre et cuis 4 min au micro-ondes à 800 W avec la moitié de la sauce soja ({saucesoja} en tout), en mélangeant à mi-cuisson (2 min de plus par portion ajoutée). Le centre doit être bien blanc. Sans micro-ondes : 6 min à la poêle.',
 'Râpe {carotte} de carottes, coupe {concombre} de concombre en bâtonnets et {salade} de salade en lanières.',
 'Pour la sauce, mélange {citron} de jus de citron, {miel} de miel, le reste de la sauce soja et 2 c. à soupe d’eau.',
 'Mets la salade au fond d’un bol, puis les vermicelles, les légumes et le poulet. Verse la sauce et parsème de {arachide} de cacahuètes concassées.'],
 'Quelques feuilles de menthe ou de coriandre, et on se croirait au restaurant.'],
+z12: ['Pâtes en une casserole, lentilles et épinards', [
+'Mets {pates} de pâtes dans une casserole avec {tomconc} de tomates concassées, {ail} d’ail haché, {herbes} d’herbes de Provence, {huile} d’huile et assez d’eau pour tout couvrir.',
+'Porte à ébullition et cuis 8 min à feu moyen, en remuant de temps en temps pour que rien n’accroche.',
+'Ajoute {epinard} d’épinards surgelés et {lentilles} de lentilles rincées. Cuis encore 4 min : les pâtes sont tendres et la sauce est épaisse.',
+'Hors du feu, mélange avec {emmental} d’emmental et du poivre.'],
+'S’il reste trop d’eau à la fin, monte le feu 1 min. S’il en manque, ajoute un demi-verre.'],
+z13: ['Pâtes au thon et petits pois, sauce citron', [
+'Fais bouillir une casserole d’eau et cuis {pates} de pâtes le temps écrit sur le paquet.',
+'Ajoute {petitspois} de petits pois surgelés dans la même eau pour les 4 dernières minutes.',
+'Dans un bol, mélange {fromblanc} de fromage blanc, {citron} de jus de citron, {moutarde} de moutarde et du poivre.',
+'Égoutte, remets dans la casserole hors du feu, ajoute {thon} de thon égoutté et la sauce. Mélange et mange tout de suite.'],
+'Tout cuit dans la même casserole : une seule chose à laver.'],
+z14: ['Omelette au fromage et carottes râpées', [
+'Râpe {carotte} de carottes. Mélange-les avec {citron} de jus de citron, la moitié de l’huile ({huile} en tout) et du poivre.',
+'Bats {oeuf} avec du poivre. Pas de sel : le fromage suffit.',
+'Chauffe le reste d’huile dans une poêle à feu moyen. Verse les œufs et laisse prendre 3 min, en ramenant les bords vers le centre.',
+'Parsème de {emmental} d’emmental, plie en deux et laisse 1 min.',
+'Sers avec les carottes et {painc} de pain complet.'],
+'Un des repas les moins chers du carnet, et il y a tout dedans.'],
+z15: ['Riz express, œufs et petits pois', [
+'Râpe {carotte} de carottes. Chauffe {huile} d’huile dans une grande poêle à feu vif.',
+'Fais sauter {petitspois} de petits pois surgelés et les carottes 4 min.',
+'Pousse les légumes sur un côté. Casse {oeuf} dans la place libre et brouille 1 min.',
+'Ajoute {rizmin} de riz précuit et {saucesoja} de sauce soja. Mélange 2 min, jusqu’à ce que tout soit bien chaud.'],
+'Un reste de riz de la veille, gardé au frigo, marche encore mieux que le sachet.'],
+z16: ['Soupe-repas pois chiches et semoule', [
+'Dans une casserole, mets {tomconc} de tomates concassées, {pchiche} de pois chiches rincés, {epinard} d’épinards surgelés, {ail} d’ail haché, {cumin} de cumin, {paprika} de paprika, {huile} d’huile et un grand verre d’eau par personne.',
+'Porte à ébullition et laisse mijoter 6 min.',
+'Verse {semoule} de semoule en pluie, mélange, coupe le feu et couvre 3 min : elle gonfle dans le bouillon.',
+'Ajoute {citron} de jus de citron et sers avec {skyr} de skyr au milieu.'],
+'Au micro-ondes : tout dans un grand saladier couvert, 7 min à 800 W, puis la semoule 3 min.'],
+z17: ['Taboulé complet pois chiches et soja', [
+'Verse {pst} de protéines de soja, {semoule} de semoule, {cumin} de cumin et {sel} de sel dans un saladier.',
+'Ajoute deux fois leur volume d’eau bouillante, mélange, couvre et laisse gonfler 10 min.',
+'Pendant ce temps, coupe {tomate} de tomates et {concombre} de concombre en petits dés. Hache {persil} de persil et rince {pchiche} de pois chiches.',
+'Égrène à la fourchette avec {citron} de jus de citron et {huile} d’huile d’olive.',
+'Ajoute les légumes et les pois chiches. Mélange, goûte et poivre.'],
+'Encore meilleur froid : prépare-le le soir pour le midi suivant.'],
+z18: ['Bol riz, haricots rouges et tofu fumé', [
+'Rince {hr} de haricots rouges et {mais} de maïs. Mets-les dans un bol avec {rizmin} de riz précuit.',
+'Couvre et réchauffe 2 min au micro-ondes à 800 W, ou 3 min à la poêle avec un peu d’eau.',
+'Râpe {carotte} de carottes et coupe {tofuf} de tofu fumé en dés : il se mange tel quel.',
+'Mélange {huile} d’huile, {citron} de jus de citron, {cumin} de cumin et du poivre pour la sauce.',
+'Pose les carottes et le tofu sur le riz, verse la sauce et mélange.'],
+'Envie de croustillant ? Fais dorer le tofu 3 min à la poêle.'],
 v1: ['Poulet, riz et brocolis, sauce soja-citron', [
 'Fais bouillir une casserole d’eau. Cuis {riz} de riz 11 min, ou le temps écrit sur le paquet, puis égoutte.',
 'Coupe {poulet} de poulet en dés de 2 cm et poivre-les. Hache {ail} d’ail.',
@@ -342,6 +404,28 @@ v20: ['Tortilla espagnole et salade de tomates', [
 'Pose une assiette sur la poêle, retourne d’un coup, fais glisser la tortilla dedans et cuis encore 2 min.',
 'Sers avec {tomate} de tomates, {salade} de salade et {vinaigre} de vinaigre.'],
 'Elle se mange aussi froide : parfaite dans la boîte de midi.'],
+v21: ['Pâtes crémeuses jambon-petits pois', [
+'Cuis {pates} de pâtes dans une casserole d’eau bouillante, le temps écrit sur le paquet.',
+'Ajoute {petitspois} de petits pois surgelés dans la même eau pour les 4 dernières minutes.',
+'Coupe {jambon} de jambon en lanières et hache {ail} d’ail. Fais-les dorer 2 min dans {huile} d’huile à feu moyen.',
+'Mélange {fraisl} de fromage frais, {fromblanc} de fromage blanc et du poivre avec 3 c. à soupe d’eau de cuisson.',
+'Égoutte les pâtes et les petits pois. Hors du feu, mélange tout avec {emmental} d’emmental.'],
+'Ajoute la sauce hors du feu : elle reste lisse et crémeuse.'],
+v22: ['Lentilles, carottes et œufs au plat', [
+'Coupe {carotte} de carottes en fines rondelles et émince {oignon} d’oignon.',
+'Chauffe la moitié de l’huile ({huile} en tout) dans une poêle à feu moyen. Ajoute les légumes et 3 c. à soupe d’eau, couvre et cuis 9 min.',
+'Ajoute {lentilles} de lentilles rincées, {cumin} de cumin, {moutarde} de moutarde et {vinaigre} de vinaigre. Mélange 3 min, puis mets dans l’assiette.',
+'Verse le reste d’huile dans la poêle à feu moyen. Casse {oeuf} et cuis 3 min : le blanc est pris, le jaune encore coulant.',
+'Pose les œufs sur les lentilles et poivre.'],
+'Perce le jaune sur les lentilles : ça fait la sauce.'],
+v23: ['Riz mexicain, haricots rouges et œufs', [
+'Cuis {riz} de riz 11 min dans de l’eau bouillante, puis égoutte.',
+'Coupe {poivron} de poivrons et {oignon} d’oignon en dés. Hache {ail} d’ail.',
+'Chauffe {huile} d’huile dans une grande poêle à feu vif. Fais revenir les légumes 5 min, puis ajoute l’ail, {cumin} de cumin et {paprika} de paprika, 30 secondes.',
+'Ajoute {tomconc} de tomates concassées, {hr} de haricots rouges rincés et {sel} de sel. Laisse mijoter 6 min.',
+'Creuse des petits trous et casse {oeuf} dedans. Couvre et cuis 5 min à feu doux : le blanc doit être pris.',
+'Sers sur le riz.'],
+'Un peu de piment ou quelques gouttes de tabasco, et c’est la fête.'],
 c1: ['Poulet, patates douces et brocolis au four', [
 'Préchauffe le four à {200C}. Coupe {patdouce} de patates douces en cubes de 2 cm, avec la peau bien lavée.',
 'Étale-les sur une plaque avec la moitié de l’huile d’olive ({huile} en tout) et la moitié du sel ({sel} en tout). Enfourne 12 min.',
@@ -542,6 +626,11 @@ k12: ['Houmous, carottes et pain complet', [
 'Coupe {carotte} de carottes en bâtonnets.',
 'Fais griller {painc} de pain complet et coupe-le en mouillettes.',
 'Trempe le tout dans {houmous} de houmous.'],
-'Le houmous ouvert se garde 3 jours au frigo.']
+'Le houmous ouvert se garde 3 jours au frigo.'],
+k13: ['Chocolat au soja et banane', [
+'Mélange {cacao} de cacao avec un fond de {soja} de boisson au soja, jusqu’à ce que ce soit lisse.',
+'Verse le reste et mélange. Froid en été, ou chauffé 2 min au micro-ondes ou à la casserole.',
+'Mange {banane} à côté, ou coupée dedans.'],
+'Le cacao non sucré est amer : la banane s’occupe du sucre.']
 }
 };
