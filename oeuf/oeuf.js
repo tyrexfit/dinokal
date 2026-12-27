@@ -114,6 +114,9 @@ const Oeuf = (() => {
   /* ce qui reste de coquille, redessiné par-dessus ce qui sort de l'œuf */
   const reste = m => { const p = new Path2D(); for (const q of cases) if (q.la) p.addPath(q.ch, m); return p; };
   function levre(c, o) { const m = new DOMMatrix().translate(o.x, o.y).rotate(o.a * 180 / Math.PI).scale(o.e * (1 + o.s * .55), o.e * (1 - o.s)).translate(o.trem ? o.trem * Math.sin(o.t * 91) : 0, 0); c.save(); c.clip(reste(m)); dessine(c, o); c.restore(); }
+  /* l'œuf ouvert en deux : le fond du bol, derrière ce qui en sort (la coquille qui reste est redessinée devant, avec levre) */
+  const DENTELE = Array.from({ length: 13 }, (_, i) => (i % 2 ? -1 : 1) * (5 + 3 * Math.sin(i * 2.3)));
+  function bol(c, o, y) { c.save(); c.translate(o.x, o.y); c.rotate(o.a); c.scale(o.e * (1 + o.s * .55), o.e * (1 - o.s)); c.clip(CONTOUR); const g = c.createLinearGradient(0, y - 12, 0, -10); const L = o.mue ? ['#3A2230', '#FFC23C', '#FF5A1F'] : ['#E9FBF3', o.coeur || '#CDF2E1', '#5FBF9A']; L.forEach((q, i) => g.addColorStop(i / 2, q)); c.fillStyle = g; c.beginPath(); DENTELE.forEach((d, i) => c.lineTo(-104 + i * 208 / 12, y + 4 + d)); c.lineTo(110, 10); c.lineTo(-110, 10); c.fill(); c.restore(); }
   function coupe(p, k) { let r = 0; const d = p.slice(1).map((q, i) => { const v = Math.hypot(q[0] - p[i][0], q[1] - p[i][1]); r += v; return v; }), o = [p[0]]; let reste = r * k; for (let i = 0; i < d.length; i++) { if (reste >= d[i]) { o.push(p[i + 1]); reste -= d[i]; continue; } const u = reste / d[i]; o.push([lerp(p[i][0], p[i + 1][0], u), lerp(p[i][1], p[i + 1][1], u)]); break; } return o; }
 
   /* ---------- les morceaux en l'air : ils tournent sur eux-mêmes, montrent leur dos, rebondissent, se couchent par terre ---------- */
@@ -155,5 +158,5 @@ const Oeuf = (() => {
       c.lineWidth = 1; c.lineJoin = 'round'; c.strokeStyle = p.mat ? 'rgba(255,255,255,.28)' : dos ? 'rgba(255,255,255,.8)' : 'rgba(228,250,240,.75)'; c.stroke(q.ch); c.restore();
     }
   }
-  return { HAUT, MATIERES, ombre, volume, peindre, decoupe, part, dessine, ouvertures, silhouettes, reste, levre, dedans, lache, eclat, avance, volent, facettes, vols, get cases() { return cases; }, CONTOUR };
+  return { HAUT, MATIERES, ombre, volume, peindre, decoupe, part, dessine, ouvertures, silhouettes, reste, levre, bol, dedans, lache, eclat, avance, volent, facettes, vols, get cases() { return cases; }, CONTOUR };
 })();

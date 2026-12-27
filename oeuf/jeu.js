@@ -1,4 +1,4 @@
-/* Le jeu : un œuf vert au milieu. On tape dessus, il se fissure là où on touche. Quand il s'ouvre, les cartes en sortent ; à partir de Fossile, c'est le personnage lui-même qui en sort, en grand, et les cartes viennent après. L'ouverture change avec la rareté. */
+/* Le jeu : un œuf vert au milieu. On tape dessus, il se fissure là où on touche. Quand il s'ouvre, une carte en sort ; à partir de Fossile, c'est le personnage lui-même qui en sort, en grand, et sa carte vient après. L'ouverture et le décor (decors.js) changent avec la rareté. */
 if (pont) {
   const $ = i => document.getElementById(i), W = 390, tel = $('tel'), scene = $('scene'), e = Fx.e;
   const lerp = (a, b, k) => a + (b - a) * k, borne = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), hasard = (a, b) => a + Math.random() * (b - a);
@@ -33,19 +33,20 @@ if (pont) {
 
   /* ---------- l'œuf ---------- */
   const oeuf = {}, milieu = () => oeuf.y - 108 * oeuf.e; let foyer = 0;      // foyer = la hauteur d'où partent les faisceaux une fois l'œuf ouvert
-  function neuf() { Oeuf.decoupe(); Object.assign(oeuf, { x: 195, y: SOL, a: 0, va: 0, e: E0, s: 0, vs: 0, t: 0, trem: 0, lum: 0, lueur: null, coeur: '#fff', sources: [], mue: 0, vu: 1, ombre: 1, coups: 0, pouls: 0 }); niveau = 0; }
+  function neuf() { Oeuf.decoupe(); Object.assign(oeuf, { x: 195, y: SOL, a: 0, va: 0, e: E0, s: 0, vs: 0, t: 0, trem: 0, lum: 0, lueur: null, coeur: '#fff', sources: [], mue: 0, vu: 1, ombre: 1, coups: 0, pouls: 0, bol: 0 }); niveau = 0; }
   const LUMIERES = [null, ['#FFE3A8', '#FFFDF4'], ['#FFAE17', '#FFF3CF'], ['#3F7FE8', '#E3EEFF'], ['#B98CFF', '#FFFFFF'], ['#FF5A1F', '#FFE08A'], ['#FF8A24', '#FFE9B0'], ['#FF5FA0', '#FFFFFF'], ['#FF3A1A', '#FFB08A']];
   /* le fond aussi change à chaque cran : une seule couleur, assez profonde pour que la lumière se voie vraiment */
   const TEINTES = [null, '#0E5B43', '#C66A17', '#2450B8', '#5A31B0', '#9C2618', '#1B1057', '#120A3E', '#0B0614'];
   /* combien de crans : trois coups de fissures, puis la lumière monte, deux raretés à la fois ; huit coups au plus */
   const crans = n => { const l = []; for (let i = n; i > 0; i -= 2) l.unshift(i); return l; };
-  let main = null, dernierCoup = 0, niveau = 0; const enFile = [], der = () => main[main.length - 1];      // enFile : deux tapes très rapprochées, la seconde attend son tour, elle n'est jamais perdue
+  let main = null, dernierCoup = 0, niveau = 0, chapeau = null;      // main = la carte de cet œuf ; chapeau = le haut de la coquille, quand il s'ouvre d'un bloc (Os)
+  const enFile = [], der = () => main;      // enFile : deux tapes très rapprochées, la seconde attend son tour, elle n'est jamais perdue
   /* ce qu'on entend : d'abord la coquille qui craque, puis, plus c'est rare, plus ça craque, plus c'est long et plus c'est lourd */
   const craque = (n, L) => Son.craque(L ? { n: 4 + 2 * L, d: .1 + .055 * L, r: 1.1 - .055 * L, v: .72 + .035 * L, gros: L < 2 ? 0 : .14 + .1 * L, poids: L < 3 ? 0 : .08 + .1 * L } : { n: 1 + n, d: .025 + .03 * n, r: 1.22 - .05 * n, v: .5 + .08 * n });
   const casse = L => { Fx.rayons(der().n, 1); Son.epique(der().n, 1); Son.craque({ n: 8 + 2 * L, d: .16 + .045 * L, r: 1 - .045 * L, v: 1, gros: .35 + .08 * L, poids: .3 + .09 * L }); Son.joue('pluie', .28 + .05 * L, 1.15 - .05 * L, .09); vibre([30, 25, 40 + 20 * L]); coupCam(.3 + .1 * L); };
   /* un coup : l'œuf s'écrase, penche du côté opposé, et se fissure sous le doigt ; les fissures avancent par à-coups, sur chaque craquement qu'on entend */
   function coup(px, py) {
-    if (T - dernierCoup < .07) { if (enFile.length < 3) enFile.push([px, py]); return; } dernierCoup = T; if (!oeuf.coups) { oeuf.coups = .5; main = tirage(pont.force()); if (!pont.ouvert(main.filter(s => !s.q).map(s => s.id), main.reduce((a, c) => a + (c.q || c.double || 0), 0))) { main = null; oeuf.coups = 0; pont.ferme(); return; } montre(); }
+    if (T - dernierCoup < .07) { if (enFile.length < 3) enFile.push([px, py]); return; } dernierCoup = T; if (!oeuf.coups) { oeuf.coups = .5; main = tirage(pont.force()); if (!pont.ouvert([main.id], main.double || 0)) { main = null; oeuf.coups = 0; pont.ferme(); return; } montre(); }
     let x = (px - oeuf.x) / oeuf.e, y = (py - oeuf.y) / oeuf.e; for (let i = 0; i < 40 && !Oeuf.dedans(x, y, .86); i++) { x *= .93; y = lerp(y, -112, .07); }
     if (oeuf.coups < 1) Oeuf.decoupe(21, [x, y]);
     const n = oeuf.coups = Math.floor(oeuf.coups + 1), l = crans(der().n), L = l[n - 4] || 0; oeuf.va -= x / 100 * 1.5 + hasard(-.25, .25); oeuf.vs += 2.3 + .35 * Math.min(n, 6); coupCam(.12 + .035 * n); vibre(12 + 5 * n);
@@ -67,7 +68,7 @@ if (pont) {
   /* ---------- les cartes ---------- */
   const cartes = new Set(), souris = { x: 0, y: 0 };
   class Carte {
-    constructor(s, o = {}) { Object.assign(this, { s, x: 195, y: H / 2, e: 1, rx: 0, ry: 0, rz: 0, libre: 0, z: 5 }, o); const d = this.el = document.createElement('div'); d.className = 'carte'; d.innerHTML = `<div class="face"><div class="dessin"></div></div><div class="dos">${DOS_CARTE}</div>`; $('cartes').append(d); cartes.add(this); this.montre(this.cache); this.place(); }
+    constructor(s, o = {}) { Object.assign(this, { s, x: 195, y: H / 2, e: 1, rx: 0, ry: 0, rz: 0, libre: 0, z: 5 }, o); const d = this.el = document.createElement('div'); d.className = 'carte'; d.innerHTML = `<div class="face"><div class="dessin"></div></div><div class="dos">${DOS_CARTE()}</div>`; $('cartes').append(d); cartes.add(this); this.montre(this.cache); this.place(); }
     montre(cache) { this.el.querySelector('.dessin').innerHTML = face(this.s, cache); if (!cache && this.s.nom) { this.el.setAttribute('role', 'img'); this.el.setAttribute('aria-label', this.s.nom); } this.cache = cache; this.perso = this.el.querySelector('.perso'); this.uid = 'v' + nCarte; this.vie = null; }
     place() {
       const l = Fx.calme ? 0 : this.libre, s = this.el.style, tour = this.ry + l * (4 * Math.sin(T * .9) + souris.x * 14); s.zIndex = this.z; s.transform = `translate(${this.x.toFixed(2)}px,${(this.y + l * 4 * Math.sin(T * 1.5)).toFixed(2)}px) perspective(1100px) rotateZ(${(this.rz + l * .8 * Math.sin(T * 1.1)).toFixed(2)}deg) rotateX(${(this.rx + l * (2.5 * Math.sin(T * 1.4) - souris.y * 11)).toFixed(2)}deg) rotateY(${tour.toFixed(2)}deg) scale(${this.e.toFixed(4)})`;
@@ -84,14 +85,8 @@ if (pont) {
   }
   /* où poser la grande carte : sous le mot et sa chance, sans rien toucher en bas, même sur un petit écran */
   const loge = (mot, bas, y, max = 1) => { const h = mot + 118, e = borne((H - bas - h) / 360, .55, max); foyer = Math.max(y, h + 180 * e); return [foyer, e]; };
-  /* les deux petites cartes, en bas : assez grandes pour voir ce qu'on a gagné */
-  const BAS = () => H < 720 ? { e: .2, y: 82 + M1, dx: 33 } : { e: .29, y: 106 + M1, dx: 46 };
-  /* les cartes montent de l'œuf, de dos, l'une derrière l'autre. Les deux petites glissent de dessous et se retournent ; la dernière reste, seule */
-  async function trio(cy, e1, y0 = milieu(), d = .46) {
-    const l = main.map((s, i) => new Carte(s, { x: 195, y: y0, e: .06, ry: 180, z: i == main.length - 1 ? 7 : 6 })), c = l.pop(), B = BAS(); Son.joue('carte', .7, .9);
-    await va(d, k => { c.y = lerp(y0, cy, k); c.e = lerp(.06, e1, k); l.forEach((m, i) => { const a = i ? 1 : -1; m.x = 195 + a * 9 * k * e1; m.y = lerp(y0, cy + 5 * e1, k); m.e = lerp(.06, e1 * .94, k); m.rz = a * 3.5 * k; }); }, vif);
-    l.forEach((m, i) => { const a = i ? 1 : -1, { x, y, e: e2, rz } = m; attends(.06 * i).then(() => { Son.joue('carte', .5, 1.15, 0, a * .3); return va(.4, k => { m.ry = 180 * (1 - k); m.x = lerp(x, 195 + a * B.dx, k); m.y = lerp(y, H - B.y, k); m.e = lerp(e2, B.e, k); m.rz = rz * (1 - k); }, doux); }); }); await attends(.2); return c;
-  }
+  /* la carte monte de l'œuf, de dos, et s'arrête au milieu */
+  async function monteCarte(cy, e1, y0 = milieu(), d = .46) { const c = new Carte(main, { x: 195, y: y0, e: .06, ry: 180, z: 7 }); Son.joue('carte', .7, .9); await va(d, k => { c.y = lerp(y0, cy, k); c.e = lerp(.06, e1, k); c.rz = -7 * Math.sin(Math.PI * k); }, vif); return c; }
   /* la dernière se retourne une seule fois, avec du poids */
   async function retourne(c, d = .44) { const { e: e1, y } = c; Son.joue('carte', .8, .8); Son.decouvre(der().n, d * .5); await va(d, (k, q) => { c.ry = 180 * (1 - k); c.e = e1 * (1 + .1 * Math.sin(Math.PI * q)); c.y = y - 14 * Math.sin(Math.PI * q); }, doux); c.ry = 0; c.e = e1; c.y = y; Son.joue('poids', .2); va(.6, k => { c.libre = k; }); }
 
@@ -123,38 +118,64 @@ if (pont) {
   /* ---------- les neuf ouvertures ---------- */
   /* toute la coquille part en morceaux : du centre vers l'extérieur, chacun à sa vitesse */
   function brise(v, haut = 260, plus = () => ({}), pose = false) { for (const p of Oeuf.vols) if (!pose) Object.assign(p, { libre: H + 160, g: 1900, pose: 0, plat: 0, devant: false, vy: Math.min(p.vy, -60) }); else p.devant = false; for (const q of Oeuf.cases) { if (!q.la) continue; const dx = q.x, dy = q.y + 112, L = Math.hypot(dx, dy) || 1, k = v * hasard(.65, 1.15); Oeuf.lache(q, oeuf, { vx: dx / L * k + hasard(-30, 30), vy: dy / L * k * .8 - haut * hasard(.7, 1.2), vz: hasard(-.1, .35), bruit: tinte, libre: pose ? 0 : H + 160, ...plus(q, dx / L, dy / L) }); } oeuf.vu = 0; }
-  const place = (n, y = .5) => loge(tete() - 34, (H < 720 ? 132 : 172) + M1, H * y, n > 3 ? .94 : 1);
+  const place = (n, y = .5) => loge(tete() - 34, (H < 720 ? 132 : 172) + M1, H * y, .94);
+  /* le sol des décors : juste au-dessus du texte du bas pour une carte, sous les pieds du personnage à partir de Fossile */
+  const BASD = (perso = 0) => H - M1 - (perso ? H < 720 ? 76 : 104 : H < 720 ? 48 : 58), decor = (n, o = {}) => Decor.pose(n, { sol: BASD(n > 2), petit: H < 720, ...o });
+  /* les miettes des premiers coups disparaissent quand le sol change de place */
+  const balaie = () => { for (const p of Oeuf.vols) if (!p.libre) { p.reste = 0; if (p.t > .12) p.pose = 1; } };
+  const roule = x => Son.joue('c' + (1 + Math.floor(Math.random() * 8)), hasard(.12, .26), hasard(.55, .8), 0, borne((x - 195) / 195, -1));
 
-  /* 1. Caillou : la coquille s'écroule sur place, sans éclat */
-  async function finCaillou() { const [cy, e1] = place(0); Son.epique(0, 1); Son.craque({ n: 6, d: .22, r: .95, v: .8 }); Son.joue('pluie', .4, 1, .05); coupCam(.25); brise(70, 60, q => ({ attente: borne((q.y + 236) / 236) * .14 + hasard(0, .06), g: 1500, vph: hasard(-2.5, 2.5), vz: 0, devant: false, reste: hasard(.15, .5) }), true); await attends(.14); dis(tx(NIVEAUX[0].nom), 'var(--mut)'); const c = await trio(cy, e1); await retourne(c); return c; }
-  /* 2. Os : ça s'ouvre d'un coup sec */
-  async function finOs() { const [cy, e1] = place(1); casse(1); brise(380, 330); await attends(.05); const c = await trio(cy, e1); await retourne(c); return c; }
-  /* 3. Ambre : les morceaux s'arrêtent presque en l'air, comme pris dans l'ambre, puis tombent */
-  async function finAmbre() { const [cy, e1] = place(2); casse(2); brise(560, 420, () => ({ vph: hasard(-4, 4) })); await attends(.07); ralenti(.14, .34); const c = await trio(cy, e1); await retourne(c); return c; }
-  /* 4. Fossile : les morceaux restent suspendus et tournent lentement autour de la carte, puis retombent tous ensemble */
-  async function finFossile() {
-    foyer = H * .5; casse(3); const debut = T, y0 = milieu(), pris = []; Fx.teinte('#A9C9FF');
-    brise(0, 0, (q, dx, dy) => { const a0 = Math.atan2(dy, dx), R = hasard(22, 52), t0 = hasard(0, .1), f = hasard(0, 6); return { devant: false, vth: hasard(-.5, .5), vph: 0, suit: p => { const u = T - debut - t0, k = sort(borne(u / .6)), a = a0 + .4 * u, co = Math.cos(a), si = Math.sin(a), L = 128 + R * 1.2; p.x = lerp(195 + q.x * E0, 195 + L * co, k); p.y = lerp(oeuf.y + q.y * E0, lerp(y0, H * .47, k) + 1.35 * L * si + 5 * Math.sin(u * 2 + f), k); p.z = lerp(1, .74, k); p.ph = .75 * Math.sin(u * 1.4 + f) * k; } }; });
-    pris.push(...Oeuf.vols.filter(p => p.suit)); await attends(.16); await geant({ y0, chutes: () => { Son.joue('pluie', .35, .9); for (const p of pris) Object.assign(p, { suit: null, vx: (p.x - 195) * .7, vy: hasard(-160, -40), vph: hasard(-5, 5), libre: H + 160 }); } });
+  /* 1. Caillou : la coquille s'écroule en éboulis, la poussière se lève, et la carte sort du tas */
+  async function finCaillou() {
+    balaie(); const [cy, e1] = place(0), d = decor(0), S = d.sol, y0 = milieu(); Son.epique(0, 1); Son.craque({ n: 7, d: .26, r: .9, v: .8 }); Son.joue('pluie', .5, .9, .05); Son.joue('gros', .25, .8, .28); coupCam(.25); vibre([20, 40, 30]);
+    brise(70, 60, q => ({ attente: borne((q.y + 236) / 236) * .12 + hasard(0, .05), g: 1900, vx: q.x * hasard(.6, 1.7), vph: hasard(-2.5, 2.5), vz: 0, devant: false, sol: S + hasard(-10, 6), reste: 30 }), true); Decor.eboulis({ y: y0, sol: S, petit: d.petit, bruit: x => { roule(x); coupCam(.03); } }); d.retard = .3;
+    await attends(.22); dis(tx(NIVEAUX[0].nom), 'var(--mut)'); const c = await monteCarte(cy, e1, y0); await retourne(c);
   }
-  /* 5. Cristal : un silence, puis la coquille éclate au ralenti et les éclats passent devant nous */
+  /* 2. Os : le haut saute d'un seul bloc, comme un chapeau, et retombe sur la carte. Le bas reste un bol, les os en sortent */
+  async function finOs() {
+    balaie(); const [cy, e1] = place(1), d = decor(1), S = d.sol, yc = -124, y0 = oeuf.y; casse(1); const eB = Math.min(E0, borne((S - cy - 180 * e1 - 10) / 126, .5, 1)), chap = { x: 195, y: y0 + yc * E0, a: 0, e: E0, c: null }; chapeau = chap;
+    for (const q of Oeuf.cases) q.la = 1; for (const q of Oeuf.cases) if (q.y < yc + 6) { const p = Oeuf.lache(q, oeuf, { vth: 0, vph: 0, devant: true, chap: 1, suit: p => { const co = Math.cos(chap.a), si = Math.sin(chap.a), X = q.x * chap.e, Y = (q.y - yc) * chap.e; p.x = chap.x + X * co - Y * si; p.y = chap.y + X * si + Y * co; p.e = chap.e; p.th = chap.a; p.ph = 0; p.z = 1; } }); p.ph = 0; }
+    oeuf.bol = yc; oeuf.vs += 3; Decor.osselets({ y: y0 - 110 * E0, sol: S, bruit: p => { if (p.vy > 210) roule(p.x); } });
+    /* le chapeau : il file en l'air en tournant, attend son tour, et retombe de travers */
+    va(.34, k => { chap.y = lerp(y0 + yc * E0, -150, k); chap.x = 195 + 40 * k; chap.a = 2.6 * k; }, sort); va(.42, k => { oeuf.y = lerp(y0, S + 2, k); oeuf.e = lerp(E0, eB, k); }, doux);
+    await attends(.05); const c = await monteCarte(cy, e1, y0 - 80 * E0); await retourne(c); if (H < 720) dis(''); chap.e = E0 * .74; const but = () => c.y - 180 * c.e + 5;
+    await va(.24, k => { chap.x = lerp(255, 150, k); chap.y = lerp(-130, but(), k); chap.a = lerp(1.6, -.13, k); }, k => k * k); Son.pose('oeuf', 1.4); roule(150); coupCam(.12); vibre(14); chap.c = c; const y1 = c.y; await va(.3, k => { c.y = y1 + 13 * Math.sin(Math.PI * Math.min(1, k * 1.25)) * (1 - k); }); c.y = y1;
+  }
+  /* 3. Ambre : la résine coule d'en haut. Elle prend la carte et tous les morceaux en plein vol, comme un insecte dans l'ambre, puis elle casse */
+  async function finAmbre() {
+    balaie(); const [cy, e1] = place(2), d = decor(2), y0 = milieu(); casse(2); va(1.1, k => { d.k = k; }); brise(610, 380, () => ({ vph: hasard(-4, 4), vz: 0, devant: false })); const monte = monteCarte(cy, e1, y0); await attends(.13);
+    const pris = Oeuf.vols.filter(p => !p.petit).map(p => [p, p.vx, p.vy, p.vph, p.vth]); for (const [p] of pris) { p.vph = p.vth = 0; const { x, y } = p, dx = x - 195, dy = y - y0, L = Math.hypot(dx, dy) || 1, X = 195 + dx / L * Math.min(L * 1.12, 158), Y = cy + dy / L * Math.min(L * 1.3, 214), t0 = T; p.suit = p => { const k = sort(borne((T - t0) / .4)); p.x = lerp(x, X, k); p.y = lerp(y, Y, k); }; }
+    const fente = (...l) => l, g = d.goutte = { x: 195, y: cy, a: 178, b: 180 * e1 + 46, k: 0, dur: 0, fend: 0, fentes: [fente([-.1, -1.05], [.02, -.62], [-.16, -.3], [.06, 0], [-.08, .42], [.1, .74], [0, 1.05]), fente([.06, 0], [.4, -.14], [.66, .1], [1.05, 0]), fente([-.16, -.3], [-.5, -.42], [-.72, -.24], [-1.05, -.36]), fente([-.08, .42], [-.42, .5], [-.6, .72], [-1, .8])] };
+    Son.joue('m-eau', .3, .62); await va(.42, k => { g.k = k; }); va(.16, k => { g.dur = k; }); await monte; await attends(.14); Son.craque({ n: 6, d: .14, r: 1.15, v: .7 }); vibre(16); await va(.18, k => { g.fend = k; }, doux); await attends(.05);
+    Decor.casseGoutte(() => { Son.joue('cristal', .22, .9); Son.craque({ n: 9, d: .16, r: 1, v: .8, gros: .4 }); Son.joue('pluie', .4, 1.1, .1); }); coupCam(.34); vibre([30, 25, 50]); for (const [p, vx, vy, vph, vth] of pris) Object.assign(p, { suit: null, vx: vx * .7, vy: vy * .5 - 120, vph, vth, libre: H + 160 }); await retourne([...cartes].pop());
+  }
+  /* 4. Fossile : la terre monte et recouvre l'œuf, couche après couche, comme des millions d'années. Puis tout s'ouvre, et les morceaux restent suspendus autour de lui avant de retomber ensemble */
+  async function finFossile() {
+    const d = decor(3), n = d.l.length; foyer = H * .5; Fx.eteins(5); dis(); for (let i = 0; i < n; i++) { attends(.03 + i * .125).then(() => { Son.joue('poids', .3 + .06 * i, 1.25 - .09 * i); Son.joue('pluie', .16, .7); coupCam(.1 + .03 * i); vibre(14 + 4 * i); }); } await va(.74, k => { d.monte = k; }); oeuf.vu = 0; for (const p of Oeuf.vols) p.reste = 0;
+    await attends(.2); Son.craque({ n: 9, d: .2, r: .8, v: .7, gros: .2 }); for (let i = 0; i < 4; i++) { coupCam(.09); await attends(.05); } casse(3); Oeuf.vols.length = 0; const debut = T, y0 = milieu(), pris = []; Fx.teinte('#A9C9FF', .05); va(.5, k => { d.tombe = k; }); va(.9, k => { d.pose = k; });
+    brise(0, 0, (q, dx, dy) => { const a0 = Math.atan2(dy, dx), R = hasard(22, 52), t0 = hasard(0, .1), f = hasard(0, 6); return { devant: false, vth: hasard(-.5, .5), vph: 0, suit: p => { const u = T - debut - t0, k = sort(borne(u / .6)), a = a0 + .4 * u, co = Math.cos(a), si = Math.sin(a), L = 128 + R * 1.2; p.x = lerp(195 + q.x * E0, 195 + L * co, k); p.y = lerp(oeuf.y + q.y * E0, lerp(y0, H * .47, k) + 1.35 * L * si + 5 * Math.sin(u * 2 + f), k); p.z = lerp(1, .74, k); p.ph = .75 * Math.sin(u * 1.4 + f) * k; } }; });
+    pris.push(...Oeuf.vols.filter(p => p.suit)); await attends(.08); await geant({ y0, chutes: () => { Son.joue('pluie', .35, .9); for (const p of pris) Object.assign(p, { suit: null, vx: (p.x - 195) * .7, vy: hasard(-160, -40), vph: hasard(-5, 5), libre: H + 160 }); } });
+  }
+  /* 5. Cristal : de grands cristaux poussent des bords vers l'œuf. Un silence, puis la coquille éclate au ralenti et les éclats passent devant nous */
   async function finCristal() {
-    foyer = H * .5; await va(.22, k => { oeuf.trem = 2 * k; oeuf.e = E0 * (1 - .05 * k); }, doux); oeuf.trem = 0; gel = .1; casse(4);
+    balaie(); const d = decor(4); foyer = H * .5; for (let i = 0; i < 6; i++) attends(i * .09).then(() => { Son.joue('cristal', .07 + .02 * i, .7 + .09 * i, 0, i % 2 ? .5 : -.5); vibre(8); }); va(.62, k => { d.k = k; }); await va(.62, k => { oeuf.trem = 2.4 * k; oeuf.e = E0 * (1 - .06 * k); }, doux); oeuf.trem = 0; await attends(.1); gel = .1; casse(4); attends(.3).then(() => va(.6, k => { d.recule = k; }, doux));
     brise(620, 240, (q, dx) => { const pres = Math.abs(dx) > .55 && Math.random() < .6; return { ...(pres ? { vx: dx * hasard(620, 900) } : {}), g: 1200, vz: pres ? hasard(1.2, 2.2) : hasard(-.2, .4), devant: pres || Math.random() < .5, vph: hasard(-9, 9), vth: hasard(-3, 3) }; }); ralenti(.16, .5); await attends(.12); await geant();
   }
-  /* 6. Volcan : l'œuf gonfle, le haut saute, la lave jaillit, et les cartes sortent du cratère */
+  /* 6. Volcan : l'œuf gonfle, le haut saute, la lave jaillit, déborde et remplit l'écran. Quand elle redescend, il est debout sur son rocher */
   async function finVolcan() {
-    foyer = H * .5; Son.craque({ n: 16, d: .36, r: .8, v: .5 }); Son.joue('poids', .6, 1.3); await va(.36, k => { oeuf.trem = 3 * k; oeuf.e = E0 * (1 + .09 * k * k); oeuf.s = -.03 * k; }, k => k * k);
-    oeuf.trem = .6; gel = .08; casse(5); for (const q of Oeuf.cases) if (q.la && q.y < -150) Oeuf.lache(q, oeuf, { vx: q.x * hasard(3, 6), vy: hasard(-1250, -800), vz: hasard(0, .7), libre: H + 160 }); oeuf.vs += 5; const j = e.jet = { x: 195, y: oeuf.y - 62 * oeuf.e, h: oeuf.y + 60, k: 0 }; dis(); va(.28, k => { j.k = k; }, sort); Fx.teinte('#FFC94F', .4); await attends(.2);
-    /* la lave retombe dans l'œuf, et c'est lui qui en sort */
-    va(.16, k => { j.k = 1 - k; }, k => k * k).then(() => { e.jet = null; }); await attends(.1); const p = geant({ y0: oeuf.y - 120 * oeuf.e }), y0 = oeuf.y; for (const p of Oeuf.vols) if (!p.libre) Object.assign(p, { libre: H + 160, pose: 0, g: 1900 }); va(.52, k => { oeuf.y = lerp(y0, H + 330, k); oeuf.ombre = 1 - k; }, entre).then(() => { oeuf.vu = 0; }); await p;
+    const d = decor(5); foyer = H * .5; Son.craque({ n: 16, d: .36, r: .8, v: .5 }); Son.joue('poids', .6, 1.3); va(.5, k => { d.feu = k; }); await va(.36, k => { oeuf.trem = 3 * k; oeuf.e = E0 * (1 + .09 * k * k); oeuf.s = -.03 * k; }, k => k * k);
+    oeuf.trem = .6; gel = .08; casse(5); for (const q of Oeuf.cases) if (q.la && q.y < -150) Oeuf.lache(q, oeuf, { vx: q.x * hasard(3, 6), vy: hasard(-1250, -800), vz: hasard(0, .7), libre: H + 160 }); oeuf.bol = -150; oeuf.vs += 5; const j = e.jet = { x: 195, y: oeuf.y - 62 * oeuf.e, h: oeuf.y + 60, k: 0 }; dis(); va(.24, k => { j.k = k; }, sort); Fx.teinte('#FFC94F', .4); await attends(.2);
+    /* elle monte, elle recouvre tout */
+    Son.joue('m-feu', .34, .8); Son.joue('aspire', .4, .7); vibre([30, 20, 60]); await va(.44, k => { d.devant = k; }, doux); e.jet = null; oeuf.vu = oeuf.bol = 0; for (const p of Oeuf.vols) p.mort = 1; d.mer = d.roc = 1; await attends(.12); coupCam(.2); Son.joue('gros', .4, .7);
+    va(.5, k => { d.devant = 1 - k; }, k => k ** 1.8); await attends(.05); await geant({ y0: H * .5 });
   }
-  /* 7. Météorite : l'œuf de pierre s'envole. Plus rien. Puis il revient */
+  /* 7. Météorite : l'œuf de pierre s'envole. Plus rien, que la nuit. Puis une ombre grandit par terre, et il revient : le choc ouvre un cratère, et le ciel continue de tomber */
   async function finMeteorite() {
-    foyer = H * .5; await va(.18, k => { oeuf.s = .2 * k; }, doux); Son.joue('carte', .8, .5); oeuf.vs = -9; dis(); Fx.eteins(9); Son.tait(.3); const y0 = oeuf.y; for (const p of Oeuf.vols) p.reste = 0; va(.28, k => { oeuf.ombre = 1 - k; }); await va(.3, k => { oeuf.y = y0 - (y0 + 340) * k; oeuf.a = .2 * k; }, k => k * k); oeuf.vu = 0; await attends(.2);
-    const m = e.meteore = { x: 470, y: -260, e: .16, a: -1.05, r: 0 }, bx = 195, by = SOL - 108 * E0; Son.joue('aspire', .9, 1.3); await va(.46, k => { m.x = lerp(430, bx, k); m.y = lerp(-240, by, k); m.e = lerp(.12, E0, k ** 1.6); m.a = Math.atan2(-240 - by, 235); m.r = -4 * k; }, k => k ** 2.4);
-    e.meteore = null; Object.assign(oeuf, { y: SOL, a: 0, s: 0, e: E0 }); for (const q of Oeuf.cases) q.la = 1; gel = .12; casse(7); coupCam(.4); brise(760, 420, (q, dx) => ({ vz: Math.abs(dx) > .55 && Math.random() < .5 ? hasard(1, 2.2) : hasard(-.1, .4) })); ralenti(.18, .32);
-    await attends(.1); await geant({ y0: by });
+    balaie(); const d = decor(6), S = d.sol; foyer = H * .5; await va(.18, k => { oeuf.s = .2 * k; }, doux); Son.joue('carte', .8, .5); oeuf.vs = -9; dis(); Fx.eteins(9); Son.tait(.3); const y0 = oeuf.y; for (const p of Oeuf.vols) p.reste = 0; va(.28, k => { oeuf.ombre = 1 - k; }); d.file = { k: .55, v: 3.4, q: '#8E7BFF' }; va(.4, k => { d.file.k = .55 * (1 - k); }); va(.5, k => { d.nuit = k; }); va(.5, k => { d.sol0 = k; }); await va(.3, k => { oeuf.y = y0 - (y0 + 340) * k; oeuf.a = .2 * k; }, k => k * k); oeuf.vu = 0;
+    va(.72, k => { d.ombre = k; }, k => k * k); await attends(.26); const m = e.meteore = { x: 470, y: -260, e: .16, a: -1.05, r: 0 }, by = S - 104 * E0; Son.joue('aspire', .9, 1.3); await va(.46, k => { m.x = lerp(430, 195, k); m.y = lerp(-240, by, k); m.e = lerp(.12, E0, k ** 1.6); m.a = Math.atan2(-240 - by, 235); m.r = -4 * k; }, k => k ** 2.4);
+    /* le choc */
+    e.meteore = null; Object.assign(oeuf, { y: S - 104 * E0 + 108 * E0, a: 0, s: 0, e: E0 }); for (const q of Oeuf.cases) q.la = 1; gel = .09; foyer = by; Fx.lampe(by); casse(7); d.ombre = 0; Fx.eclair(.5); Decor.choc(by, S); coupCam(.75); vibre([90, 30, 160]); va(.3, k => { d.trou = k; }); va(.9, k => { d.ciel = k; }); brise(760, 420, (q, dx) => ({ vz: Math.abs(dx) > .55 && Math.random() < .5 ? hasard(1, 2.2) : hasard(-.1, .4) })); ralenti(.18, .32);
+    await attends(.12); va(.5, k => { d.nuit = 1 - k; }); await geant({ y0: by });
   }
   /* 8. Big Bang : l'œuf se replie dans un point. Le silence. Puis le ciel entier sort du point */
   async function finBigBang() {
@@ -180,11 +201,11 @@ if (pont) {
     $('voir').textContent = tx('Collection'); $('voir').setAttribute('aria-label', `${tx('Collection')}, ${tx('{a} sur {b}', { a, b: ORDRE.length })}`); $('encore').textContent = n ? tx('Œuf suivant') : tx('Terminé'); $('touche').setAttribute('aria-label', etat == 'pret' ? tx('Taper sur l’œuf') : tx('Continuer')); tel.classList.toggle('joue', !pret && etat != 'fini');
   };
   let debutFin = 0, presse = 1;
-  async function ouvre() { etat = 'joue'; montre(); debutFin = T; $('suite').style.color = der().n ? CREME : ''; await FINS[der().n](); await attends(.15); etat = 'suite'; montre(); await touche(); await bilan(); }
+  async function ouvre() { etat = 'joue'; montre(); debutFin = T; $('suite').style.color = der().n ? CREME : ''; await FINS[der().n](); if (Decor.d?.encre) $('suite').style.color = Decor.d.encre; await attends(.15); etat = 'suite'; montre(); await touche(); await bilan(); }
   /* Un skin gagné est rangé, jamais mis tout seul : à la découverte, le personnage le montre (essai, rien n'est enregistré), puis reprend sa tenue.
      On le met soi-même, dans la collection ou dans « Mon dino » : c'est l'appli qui décide de ce qui va ensemble (dinoAvec) et qui l'enregistre. */
   let dino = pont.dino(); const met = s => { dino = pont.met(s.s, s.v); }, porte = s => pont.porte(s.s, s.v);
-  /* ---------- la fin : Rex arrive, avec sa tenue à lui, sous les cartes gagnées ---------- */
+  /* ---------- la fin : Rex arrive, avec sa tenue à lui, sous la carte gagnée ---------- */
   const rex = { dx: 87, vue: null, noir: false, vu: 0, y: 0, e: .5, mode: 'repos', t: 0 }; let saute = 0;
   const look = () => ({ porte: dinoPorte(dino, false), robe: dinoRobe(dino), geste: (SKIN[dino.p] || {}).geste });
   function geste() { if (rex.mode == 'saut') { const p = Trex.poseA('saut', rex.t); return { ...p, y: p.y * .6 }; } if (rex.mode == 'tombe') return { ...Trex.poseA('saut', .8), y: 0 }; if (rex.mode == 'geste') return poseDe(look(), rex.t); return Trex.poseA(rex.mode, rex.t); }
@@ -197,18 +218,19 @@ if (pont) {
   async function reprend() { const j = ++saute; rex.mode = 'saut'; await va(.6, k => { if (j == saute) rex.t = .1 + .72 * k; }); dino = pont.dino(); Son.joue('carte', .5, 1.1); if (j != saute) return; await va(.28, k => { if (j == saute) rex.t = .82 + .34 * k; }); if (j != saute) return; Son.pose('rex', .75); await seTient(j); }
   const seTient = async j => { await va(.44, k => { if (j == saute) rex.t = 1.16 + .7 * k; }); if (j == saute) { rex.mode = look().geste ? 'geste' : 'repos'; rex.t = 0; } };
   async function bilan() {
-    const g = e.gueule, s = der(), l = [...cartes].sort((a, b) => main.indexOf(a.s) - main.indexOf(b.s)); etat = 'joue'; montre(); dis(); Fx.eteins(8); const p = borne((H - M0 - M1 - 540) / 160, 0, 1), X = [lerp(100, 66, p), lerp(180, 176, p), lerp(272, 304, p)], Y = i => (i == main.length - 1 ? lerp(84, 126, p) : lerp(78, 116, p)) + HAUTC(), E = i => (i == main.length - 1 ? .5 : .4) * lerp(.62, 1, p), Z = [-4, 1.5, 3], la = rex.vue, distribue = () => { l.push(...main.map((m, i) => new Carte(m, { x: X[i], y: -150, e: E(i), rz: Z[i] * 5, z: 5 + i }))); l.forEach((c, i) => attends(.07 * i).then(() => { Son.joue('carte', .5, .95 + .1 * i, 0, (i - 1) * .3); return va(.42, k => { c.y = lerp(-150, Y(i), k); c.rz = Z[i] * lerp(5, 1, k); }, vif); })); }; if (!la) Object.assign(rex, { vu: 0, y: H, mode: 'tombe', e: TAILLER() });
+    const g = e.gueule, la = rex.vue; let c = [...cartes].pop(); etat = 'joue'; montre(); dis(); Fx.eteins(8); if (Decor.d) { Decor.part(); va(.34, k => { Decor.range(k); }, k => k * k).then(() => Decor.vide()); } for (const p of Oeuf.vols) if (!p.libre) { p.reste = 0; p.pose = 1; } if (chapeau) { chapeau = null; for (const p of Oeuf.vols) if (p.chap) Object.assign(p, { suit: null, pose: 0, vx: (p.x - 150) * 2 - 60, vy: hasard(-420, -260), vth: hasard(-4, 4), vph: hasard(-5, 5), g: 2200, libre: H + 160 }); } if (oeuf.bol) { const y0 = oeuf.y; va(.32, k => { oeuf.y = y0 + 260 * k; oeuf.ombre = 1 - k; }, k => k * k).then(() => { if (etat != 'arrive') oeuf.vu = oeuf.bol = 0; }); }
+    const p = borne((H - M0 - M1 - 540) / 160, 0, 1), E = lerp(.36, .6, p), Y = HAUTC() + lerp(6, 10, p) + 180 * E, RZ = -3, distribue = () => { c = new Carte(main, { x: 195, y: -190, e: E, rz: RZ * 5, z: 6 }); Son.joue('carte', .5, 1); va(.42, k => { c.y = lerp(-190, Y, k); c.rz = RZ * lerp(5, 1, k); }, vif); }; if (!la) Object.assign(rex, { vu: 0, y: H, mode: 'tombe', e: TAILLER() });
     if (g) { const o = g.o; await va(.17, k => { g.o = lerp(o, 14, k); }, k => k * k); Son.craque({ n: 6, d: .08, r: .7, v: .7, gros: .6, poids: .7 }); coupCam(.4); rex.vue = null; rex.e = TAILLER(); e.base = V.bg; distribue(); await attends(.12); va(.38, k => { g.o = lerp(14, H * .85, k); }, doux).then(() => { e.gueule = null; }); }
     else { const q = e.ciel; if (q) va(.2, k => { q.k = 1 - k; }).then(() => { e.ciel = null; }); Fx.teinte(V.bg, .28); if (la) { const e0 = rex.e, { sx, sy } = la, e1 = TAILLER(); va(.5, k => { rex.e = lerp(e0, e1, k); la.sx = lerp(sx, 195 + rex.dx * e1, k); la.sy = lerp(sy, SOLR(), k); la.o = lerp(1, .8, k); }, doux).then(() => { if (rex.vue == la) rex.vue = null; }); await attends(.16); distribue(); } }
-    /* sinon, les mêmes cartes remontent se ranger en haut */
-    if (!la) { l.forEach((c, i) => { if (c.vie) c.montre(false); c.libre = 0; const { x, y, rz, e: e0 } = c; c.z = 5 + i; va(.42, k => { c.x = lerp(x, X[i], k); c.y = lerp(y, Y(i), k); c.e = lerp(e0, E(i), k); c.rz = lerp(rz, Z[i], k); }, doux); }); Son.joue('carte', .5); }
-    const gain = main.reduce((a, c) => a + (c.q || c.double || 0), 0), neufs = main.filter(c => !c.q && !c.double).length, { dispo, dans } = pont.compte();
-    $('aide').innerHTML = `${gain ? `<b>+${propre(txn(gain, '{n} coquille', '{n} coquilles'))}</b><br>` : ''}${neufs ? propre(txn(neufs, 'C’est rangé dans ta collection. Tu le mets quand tu veux.', 'C’est rangé dans ta collection. Tu les mets quand tu veux.')) : ''}${dispo ? '' : `${neufs ? '<br>' : ''}${propre(txn(dans, 'Prochain œuf dans {n} jour noté.', 'Prochain œuf dans {n} jours notés.'))}`}`;
+    /* sinon, la même carte remonte se ranger en haut */
+    if (!la) { if (c.vie) c.montre(false); c.libre = 0; const { x, y, rz, e: e0 } = c; c.z = 6; va(.42, k => { c.x = lerp(x, 195, k); c.y = lerp(y, Y, k); c.e = lerp(e0, E, k); c.rz = lerp(rz, RZ, k); }, doux); Son.joue('carte', .5); }
+    const gain = main.double || 0, { dispo, dans } = pont.compte();
+    $('aide').innerHTML = [gain ? `<b>+${propre(txn(gain, '{n} coquille', '{n} coquilles'))}</b>` : '', propre(gain ? tx('Tu l’avais déjà. Il se change en coquilles.') : tx('C’est rangé dans ta collection. Tu le mets quand tu veux.')), dispo ? '' : propre(txn(dans, 'Prochain œuf dans {n} jour noté.', 'Prochain œuf dans {n} jours notés.'))].filter(Boolean).join('<br>');
     /* il tombe, avec la tenue qu'il avait */
     if (la) { await attends(.55); await reprend(); } else { dino = pont.dino(); await attends(.14); rex.vu = 1; await va(.3, k => { rex.y = H * (1 - k); }, k => k * k); rex.y = 0; Son.pose('rex'); coupCam(.3); rex.mode = 'saut'; const j = ++saute; seTient(j); } etat = 'fini'; montre(); for (const i of ['encore', 'voir', 'aide']) va(.25, k => { $(i).style.opacity = k; });
   }
   async function arrive() {
-    etat = 'arrive'; montre(); for (const c of [...cartes]) c.ote(); if (rex.vu) { ++saute; rex.mode = 'tombe'; await va(.28, k => { rex.y = (H + 100) * k; }, k => k * k); rex.vu = 0; } rex.vue = null; rex.noir = false; $('suite').style.color = ''; Fx.vide(); e.base = V.bg; Oeuf.vols.length = 0; mot.hidden = true; neuf(); oeuf.y = -80; oeuf.ombre = 0;
+    etat = 'arrive'; montre(); for (const c of [...cartes]) c.ote(); if (rex.vu) { ++saute; rex.mode = 'tombe'; await va(.28, k => { rex.y = (H + 100) * k; }, k => k * k); rex.vu = 0; } rex.vue = null; rex.noir = false; $('suite').style.color = ''; Fx.vide(); Decor.vide(); chapeau = null; e.base = V.bg; Oeuf.vols.length = 0; mot.hidden = true; neuf(); oeuf.y = -80; oeuf.ombre = 0;
     await va(.46, k => { oeuf.y = lerp(-80, SOL, k); oeuf.ombre = k; oeuf.s = -.05 * k; }, k => k * k); oeuf.y = SOL; oeuf.s = .02; oeuf.vs = 4.6; oeuf.va = .5; Son.pose('oeuf'); coupCam(.3); vibre(20); etat = 'pret'; montre();
   }
 
@@ -233,9 +255,10 @@ if (pont) {
     for (let i = 0; i < 3; i++) { const d = dt / 3; if (etat == 'pret' || etat == 'arrive') { oeuf.va += (-150 * oeuf.a - 6.5 * oeuf.va) * d; oeuf.a += oeuf.va * d; } if (etat == 'pret' || oeuf.vs) { oeuf.vs += (-520 * oeuf.s - 17 * oeuf.vs) * d; oeuf.s += oeuf.vs * d; } cam.v += (-300 * cam.z - 26 * cam.v) * vrai / 3; cam.z += cam.v * vrai / 3; }
     if (enFile.length && (etat != 'pret' || T - dernierCoup >= .07)) { if (etat == 'pret') coup(...enFile.shift()); else enFile.length = 0; }
     oeuf.t += dt; if (etat == 'pret' && T - dernierCoup > 2.4 && T - (oeuf.appel || 0) > 2.4) { oeuf.appel = T; oeuf.va += hasard(.5, .8) * (Math.random() < .5 ? -1 : 1); oeuf.vs += .9; }
-    $('cam').style.transform = `scale(${(1 + Math.max(-.02, cam.z)).toFixed(5)})`; Oeuf.avance(dt); const [{ c: a }, { c: b, t }] = toiles; a.setTransform(net, 0, 0, net, 0, 0); Fx.derriere(a, dt); Fx.avanceRayons(dt, !Fx.ouvert && oeuf.vu ? milieu() : foyer, !Fx.ouvert && oeuf.vu); if (!oeuf.vu) Fx.rais(a);
-    if (oeuf.vu && oeuf.ombre > .01) Oeuf.ombre(a, 195, SOL, E0 * (.55 + .45 * oeuf.ombre), oeuf.ombre, 1 + oeuf.s * .5); Oeuf.volent(a, false); if (oeuf.vu && oeuf.e > .004) { Fx.sort(a, oeuf, 0, SOL); Oeuf.dessine(a, oeuf); Fx.sort(a, oeuf, 1); if (e.jet) { Fx.jet(a, e.jet); Oeuf.levre(a, oeuf); } }
-    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, t.width, t.height); b.setTransform(net, 0, 0, net, 0, 0); Oeuf.volent(b, true); Fx.devant(b, dt, pierre);
+    $('cam').style.transform = `scale(${(1 + Math.max(-.02, cam.z)).toFixed(5)})`; Oeuf.avance(dt); const [{ c: a }, { c: b, t }] = toiles; a.setTransform(net, 0, 0, net, 0, 0); Fx.derriere(a, dt); Fx.avanceRayons(dt, !Fx.ouvert && oeuf.vu ? milieu() : foyer, !Fx.ouvert && oeuf.vu); if (!oeuf.vu) Fx.rais(a); Decor.derriere(a, dt);
+    if (chapeau?.c) { const c = chapeau.c, l = Fx.calme ? 0 : c.libre, r = (c.rz + l * .8 * Math.sin(T * 1.1)) * Math.PI / 180, X = -45 * c.e, Y = -175 * c.e; chapeau.x = c.x + X * Math.cos(r) - Y * Math.sin(r); chapeau.y = c.y + l * 4 * Math.sin(T * 1.5) + X * Math.sin(r) + Y * Math.cos(r); chapeau.a = -.13 + r; }
+    if (oeuf.vu && oeuf.ombre > .01) Oeuf.ombre(a, 195, oeuf.bol ? oeuf.y : SOL, (oeuf.bol ? oeuf.e : E0) * (.55 + .45 * oeuf.ombre), oeuf.ombre, 1 + oeuf.s * .5); Oeuf.volent(a, false); if (oeuf.vu && oeuf.e > .004) { Fx.sort(a, oeuf, 0, Math.max(SOL, oeuf.bol ? oeuf.y : 0)); if (oeuf.bol) Oeuf.bol(a, oeuf, oeuf.bol); else { Oeuf.dessine(a, oeuf); Fx.sort(a, oeuf, 1); } if (e.jet) { Fx.jet(a, e.jet); Oeuf.levre(a, oeuf); } } Decor.milieu(a);
+    b.setTransform(1, 0, 0, 1, 0, 0); b.clearRect(0, 0, t.width, t.height); b.setTransform(net, 0, 0, net, 0, 0); if (oeuf.vu && oeuf.bol) Oeuf.levre(b, oeuf); Oeuf.volent(b, true); Decor.devant(b); Fx.devant(b, dt, pierre);
     if (rex.vu) { const c = cadre().c; rex.dx = rex.vue || rex.y > 300 ? c : rex.dx + (c - rex.dx) * (1 - Math.exp(-dt * 11)); const f = rex.noir ? 'brightness(0)' : ''; if ($('dessin').style.filter != f) $('dessin').style.filter = f; change($('dessin'), heros()); } else if ($('dessin').firstChild) $('dessin').textContent = ''; for (const c of cartes) { c.remue(dt); c.place(); }
   }
 

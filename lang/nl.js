@@ -1894,7 +1894,7 @@
   "Ton premier record ! Je lève l’épée pour toi.": "Je eerste record! Ik hef mijn zwaard voor jou.",
   "L’œuf de Rex": "Het ei van Rex",
   "Les œufs de Rex": "De eieren van Rex",
-  "Trois cartes dedans, et parfois un skin rare.": "Drie kaarten erin, en soms een zeldzame skin.",
+  "Une carte dedans, et parfois un skin rare.": "Eén kaart erin, en soms een zeldzame skin.",
   "Un poids, un repas ou une séance, et le jour compte.": "Een gewicht, een maaltijd of een training, en de dag telt mee.",
   "Ouvrir": "Openen",
   "Collection": "Verzameling",
@@ -1944,5 +1944,5 @@
   "{n} repas noté": "{n} maaltijd ingevuld",
   "{n} repas notés": "{n} maaltijden ingevuld",
   "C’est rangé dans ta collection. Tu le mets quand tu veux.": "Het zit in je verzameling. Doe het aan wanneer je wilt.",
-  "C’est rangé dans ta collection. Tu les mets quand tu veux.": "Ze zitten in je verzameling. Doe ze aan wanneer je wilt."
+  "Tu l’avais déjà. Il se change en coquilles.": "Die had je al. Je krijgt er schalen voor."
 };

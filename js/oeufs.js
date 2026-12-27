@@ -1,5 +1,5 @@
 /* ---------- Les œufs de Rex ----------
-   Un œuf à casser, trois cartes dedans : des couleurs, des accessoires et les skins, qui ne se trouvent que là. Les règles et le contenu sont dans Calc (OEUFS, oeufs, oeufOuvre).
+   Un œuf à casser, une carte dedans : des couleurs, des accessoires et les skins, qui ne se trouvent que là. Les règles et le contenu sont dans Calc (OEUFS, oeufs, oeufOuvre).
    L'œuf a sa propre page (oeuf/), ouverte par-dessus l'appli en plein écran et retirée après : elle ne pèse rien le reste du temps. Elle passe par oeufPont pour tout ce qui touche au suivi. */
 const OEUF_ICO = '<svg class="oeufi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4.300 0 8 6.300 8 11.600C20 18.500 16.500 22 12 22s-8-3.500-8-8.400C4 8.300 7.700 2 12 2z" fill="#2fb98a" stroke="#157a56" stroke-width="1.6"/><g fill="#157a56"><circle cx="9" cy="9.500" r="1.700"/><circle cx="14.800" cy="12.500" r="2.100"/><circle cx="9.300" cy="16.300" r="1.900"/></g></svg>';
 const oeufA = (s, v) => (state?.eus || []).includes(s + ':' + v); // trouvé dans un œuf : à soi, avec ou sans Premium
@@ -37,7 +37,7 @@ let oeufVu = null; // combien d'œufs attendaient au dernier passage
 function oeufCarte(jour) {
   const o = Calc.oeufs(state); oeufVu ??= o.dispo; if (jour && !o.dispo) return '';
   const n = (state.eus || []).length, sur = Calc.OEUFS.flat().length;
-  return `<section class="card oeufc${o.dispo ? ' pret' : ''}" id="oeufc"><svg class="oeufg" viewBox="0 0 24 24" aria-hidden="true">${OEUF_ICO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div><b class="ot">${o.dispo ? txn(o.dispo, '{n} œuf à ouvrir', '{n} œufs à ouvrir') : tx('Les œufs de Rex')}</b><p class="small mut">${o.dispo ? tx('Trois cartes dedans, et parfois un skin rare.') : `${oeufDansDit(o.dans)} ${tx('Un poids, un repas ou une séance, et le jour compte.')}`}</p>
+  return `<section class="card oeufc${o.dispo ? ' pret' : ''}" id="oeufc"><svg class="oeufg" viewBox="0 0 24 24" aria-hidden="true">${OEUF_ICO.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div><b class="ot">${o.dispo ? txn(o.dispo, '{n} œuf à ouvrir', '{n} œufs à ouvrir') : tx('Les œufs de Rex')}</b><p class="small mut">${o.dispo ? tx('Une carte dedans, et parfois un skin rare.') : `${oeufDansDit(o.dans)} ${tx('Un poids, un repas ou une séance, et le jour compte.')}`}</p>
     <div class="oeufb">${o.dispo ? `<button class="btn" data-oeuf>${tx('Ouvrir')}</button>` : ''}${jour ? '' : `<button class="btn ghost" data-coll>${tx('Collection')}, ${tx('{a} sur {b}', { a: n, b: sur })}</button>`}</div></div></section>`;
 }
 function oeufBind() { view.querySelectorAll('[data-oeuf]').forEach(b => b.onclick = () => oeufOuvrir()); view.querySelectorAll('[data-coll]').forEach(b => b.onclick = () => oeufOuvrir('album')); }

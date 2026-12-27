@@ -1894,7 +1894,7 @@
   "Ton premier record ! Je lève l’épée pour toi.": "Twój pierwszy rekord! Unoszę miecz dla ciebie.",
   "L’œuf de Rex": "Jajko Reksa",
   "Les œufs de Rex": "Jajka Reksa",
-  "Trois cartes dedans, et parfois un skin rare.": "W środku trzy karty, a czasem rzadki skin.",
+  "Une carte dedans, et parfois un skin rare.": "W środku jedna karta, a czasem rzadki skin.",
   "Un poids, un repas ou une séance, et le jour compte.": "Waga, posiłek albo trening i dzień się liczy.",
   "Ouvrir": "Otwórz",
   "Collection": "Kolekcja",
@@ -1944,5 +1944,5 @@
   "{n} repas noté": "{n} posiłek zapisany",
   "{n} repas notés": {"one": "{n} posiłek zapisany", "few": "{n} posiłki zapisane", "many": "{n} posiłków zapisanych", "other": "{n} posiłku zapisanego"},
   "C’est rangé dans ta collection. Tu le mets quand tu veux.": "Jest w twojej kolekcji. Załóż, kiedy chcesz.",
-  "C’est rangé dans ta collection. Tu les mets quand tu veux.": "Wszystko jest w twojej kolekcji. Załóż, kiedy chcesz."
+  "Tu l’avais déjà. Il se change en coquilles.": "To już masz. Zamienia się w skorupki."
 };

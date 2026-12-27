@@ -1796,7 +1796,7 @@
   "Ton premier record ! Je lève l’épée pour toi.": "Your first record! I’m raising my sword for you.",
   "L’œuf de Rex": "Rex’s egg",
   "Les œufs de Rex": "Rex’s eggs",
-  "Trois cartes dedans, et parfois un skin rare.": "Three cards inside, and sometimes a rare skin.",
+  "Une carte dedans, et parfois un skin rare.": "One card inside, and sometimes a rare skin.",
   "Un poids, un repas ou une séance, et le jour compte.": "A weight, a meal or a workout, and the day counts.",
   "Ouvrir": "Open",
   "Collection": "Collection",
@@ -1846,5 +1846,5 @@
   "{n} repas noté": "{n} meal logged",
   "{n} repas notés": "{n} meals logged",
   "C’est rangé dans ta collection. Tu le mets quand tu veux.": "It’s in your collection. Put it on whenever you like.",
-  "C’est rangé dans ta collection. Tu les mets quand tu veux.": "They’re in your collection. Put them on whenever you like."
+  "Tu l’avais déjà. Il se change en coquilles.": "You already had it. It turns into shells."
 };

@@ -22,7 +22,7 @@ function misOuvre() {
   const L = missions(), o = Calc.oeufs(state), r = $('#mis').getBoundingClientRect(), d = document.createElement('dialog'), reste = L.filter(m => !m.ok).length, J = Calc.OEUF_JOURS, plein = J - o.dans;
   const ligne = (id, dessin, nom, dit, cl) => `<button type="button" class="mi ${cl}" data-mi="${id}"><i class="mr" aria-hidden="true">${dessin}</i><span>${nom}${dit ? `<small>${dit}</small>` : ''}</span>${cl === 'fait' ? `<b class="lu">${tx('Fait')}</b>` : '<b class="mv" aria-hidden="true">›</b>'}</button>`;
   d.className = 'missions'; d.tabIndex = -1; d.autofocus = true; d.setAttribute('aria-labelledby', 'mist'); d.style.top = `${Math.round(r.bottom + 8)}px`; d.style.left = `${Math.round(r.left)}px`;
-  d.innerHTML = `<h2 id="mist">${tx('Missions du jour')}</h2>${o.dispo ? ligne('oeuf', OEUF_ICO, txn(o.dispo, '{n} œuf à ouvrir', '{n} œufs à ouvrir'), tx('Trois cartes dedans, et parfois un skin rare.'), 'mo') : ''}
+  d.innerHTML = `<h2 id="mist">${tx('Missions du jour')}</h2>${o.dispo ? ligne('oeuf', OEUF_ICO, txn(o.dispo, '{n} œuf à ouvrir', '{n} œufs à ouvrir'), tx('Une carte dedans, et parfois un skin rare.'), 'mo') : ''}
     ${L.map(m => ligne(m.id, m.ok ? '<svg viewBox="0 0 24 24"><path d="M5.500 12.500l4.300 4.300 8.700-9.300"/></svg>' : m.ico ? ico(m.ico) : picto('pas'), m.nom, m.dit, m.ok ? 'fait' : '')).join('')}
     ${o.dispo ? '' : `<div class="mp"><span aria-hidden="true">${Array.from({ length: J }, (_, i) => OEUF_ICO.replace('oeufi', `oeufi${i < plein ? '' : ' vide'}`)).join('')}</span><p>${oeufDansDit(o.dans)}</p></div>`}`;
   if (!reste) d.querySelector('h2').insertAdjacentHTML('afterend', `<p class="mf">${tx('Tout est fait pour aujourd’hui.')}</p>`);

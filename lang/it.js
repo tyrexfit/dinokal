@@ -1894,7 +1894,7 @@
   "Ton premier record ! Je lève l’épée pour toi.": "Il tuo primo record! Alzo la spada per te.",
   "L’œuf de Rex": "L’uovo di Rex",
   "Les œufs de Rex": "Le uova di Rex",
-  "Trois cartes dedans, et parfois un skin rare.": "Tre carte dentro e, a volte, una skin rara.",
+  "Une carte dedans, et parfois un skin rare.": "Una carta dentro e, a volte, una skin rara.",
   "Un poids, un repas ou une séance, et le jour compte.": "Un peso, un pasto o un allenamento, e il giorno conta.",
   "Ouvrir": "Apri",
   "Collection": "Collezione",
@@ -1944,5 +1944,5 @@
   "{n} repas noté": "{n} pasto registrato",
   "{n} repas notés": "{n} pasti registrati",
   "C’est rangé dans ta collection. Tu le mets quand tu veux.": "È nella tua collezione. Mettilo quando vuoi.",
-  "C’est rangé dans ta collection. Tu les mets quand tu veux.": "Sono nella tua collezione. Mettili quando vuoi."
+  "Tu l’avais déjà. Il se change en coquilles.": "Ce l’avevi già. Si trasforma in gusci."
 };

@@ -1894,7 +1894,7 @@
   "Ton premier record ! Je lève l’épée pour toi.": "İlk rekorun! Kılıcımı senin için kaldırıyorum.",
   "L’œuf de Rex": "Rex’in yumurtası",
   "Les œufs de Rex": "Rex’in yumurtaları",
-  "Trois cartes dedans, et parfois un skin rare.": "İçinde üç kart var, bazen de nadir bir skin.",
+  "Une carte dedans, et parfois un skin rare.": "İçinde bir kart var, bazen de nadir bir skin.",
   "Un poids, un repas ou une séance, et le jour compte.": "Bir tartı, bir öğün ya da bir antrenman yeter: o gün sayılır.",
   "Ouvrir": "Aç",
   "Collection": "Koleksiyon",
@@ -1944,5 +1944,5 @@
   "{n} repas noté": "{n} öğün girildi",
   "{n} repas notés": "{n} öğün girildi",
   "C’est rangé dans ta collection. Tu le mets quand tu veux.": "Koleksiyonunda. İstediğin zaman tak.",
-  "C’est rangé dans ta collection. Tu les mets quand tu veux.": "Hepsi koleksiyonunda. İstediğin zaman tak."
+  "Tu l’avais déjà. Il se change en coquilles.": "Bu sende zaten vardı. Kabuğa dönüşüyor."
 };

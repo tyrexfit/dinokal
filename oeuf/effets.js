@@ -29,6 +29,7 @@ for (const n of [...e.nappes]) { n.t += dt; const k = Math.min(1, n.t / n.d); c.
   function rayons(n, fin = 0) { Object.assign(R, { n, fin, eteint: 0, coup: 1, t: 0, p: null, ici: 0 }); }
   /* quand le personnage est là, la lumière prend les couleurs de son skin */
   const couleurs = l => { R.p = l.map(tsl); }, eclair = (k = 1) => { R.coup = 1.4; e.flash = k; };
+  const lampe = y => { R.y = y; };      // la lampe change de place d'un coup
   const eteins = (v = 6) => { R.eteint = v; };
   function avanceRayons(dt, y, colle) { const vers = (a, b, v) => a + (b - a) * (1 - Math.exp(-dt * v)); R.t += dt; R.y = colle ? y : vers(R.y, y, 9); R.loin = vers(R.loin, R.eteint ? 1 : LOIN[R.n] * (R.fin ? 1.25 : 1), R.eteint || (R.fin ? 12 : 7)); R.fort = vers(R.fort, R.eteint ? 0 : FORT[R.n], R.eteint || (R.fin ? 20 : 9)); R.coup = vers(R.coup, 0, 3.4); R.ici = vers(R.ici, R.p ? 1 : 0, 4); if (R.eteint && R.fort < .004) R.fort = 0; }
   /* trois petits calques : la forme, puis la forme étirée (deux qui se passent le relais). L'étirement double à chaque passage : six passages valent soixante-quatre copies */
@@ -83,5 +84,5 @@ for (const n of [...e.nappes]) { n.t += dt; const k = Math.min(1, n.t / n.d); c.
   function derriere(c, dt) { fond(c, dt); }
   function devant(c, dt, pierre) { if (e.flash > .01) { c.fillStyle = `rgba(255,253,244,${(.85 * e.flash).toFixed(3)})`; c.fillRect(-M, -M, W + 2 * M, e.H + 2 * M); e.flash *= Math.exp(-dt * 9); } if (e.meteore) meteore(c, e.meteore, pierre); if (e.point > .1) { c.fillStyle = '#FFF6E2'; rond(c, W / 2, e.pointY, e.point); c.fill(); } if (e.gueule) gueule(e.gueule, c); }
   const vide = () => { Object.assign(R, { n: 0, fin: 0, loin: 1, fort: 0, coup: 0, eteint: 1, p: null }); Object.assign(e, { flash: 0, nappes: [], jet: null, ciel: null, meteore: null, point: 0, gueule: null }); };
-  return { e, get ouvert() { return R.fin; }, rayons, couleurs, eclair, eteins, avanceRayons, rais, sort, teinte, etoiles, derriere, devant, jet, vide, calme: matchMedia('(prefers-reduced-motion:reduce)').matches };
+  return { e, get ouvert() { return R.fin; }, rayons, couleurs, eclair, lampe, eteins, avanceRayons, rais, sort, teinte, etoiles, derriere, devant, jet, vide, calme: matchMedia('(prefers-reduced-motion:reduce)').matches };
 })();
