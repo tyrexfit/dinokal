@@ -182,10 +182,10 @@ const balade = (() => {
 
   /* ---------- Quand il se montre ---------- */
   const LARGE = () => [...document.querySelectorAll('#view .rex:not(.fixe), #tour .rex')].some(e => { const q = e.getBoundingClientRect(); return q.width > 70 && q.bottom > 30 && q.top < innerHeight - 90; });
-  const permis = () => baladeOn() && state && !draft && !login && !mineur && !abo && !touring && !$('#tabs').hidden && !document.body.classList.contains('clavier') && !document.activeElement?.matches('input:not([type=checkbox]):not([type=range]),textarea') && !document.querySelector('.scan, #tour, #fete, #oeuf') && !LARGE();
+  const permis = () => baladeOn() && state && food?.z?.p !== 'quiz' && !draft && !login && !mineur && !abo && !touring && !$('#tabs').hidden && !document.body.classList.contains('clavier') && !document.activeElement?.matches('input:not([type=checkbox]):not([type=range]),textarea') && !document.querySelector('.scan, #tour, #fete, #oeuf') && !LARGE();
   const dessous = (x, y) => document.elementsFromPoint(x, y).find(e => !boite.contains(e));
   function regarde() { // quatre fois par seconde : la place, le look, et s'il peut être là
-    const n = $('#tabs').getBoundingClientRect(), bas = [n.top, ...[...document.querySelectorAll('#repos:not([hidden]), .pkfoot .btn, .achat')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight * .5 && q.top < n.top).map(q => q.top)];
+    const n = $('#tabs').getBoundingClientRect(), bas = [n.top, ...[...document.querySelectorAll('#repos:not([hidden]), #minut, .pkfoot .btn, .achat')].map(e => e.getBoundingClientRect()).filter(q => q.height && q.top > innerHeight * .5 && q.top < n.top).map(q => q.top)];
     boite.style.bottom = Math.max(0, innerHeight - Math.min(...bas)) + 'px'; W = boite.clientWidth; H = boite.clientHeight;
     const ok = permis(); if (!ok && !cache) { cache = true; tais(); boite.classList.remove('la'); scene = null; main = null; delete boite.dataset.act; }
     if (ok && cache) { cache = false; dessine(); boite.classList.add('la'); if (!scene) joue((function* () { yield* arrive(); yield* vie(); })()); }

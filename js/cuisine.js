@@ -284,7 +284,7 @@ function cuAutres(z) {
 }
 
 /* ---------- La liste de courses ---------- */
-const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500M6 10v9h12v-9M10 19v-5h4v5"/></svg>';
+const MAISON = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path class="k" d="M14.700 3.900a2 2 0 0 1 2.600 0L29 14a1.200 1.200 0 0 1-.8 2.100H26V26a2.500 2.500 0 0 1-2.500 2.500h-15A2.500 2.500 0 0 1 6 26v-9.900H3.800A1.200 1.200 0 0 1 3 14z"/><path class="v" d="M12.500 21a3.500 3.500 0 0 1 7 0v7.500h-7z"/></svg>';
 function cuListe() { const c = cu(), K = Menu.courses(c.menu, cuQ(), cuStock()); return { K, pris: x => (c.pris[x.id] || 0) >= x.a.g - 0.5 }; }
 function cuCourses(el) {
   const c = cu(), M = c.menu; if (!M) return cuRien(el, cx('Fais d’abord ton menu : la liste se remplit toute seule, rayon par rayon.'));
@@ -446,7 +446,7 @@ function cuVeille() {
 
 /* ---------- Dans Repas ---------- */
 /* Les deux boutons du haut : « Mes micros », et « Menu et courses » là où les recettes sont écrites. */
-const CU_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 13.500A4.200 4.200 0 0 1 6.500 5.200 6 6 0 0 1 17.500 5.200 4.200 4.200 0 0 1 18 13.500V20H6zM6 16.500h12"/></svg>';
+const CU_ICO = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><g class="k"><circle cx="8.800" cy="11.800" r="5.900"/><circle cx="16" cy="9" r="6.600"/><circle cx="23.200" cy="11.800" r="5.900"/><path d="M7.500 12h17v9.300h-17z"/></g><rect class="v" x="7.500" y="23" width="17" height="5.600" rx="1.800"/></svg>';
 const cuBouton = () => `<button class="aib" id="cui">${CU_ICO}<span><b>${CUISINE_L[lang][0]}</b><small>${CUISINE_L[lang][1]}</small></span></button>`;
 /* Ce qui est prévu au menu pour ce repas, tant que rien n'y est noté : une ligne, et « + » pour le noter. */
 function cuPrevu(d, m) {
