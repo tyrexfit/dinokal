@@ -1,13 +1,22 @@
-/* Recettes en français : noms des ingrédients, noms, étapes et astuces. Entre accolades, la quantité de la personne ({poulet} devient « 150 g », {oeuf} « 3 œufs »), {200C} une température.
-   ing : nom, puis mot au singulier et au pluriel quand on compte en pièces. rec : nom, étapes, astuce. */
+/* Recettes en français : noms des ingrédients, emballages, rayons, noms, étapes et astuces. Entre accolades, la quantité de la personne ({poulet} devient « 150 g », {oeuf} « 3 œufs »), {200C} une température.
+   ing : nom, puis mot au singulier et au pluriel quand on compte en pièces. rec : nom, étapes, astuce.
+   achat : nom et mots de la liste de courses, quand ce ne sont pas ceux de la recette. em : emballages. ray : rayons. al : allergènes.
+   de, avec : une quantité et son aliment dans une phrase. min : une durée dans une étape, touchée pour lancer le minuteur. */
 (self.CUISINE_T ||= {}).fr = {
+achat: { ail: ['Ail', 'tête', 'têtes'], citron: ['Citrons', 'citron', 'citrons'], cuisse: ['Cuisses de poulet', 'cuisse', 'cuisses'] },
+em: { bt: ['boîte', 'boîtes'], pt: ['pot', 'pots'], bq: ['barquette', 'barquettes'], br: ['brique', 'briques'], sc: ['sachet', 'sachets'], pq: ['paquet', 'paquets'], bc: ['bocal', 'bocaux'], bl: ['boule', 'boules'], bo: ['botte', 'bottes'], fl: ['filet', 'filets'] },
+ray: { leg: 'Fruits et légumes', via: 'Viandes et poissons', fra: 'Rayon frais', epi: 'Épicerie', pain: 'Pain', sur: 'Surgelés' },
+al: { gl: 'gluten', la: 'lait', oe: 'œufs', po: 'poisson', cr: 'crustacés', co: 'fruits à coque', ar: 'arachide', so: 'soja', se: 'sésame', mo: 'moutarde' },
+de: (q, n) => q + (/^[aàâeéèêiîoôuœy]/i.test(n) ? ' d’' : ' de ') + n, // « 60 g de pain complet »
+avec: { cheddar: 'cheddar' }, // le mot après « tranches de »
+min: /(\d+)(?: à (\d+))? min(?: (\d\d))?(?![\wÀ-ÿ])(?! de (?:plus|moins))/g,
 ing: {
-carotte: ['Carottes'], courgette: ['Courgettes'], tomate: ['Tomates'], tomcer: ['Tomates cerises'], poivron: ['Poivrons'], oignon: ['Oignons'], ail: ['Ail', 'gousse', 'gousses'], champi: ['Champignons de Paris'], concombre: ['Concombre'], salade: ['Salade verte'], poireau: ['Poireaux'], avocat: ['Avocat', 'avocat', 'avocats'], citron: ['Citron (jus)'], pdt: ['Pommes de terre'], patdouce: ['Patates douces'], banane: ['Bananes', 'banane', 'bananes'], pomme: ['Pommes', 'pomme', 'pommes'], kiwi: ['Kiwis', 'kiwi', 'kiwis'], persil: ['Persil'],
-poulet: ['Filet de poulet'], cuisse: ['Cuisses de poulet'], dinde: ['Escalope de dinde'], boeuf: ['Bœuf haché 5 %'], porc: ['Filet mignon de porc'], jambon: ['Jambon blanc réduit en sel', 'tranche', 'tranches'], saumon: ['Pavé de saumon'],
+carotte: ['Carottes', 'carotte', 'carottes'], courgette: ['Courgettes', 'courgette', 'courgettes'], tomate: ['Tomates', 'tomate', 'tomates'], tomcer: ['Tomates cerises'], poivron: ['Poivrons', 'poivron', 'poivrons'], oignon: ['Oignons', 'oignon', 'oignons'], ail: ['Ail', 'gousse', 'gousses'], champi: ['Champignons de Paris'], concombre: ['Concombre', 'concombre', 'concombres'], salade: ['Salade verte'], poireau: ['Poireaux', 'poireau', 'poireaux'], avocat: ['Avocat', 'avocat', 'avocats'], citron: ['Citron (jus)', 'citron', 'citrons'], pdt: ['Pommes de terre', 'pomme de terre', 'pommes de terre'], patdouce: ['Patates douces', 'patate douce', 'patates douces'], banane: ['Bananes', 'banane', 'bananes'], pomme: ['Pommes', 'pomme', 'pommes'], kiwi: ['Kiwis', 'kiwi', 'kiwis'], persil: ['Persil'],
+poulet: ['Filet de poulet'], cuisse: ['Cuisses de poulet', 'cuisse', 'cuisses'], dinde: ['Escalope de dinde'], boeuf: ['Bœuf haché 5 %'], porc: ['Filet mignon de porc'], jambon: ['Jambon blanc réduit en sel', 'tranche', 'tranches'], saumon: ['Pavé de saumon'],
 brocoli: ['Brocolis surgelés'], epinard: ['Épinards surgelés'], haricotv: ['Haricots verts surgelés'], petitspois: ['Petits pois surgelés'], fruitsr: ['Fruits rouges surgelés'], mangue: ['Mangue surgelée'], colin: ['Colin d’Alaska surgelé'], crevette: ['Crevettes décortiquées surgelées'],
 oeuf: ['Œufs', 'œuf', 'œufs'], skyr: ['Skyr nature'], fromblanc: ['Fromage blanc nature'], lait: ['Lait demi-écrémé'], feta: ['Feta'], emmental: ['Emmental râpé'], mozza: ['Mozzarella'], parmesan: ['Parmesan râpé'], cheddar: ['Cheddar en tranches', 'tranche', 'tranches'], fraisl: ['Fromage frais léger à tartiner'], creme: ['Crème légère 4 %'], beurre: ['Beurre'], tofu: ['Tofu nature ferme'], tofuf: ['Tofu fumé'], yaourtsoja: ['Yaourt au soja nature'], houmous: ['Houmous'], gnocchi: ['Gnocchis'],
 avoine: ['Flocons d’avoine'], riz: ['Riz basmati'], rizmin: ['Riz précuit en sachet'], pates: ['Pâtes complètes'], semoule: ['Semoule à couscous'], quinoa: ['Quinoa'], nouilles: ['Vermicelles de riz'], corail: ['Lentilles corail'], lentilles: ['Lentilles en boîte'], pchiche: ['Pois chiches en boîte'], hr: ['Haricots rouges en boîte'], mais: ['Maïs en boîte'], tomconc: ['Tomates concassées en boîte'], coco: ['Lait de coco'], thon: ['Thon au naturel'], sardine: ['Sardines à l’huile d’olive'], pst: ['Protéines de soja texturées'], cacahuete: ['Beurre de cacahuète'], arachide: ['Cacahuètes non salées'], muesli: ['Muesli sans sucres ajoutés'], noix: ['Cerneaux de noix'], amande: ['Amandes'], chia: ['Graines de chia'], compote: ['Compote sans sucres ajoutés'], datte: ['Dattes'], cacao: ['Cacao non sucré'], chapelure: ['Chapelure'], farine: ['Farine'], pesto: ['Pesto'], soja: ['Boisson au soja nature'],
-painc: ['Pain complet'], tortilla: ['Tortillas de blé', 'tortilla', 'tortillas'], burger: ['Pains à burger complets', 'pain', 'pains'],
+painc: ['Pain complet', 'tranche', 'tranches'], tortilla: ['Tortillas de blé', 'tortilla', 'tortillas'], burger: ['Pains à burger complets', 'pain', 'pains'],
 huile: ['Huile d’olive'], saucesoja: ['Sauce soja'], moutarde: ['Moutarde'], vinaigre: ['Vinaigre'], miel: ['Miel'], paprika: ['Paprika'], cumin: ['Cumin'], curry: ['Curry'], curcuma: ['Curcuma'], cannelle: ['Cannelle'], herbes: ['Herbes de Provence'], levure: ['Levure chimique'], sel: ['Sel', 'pincée', 'pincées']
 },
 rec: {
@@ -99,7 +108,7 @@ pd13: ['Skyr, banane, fruits rouges et noix', [
 'Verse {skyr} de skyr dans un bol.',
 'Coupe {banane} en rondelles et ajoute-les avec les fruits rouges et leur jus.',
 'Termine avec {noix} de noix concassées.'],
-'Sans gluten et prêt en 4 min. Le jus des fruits rouges remplace le sucre.'],
+'Sans gluten et prêt en quatre minutes. Le jus des fruits rouges remplace le sucre.'],
 pd14: ['Omelette tomate-feta et kiwi', [
 'Coupe {tomate} de tomate en petits dés et émiette {feta} de feta.',
 'Bats {oeuf} avec {herbes} d’herbes de Provence et du poivre. Pas de sel : la feta suffit.',
@@ -110,7 +119,7 @@ pd14: ['Omelette tomate-feta et kiwi', [
 pd15: ['Tartines houmous-tomate et chocolat au soja', [
 'Fais griller {painc} de pain complet et étale {houmous} de houmous.',
 'Coupe {tomate} de tomate en tranches, pose-les dessus et poivre.',
-'Mélange {cacao} de cacao avec un peu de {soja} de boisson au soja, puis verse le reste. Bois-le froid, ou chauffé 1 min 30 au micro-ondes.'],
+'Dans un grand bol, mélange {cacao} de cacao avec un fond de boisson au soja, puis verse le reste ({soja} en tout). Bois-la froide, ou chauffée 1 min 30 au micro-ondes.'],
 'Le cacao se mélange mieux avec un fond de liquide d’abord : pas de grumeaux.'],
 pd16: ['Bol soja, banane et beurre de cacahuète', [
 'Verse {yaourtsoja} de yaourt au soja dans un bol et mélange avec {chia} de graines de chia.',
@@ -315,7 +324,7 @@ v9: ['Burger maison et carottes citronnées', [
 'Râpe {carotte} de carottes et mélange-les avec {citron} de jus de citron et du poivre.',
 'Mélange {skyr} de skyr et {moutarde} de moutarde : c’est ta sauce.',
 'Coupe {tomate} de tomate et {oignon} d’oignon en rondelles.',
-'Forme un steak un peu plus large que le pain avec {boeuf} de bœuf haché. Poivre-le.',
+'Avec {boeuf} de bœuf haché, forme un steak par pain, un peu plus large que lui. Poivre.',
 'Chauffe une poêle à feu vif, sans matière grasse. Cuis 3 min, retourne, pose {cheddar} de cheddar et cuis encore 3 min : il ne doit plus être rosé au centre.',
 'Ouvre {burger} en deux et fais griller. Étale la sauce, ajoute {salade} de salade, la tomate, l’oignon et le steak.'],
 'N’appuie pas sur le steak pendant la cuisson : tout son jus resterait dans la poêle.'],
@@ -373,10 +382,10 @@ v16: ['Riz cantonais maison', [
 'Remets l’omelette, verse {saucesoja} de sauce soja, mélange et sers.'],
 'Avec du riz de la veille bien froid, c’est encore meilleur : les grains ne collent pas.'],
 v17: ['Pizza tortilla champignons, mozza et œuf', [
-'Préchauffe le four à {220C}. Pose {tortilla} sur une plaque avec du papier cuisson.',
+'Préchauffe le four à {220C}. Pose {tortilla} sur du papier cuisson, sur une ou deux plaques.',
 'Étale {tomconc} de tomates concassées bien égouttées, sans aller jusqu’au bord. Ajoute {herbes} d’herbes de Provence.',
 'Ajoute {champi} de champignons en lamelles et {mozza} de mozzarella en morceaux.',
-'Casse {oeuf} au milieu.',
+'Casse un œuf au milieu de chaque tortilla ({oeuf} en tout).',
 'Cuis 9 min : le bord est doré et le blanc d’œuf bien pris.',
 'Ajoute {salade} de salade et du poivre à la sortie du four.'],
 'À l’air fryer : 6 min à {190C}, une pizza à la fois.'],
@@ -399,7 +408,7 @@ v19: ['Riz sauté au tofu et aux petits pois', [
 v20: ['Tortilla espagnole et salade de tomates', [
 'Épluche {pdt} de pommes de terre et coupe-les en tranches très fines. Émince {oignon} d’oignon.',
 'Chauffe {huile} d’huile dans une poêle antiadhésive à feu moyen. Ajoute les pommes de terre et l’oignon, couvre et cuis 10 min en remuant deux ou trois fois : tendres, à peine dorées.',
-'Bats {oeuf} avec {sel} de sel et du poivre. Mélange avec les pommes de terre dans le saladier.',
+'Dans un saladier, bats {oeuf} avec {sel} de sel et du poivre. Ajoute les pommes de terre et l’oignon, et mélange.',
 'Remets tout dans la poêle et cuis 4 min à feu doux.',
 'Pose une assiette sur la poêle, retourne d’un coup, fais glisser la tortilla dedans et cuis encore 2 min.',
 'Sers avec {tomate} de tomates, {salade} de salade et {vinaigre} de vinaigre.'],
@@ -481,14 +490,14 @@ c7: ['Couscous poulet et légumes', [
 'Ajoute les carottes, {tomconc} de tomates concassées, {sel} de sel et de l’eau à hauteur. Couvre et laisse mijoter 10 min.',
 'Ajoute les courgettes et {pchiche} de pois chiches rincés. Cuis encore 12 min.',
 'Pendant ce temps, couvre {semoule} de semoule du même volume d’eau bouillante, laisse gonfler 5 min, égrène et sers avec le bouillon.'],
-'Du ras el hanout à la place des quatre épices, c’est parfait aussi.'],
+'Du ras el hanout à la place de ces quatre épices, c’est parfait aussi.'],
 c8: ['Poulet au curry façon butter chicken', [
 'Coupe {poulet} de poulet en dés. Mélange avec la moitié du skyr ({skyr} en tout), la moitié du curry ({curry} en tout) et {paprika} de paprika.',
 'Émince {oignon} d’oignon et {ail} d’ail. Fais-les revenir 5 min dans {huile} d’huile à feu moyen.',
 'Monte le feu, ajoute le poulet et fais-le dorer 5 min.',
 'Ajoute le reste du curry, {tomconc} de tomates concassées et {sel} de sel. Laisse mijoter 10 min à feu moyen.',
 'Pendant ce temps, cuis {riz} de riz 11 min dans de l’eau bouillante, puis égoutte.',
-'Ajoute {petitspois} de petits pois surgelés 3 min. Coupe le feu, attends 1 min et mélange avec le reste de skyr.'],
+'Ajoute {petitspois} de petits pois surgelés 3 min. Coupe le feu, attends 1 min et mélange avec le reste de skyr. Sers avec le riz.'],
 'Le skyr s’ajoute hors du feu : la sauce reste lisse et crémeuse.'],
 c9: ['Pâtes au four, feta et tomates cerises', [
 'Préchauffe le four à {200C}. Mets {tomcer} de tomates cerises, {pchiche} de pois chiches rincés et l’ail avec sa peau ({ail}) dans un plat.',
@@ -549,7 +558,7 @@ c15: ['Saumon en papillote, poireaux et quinoa', [
 c16: ['Cuisses de poulet rôties et légumes', [
 'Préchauffe le four à {210C}. Coupe {pdt} de pommes de terre et {carotte} de carottes en gros morceaux, et {oignon} d’oignon en quartiers.',
 'Étale les légumes et l’ail avec sa peau ({ail}) dans un grand plat. Mélange avec {huile} d’huile d’olive, la moitié des herbes ({herbes} en tout) et la moitié du sel ({sel} en tout).',
-'Sèche le poulet ({cuisse} de viande, soit une belle cuisse par personne) et frotte-le avec du poivre et le reste des herbes et du sel. Pose-le sur les légumes, peau vers le haut.',
+'Sèche le poulet ({cuisse}) et frotte-le avec du poivre et le reste des herbes et du sel. Pose-le sur les légumes, peau vers le haut.',
 'Enfourne 40 min, en mélangeant les légumes à mi-cuisson.',
 'Pique au plus épais : le jus doit être clair. Sinon, remets 5 min.',
 'Enlève la peau avant de manger : c’est là qu’est presque tout le gras.'],
@@ -566,7 +575,7 @@ k1: ['Skyr, fruits rouges et amandes', [
 'Chauffe {fruitsr} de fruits rouges surgelés 1 min au micro-ondes, ou laisse-les décongeler au frigo.',
 'Verse {skyr} de skyr dans un bol et ajoute {miel} de miel.',
 'Ajoute les fruits rouges et {amande} d’amandes concassées.'],
-'Plus de 20 g de protéines en 2 min : pratique après une séance.'],
+'Beaucoup de protéines en deux minutes : pratique après une séance.'],
 k2: ['Fromage blanc, compote et cannelle', [
 'Verse {fromblanc} de fromage blanc dans un bol.',
 'Ajoute {compote} de compote et {cannelle} de cannelle.',
@@ -616,7 +625,7 @@ k10: ['Glace minute banane-fruits rouges', [
 'Mets les rondelles, {fruitsr} de fruits rouges surgelés et {skyr} de skyr dans le mixeur.',
 'Mixe par à-coups, en raclant les bords, jusqu’à obtenir une crème glacée lisse.',
 'Mange-la tout de suite, ou remets-la 20 min au congélateur.'],
-'Garde toujours des bananes en rondelles au congélateur : la glace est prête en 5 min.'],
+'Garde toujours des bananes en rondelles au congélateur : la glace est prête en cinq minutes.'],
 k11: ['Shake banane-cacao', [
 'Mets {lait} de lait, {banane} en morceaux, {cacao} de cacao et {skyr} de skyr dans le mixeur.',
 'Mixe 30 secondes, jusqu’à ce que ça mousse.',
@@ -628,8 +637,8 @@ k12: ['Houmous, carottes et pain complet', [
 'Trempe le tout dans {houmous} de houmous.'],
 'Le houmous ouvert se garde 3 jours au frigo.'],
 k13: ['Chocolat au soja et banane', [
-'Mélange {cacao} de cacao avec un fond de {soja} de boisson au soja, jusqu’à ce que ce soit lisse.',
-'Verse le reste et mélange. Froid en été, ou chauffé 2 min au micro-ondes ou à la casserole.',
+'Dans un grand verre, mélange {cacao} de cacao avec un fond de boisson au soja, jusqu’à ce que ce soit lisse.',
+'Verse le reste ({soja} en tout) et mélange. Froid en été, ou chauffé 2 min au micro-ondes ou à la casserole.',
 'Mange {banane} à côté, ou coupée dedans.'],
 'Le cacao non sucré est amer : la banane s’occupe du sucre.']
 }

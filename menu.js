@@ -11,12 +11,15 @@ self.Menu = (() => {
   const MAG = { discount: 0.94, grande: 1, quartier: 1.16, bio: 1.6 }; // écart moyen avec une grande surface : outils/recettes/prix.md
   const LEGUM = new Set(['pchiche', 'hr', 'corail', 'lentilles', 'tofu', 'tofuf', 'pst']), ROUGE = new Set(['boeuf', 'porc']);
   const LONG = { poulet: 'volaille', cuisse: 'volaille', dinde: 'volaille', boeuf: 'boeuf', porc: 'porc', jambon: 'porc', saumon: 'poisson', colin: 'poisson', thon: 'poisson', sardine: 'poisson', crevette: 'poisson', tofu: 'tofu', tofuf: 'tofu', pst: 'tofu', oeuf: 'oeuf', corail: 'legum', lentilles: 'legum', pchiche: 'legum', hr: 'legum' };
+  const FEC = { riz: 'riz', rizmin: 'riz', pates: 'pates', gnocchi: 'pates', nouilles: 'nouilles', painc: 'pain', tortilla: 'pain', burger: 'pain', pdt: 'pdt', patdouce: 'pdt', semoule: 'semoule', quinoa: 'semoule' };
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n)), propre = n => +n.toFixed(2);
 
   /* ---------- Quantités ---------- */
-  // Le plus petit écart qu'on sait mesurer en cuisine : une pièce, une demi-cuillère à café, 5 g
-  const pas = (id, g) => { const o = I[id]; return o.u ? o.u[0] * o.u[1] : o.sp && g < o.sp[0] * 4 ? o.sp[1] / 2 : g < 250 ? 5 : 10; };
+  // Le plus petit écart qu'on sait mesurer en cuisine : une pièce, une demi-cuillère à café (une entière au-delà d'une cuillère à soupe), 5 g
+  const pas = (id, g) => { const o = I[id]; return o.u ? o.u[0] * o.u[1] : o.sp && g < o.sp[0] * 4 ? o.sp[1] / (g < o.sp[0] * 0.95 ? 2 : 1) : g < 250 ? 5 : 10; };
   const rond = (id, g) => { const s = pas(id, g); return propre(Math.max(s, Math.round(g / s) * s)); };
+  /* Jamais plus qu'une vraie assiette (mx dans ingredients.mjs) : 4 œufs, une boîte de lentilles, 4 tranches de pain. Un peu moins le matin et en collation. */
+  const plafond = (id, t) => { const m = I[id].mx * (t === 1 ? 1 : t === 0 ? 0.8 : 0.7); if (!m) return Infinity; const s = pas(id, m); return propre(Math.max(s, Math.floor(m / s + 1e-6) * s)); };
   const fois = (L, n) => L.map(([id, g]) => [id, propre(g * n)]);
   /* Total d'une liste [[ingrédient, grammes]…] : k, p, c, f, et g = poids une fois cuit. */
   function total(L) {
@@ -30,7 +33,7 @@ self.Menu = (() => {
   /* La recette à la taille de la personne : K kcal et P g de protéines visés pour ce repas. La part de protéines et le féculent bougent
      chacun de leur côté, les légumes et la sauce beaucoup moins : le plat reste le même plat. note : 0 = parfait. */
   function portion(r, K, P) {
-    const essai = (L, f) => { let k = 0, p = 0; const q = L.map(([id, g]) => { const x = rond(id, g * f); k += I[id].v[0] * x / 100; p += I[id].v[1] * x / 100; return x; }); return { f, k, p, q }; };
+    const essai = (L, f) => { let k = 0, p = 0; const q = L.map(([id, g]) => { const x = Math.min(rond(id, g * f), plafond(id, r.t)); k += I[id].v[0] * x / 100; p += I[id].v[1] * x / 100; return x; }); return { f, k, p, q }; };
     const note = (k, p) => { const a = (k - K) / K / 0.04, e = (P - p) / P; return a * a + (e > 0 ? (e / 0.1) ** 2 : (e / 0.45) ** 2); };
     let b = { n: Infinity };
     if (r.bloc || !r.i.some(x => x[2])) {
@@ -122,28 +125,32 @@ self.Menu = (() => {
       let fixe = n * Math.min(12, v.note) * 0.3 + v.pl.length * 0.25 * n;
       if (e.t === 1) { for (const [id] of r.i) if (I[id].j !== undefined && I[id].r === 'via' && e.l[0][0] > I[id].j) fixe += 0.9; if (e.l[0][1] === 1) fixe += 0.35 * r.n; if (q.n === 2 && r.n === 2 && e.l[0][1] === 2) fixe -= 0.4; }
       if (fav.has(r.id)) fixe -= 1.2; if (vus.has(r.id)) fixe += 1.6;
-      const T = total(v.i), ex = k => r.i.some(x => (I[x[0]].x || '').split(' ').includes(k));
-      return [r.id, { B, fixe, cle: LONG[cle], fec: r.i.find(x => x[2] === 'c')?.[0], n, po: ex('po') ? n : 0, le: r.i.some(x => LEGUM.has(x[0])) ? n : 0, ro: v.i.reduce((a, [id, g]) => a + (ROUGE.has(id) ? g * n : 0), 0), ja: v.i.reduce((a, [id, g]) => a + (id === 'jambon' ? g * n : 0), 0), k: T.k }];
+      const ex = k => r.i.some(x => (I[x[0]].x || '').split(' ').includes(k));
+      return [r.id, { B, fixe, cle: LONG[cle], fec: FEC[r.i.find(x => x[2] === 'c')?.[0]] || r.id, n, po: ex('po') ? n : 0, le: r.i.some(x => LEGUM.has(x[0])) ? n : 0, ro: v.i.reduce((a, [id, g]) => a + (ROUGE.has(id) ? g * n : 0), 0), ja: v.i.reduce((a, [id, g]) => a + (id === 'jambon' ? g * n : 0), 0), oe: [...v.i, ...v.pl].reduce((a, [id, g]) => a + (id === 'oeuf' ? g * n : 0), 0) }];
     })); });
     const need = new Float64Array(ID.length), kg = ID.map(id => I[id].r === 'pla' ? 0 : prixKg(q, id)), dispo = ID.map(id => stock[id] || 0);
     const caisse = S => { need.fill(0); S.forEach((id, i) => { for (const [n, g] of fiche[i].get(id).B) need[n] += g; }); let t = 0; for (let n = 0; n < need.length; n++) if (need[n] && kg[n] && need[n] * 0.95 > dispo[n]) t += achat(ID[n], need[n]).g * kg[n]; return t; };
     const peuPo = !interdits(q).has('po') && X[1].some(r => contient(r).has('po')), peuLe = X[1].some(r => r.i.some(x => LEGUM.has(x[0])));
     const juge = S => {
-      let n = 0, po = 0, le = 0, ro = 0, ja = 0, av = null; const vu = new Map();
-      S.forEach((id, i) => { const f = fiche[i].get(id); n += f.fixe; if (ev[i].t === 1) { po += f.po; le += f.le; ro += f.ro; ja += f.ja; if (av) { if (av.cle && av.cle === f.cle) n += 1.1; if (av.fec === f.fec) n += 0.5; } av = f; } vu.set(id, (vu.get(id) || 0) + 1); });
+      let n = 0, po = 0, le = 0, ro = 0, ja = 0, oe = 0, av = null; const vu = new Map();
+      S.forEach((id, i) => { const f = fiche[i].get(id); n += f.fixe; oe += f.oe; if (ev[i].t === 1) { po += f.po; le += f.le; ro += f.ro; ja += f.ja; if (av) { if (av.cle && av.cle === f.cle) n += 1.1; if (av.fec === f.fec) n += 1.2; } av = f; } vu.set(id, (vu.get(id) || 0) + 1); });
       for (const [id, x] of vu) if (x > 1) n += (R.get(id).t === 1 ? 5 : 2.5) * (x - 1) ** 1.5;
       if (nPlats) { if (peuPo) n += 1.3 * Math.max(0, Math.round(2 * s) - po); if (peuLe) n += Math.max(0, Math.round(2 * s) - le); n += 3 * Math.max(0, ro / 650 - s) + 3 * Math.max(0, ja / 150 - s); }
+      n += 6 * Math.max(0, oe / 660 - s); // une douzaine d'œufs par semaine, pas beaucoup plus
       const c = caisse(S);
       return n + (o.vise === 'mini' ? c * 3 / q.pers : o.vise === 'libre' || !q.bud ? c * 0.03 / q.pers : 130 * Math.max(0, c / q.bud - 0.98) + 2 * c / q.bud);
     };
     return { X, ev, cand, fiche, juge, caisse, port, vise, libre, sp };
   }
-  /* Budget serré : on refait le menu en acceptant 10 % de protéines en moins (jamais moins de calories), et on garde le moins cher des deux s'il dépasse encore. */
+  /* Budget serré : on refait le menu en acceptant 10 % de protéines en moins (jamais moins de calories), deux fois au plus. S'il dépasse encore, on garde le moins cher. */
   function genere(q, C, o = {}) {
     if (!o.sp && o.vise !== 'libre' && (q.bud || o.vise)) {
-      const a = genere(q, C, { ...o, sp: 1 }); if (!a) return null;
-      const s = o.stock, ca = courses(a, q, s).total; if (o.vise !== 'mini' && ca <= q.bud * 1.01) return a;
-      const b = genere(q, C, { ...o, sp: 0.9 }); return courses(b, q, s).total < ca ? b : a;
+      const but = o.vise ? 0 : q.bud, g = o.graine ?? 1; let b = null;
+      for (const [sp, graine] of [[1, g], [0.9, g], ...(o.vise ? [] : [[0.9, g + 1]])]) {
+        const m = genere(q, C, { ...o, sp, graine }); if (!m) return null;
+        const c = Math.round(courses(m, q, o.stock).total * 100) / 100; if (!b || c < b.c) b = { m, c }; if (Math.round(c) <= but) break;
+      }
+      return b.m;
     }
     const Z = prepare(q, C, o); if (!Z) return null;
     const { ev, cand, juge } = Z, h = hasard(o.graine ?? 1), un = L => L[Math.floor(h() * L.length)].id, tours = o.tours || 3500; let top = null;
@@ -214,9 +221,11 @@ self.Menu = (() => {
     CLES.forEach((c, n) => { let v = 0, su = 0; for (const [id, g] of L) { const x = I[id].m.split('|')[n]; if (x !== '' && x !== undefined) { v += x * g / 100; su += g; } } if (su >= brut * 0.95) mi[c] = +(v * f).toFixed(2); });
     return { g: Math.round(t.g), k: +(t.k * 100 / Math.round(t.g)).toFixed(1), p: +(t.p * 100 / Math.round(t.g)).toFixed(1), c: +(t.c * 100 / Math.round(t.g)).toFixed(1), f: +(t.f * 100 / Math.round(t.g)).toFixed(1), mi };
   }
+  /* Un aliment mangé à côté, tel quel, avec son nom de la table. */
+  const cote = ([id, g]) => { const o = I[id], x = o.m.split('|'), mi = {}; CLES.forEach((c, n) => { if (x[n]) mi[c] = +x[n]; }); return { n: o.n, g, k: o.v[0], p: o.v[1], c: o.v[2], f: o.v[3], mi, ...(o.ml ? { u: 'ml' } : {}) }; };
   /* Les totaux d'un jour du menu. */
   function jour(menu, d) { return total(menu.ev.flatMap(e => e.l.filter(x => x[0] === d).flatMap(x => [...x[2], ...x[3]]))); }
   const cout = (L, q) => L.reduce((a, [id, g]) => a + (I[id].r === 'pla' ? 0 : g * (I[id].w || 1) * prixKg(q, id)), 0); // ce que valent les ingrédients utilisés, sans les restes
 
-  return { D, I, R, PK, PP, SANS, MAG, RAYONS, pas, rond, fois, total, base, portion, complete, contient, permis, faisable, choix, achat, structure, genere, autres, change, besoins, courses, restes, fourchette, aliment, jour, cout };
+  return { D, I, R, PK, PP, SANS, MAG, RAYONS, pas, rond, plafond, fois, total, base, portion, complete, contient, permis, faisable, choix, achat, structure, genere, autres, change, besoins, courses, restes, fourchette, aliment, cote, jour, cout };
 })();

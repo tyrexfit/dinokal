@@ -46,7 +46,7 @@ function buzz(kind = 'light') {
 /* Écran Premium : Rex s'en va tout de suite, il cacherait le prix. */
 function dinoStop() { balade.stop(); clearTimeout(dinoReact.t); clearTimeout(dinoReact.g); const el = $('#dreact'); if (el) { el.className = ''; el.innerHTML = ''; } }
 function dinoReact(act, say, court) {
-  if (abo || balade.reagit(act, court ? '' : say ?? pickSay(act))) return; // il est déjà là, sur la barre : c'est lui qui réagit (balade.js). Sinon, il entre en marchant.
+  if (abo || food?.z?.p === 'quiz' || balade.reagit(act, court ? '' : say ?? pickSay(act))) return; // dans les questions du menu, il cacherait « Continuer ». Ailleurs, il est déjà là, sur la barre : c'est lui qui réagit (balade.js). Sinon, il entre en marchant.
   const d = myDino(), m = { eat: 'fourchette', lift: 'haltere', wave: '' }[act] ?? d.m;
   let el = $('#dreact');
   if (!el) { el = document.createElement('div'); el.id = 'dreact'; el.setAttribute('aria-hidden', 'true'); document.body.appendChild(el); }

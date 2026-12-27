@@ -117,7 +117,7 @@ function compte() {
   $('#exp').onclick = backup;
   bindAccount();
   const on = !!Cloud.session();
-  $('#del').onclick = () => ask(on ? tx('Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.'), tx('Tout effacer'), async () => { if (!await secoursEfface()) return toast(tx('Effacement impossible')); try { for (const k of [KEY, GYMK, ABIME]) localStorage.removeItem(k); } catch { return toast(tx('Effacement impossible')); } gym = null; montreVide(); if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
+  $('#del').onclick = () => ask(on ? tx('Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.'), tx('Tout effacer'), async () => { if (!await secoursEfface()) return toast(tx('Effacement impossible')); try { for (const k of [KEY, GYMK, ABIME]) localStorage.removeItem(k); cuVide(); } catch { return toast(tx('Effacement impossible')); } gym = null; montreVide(); if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
 }
 /* ---------- Pas automatiques (Raccourci iPhone) ----------
    Le Raccourci lit les pas du jour dans Santé et appelle /functions/v1/pas avec un jeton secret ;

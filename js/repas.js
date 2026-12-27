@@ -51,16 +51,17 @@ function repas() {
   const bar = (v, g) => `<div class="meter"><i style="width:${Math.min(100, v / g * 100)}%"></i></div>`;
   const of = m => all.filter(x => x.it.m === m), rest = all.filter(x => x.it.m === undefined);
   const rows = L => L.map(x => foodRow(x.it, `data-i="${x.i}"`)).join(''), now = slotNow(), favs = state.meals || [], favOf = m => favs.map((f, j) => ({ f, j })).filter(x => (x.f.m ?? now) === m).slice(0, 6);
-  view.innerHTML = `${dayNav()}${sumCards(tot, pl)}<button class="aib" id="mic" style="margin:0 0 12px">${ico('feuille')}<span><b>${tx('Mes micros')}</b><small>${tx('Fibres, fer, calcium, vitamines…')}</small></span></button>`
+  view.innerHTML = `${dayNav()}${sumCards(tot, pl)}<div class="aibs${cuisineOk() ? ' deux' : ''}"><button class="aib" id="mic">${ico('feuille')}<span><b>${tx('Mes micros')}</b><small>${tx('Fibres, fer, calcium, vitamines…')}</small></span></button>${cuisineOk() ? cuBouton() : ''}</div>`
     + `
     ${SLOTS.map((n, m) => { const L = of(m), y = prev.filter(x => x.m === m), k = Calc.foodTotal(L.map(x => x.it)).k;
       return `<section class="card slot${m === now ? ' now' : ''}" data-slot="${m}"><button class="shead" data-add="${m}" aria-label="${tx('Ajouter ' + TO[m])}"><span><b>${tx(n)}</b>${L.length ? `<small>${nf(k)} kcal</small>` : ''}</span><i class="plus" aria-hidden="true">+</i></button>${rows(L)}${
-        L.length ? `<button class="link small" data-keep="${m}">${tx('Enregistrer en favori')}</button>` : `${y.length ? `<button class="link small" data-yest="${m}">${tx('Comme la veille ({k} kcal)', { k: nf(Calc.foodTotal(y).k) })}</button>` : ''}${favOf(m).length ? `<div class="chips favs">${favOf(m).map(({ f, j }) => `<button data-fav="${j}" data-fm="${m}" aria-label="${tx('Ajouter le favori {n}', { n: esc(f.n) })}"><span aria-hidden="true">★</span> ${esc(f.n)}</button>`).join('')}</div>` : ''}`}</section>`; }).join('')}
+        L.length ? `<button class="link small" data-keep="${m}">${tx('Enregistrer en favori')}</button>` : `${cuPrevu(day, m)}${y.length ? `<button class="link small" data-yest="${m}">${tx('Comme la veille ({k} kcal)', { k: nf(Calc.foodTotal(y).k) })}</button>` : ''}${favOf(m).length ? `<div class="chips favs">${favOf(m).map(({ f, j }) => `<button data-fav="${j}" data-fm="${m}" aria-label="${tx('Ajouter le favori {n}', { n: esc(f.n) })}"><span aria-hidden="true">★</span> ${esc(f.n)}</button>`).join('')}</div>` : ''}`}</section>`; }).join('')}
     ${rest.length ? `<section class="card slot"><div class="shead"><span><b>${tx('Autres')}</b></span></div>${rows(rest)}</section>` : ''}
     <button class="btn link" id="tot" style="background:none">${tx('Noter juste un total')}</button>`;
   $('#mswap').onclick = () => { try { localStorage.getItem(MACMODE) ? localStorage.removeItem(MACMODE) : localStorage.setItem(MACMODE, 'reste'); } catch { /* stockage plein */ } render(false); };
   bindNav();
   const open = f => { food = f; render(); }, list = all.map(x => x.it);
+  cuBind();
   $('#mic').onclick = () => { micSpan = 1; micOpen = null; open({ v: 'micros' }); };
   view.querySelectorAll('[data-add]').forEach(b => b.onclick = () => open({ v: 'search', q: '', m: +b.dataset.add }));
   view.querySelectorAll('[data-i]').forEach(b => b.onclick = () => open({ v: 'item', it: { ...list[b.dataset.i] }, i: +b.dataset.i, m: list[b.dataset.i].m }));
@@ -116,6 +117,7 @@ const VIDE = { entries: {}, recents: [] };
 function foodView() {
   const S = state || VIDE;
   if (food.v === 'micros') return microsView();
+  if (food.v === 'cuisine') return cuisineView();
   if (!index) setPortions(); // fiche ouverte depuis Repas, avant toute recherche
   const head = t => `<div class="row day" style="margin-bottom:16px"><button id="fb" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${t}</h1></div>`;
   const m0 = food.m, withM = x => m0 === undefined ? x : { ...x, m: m0 };

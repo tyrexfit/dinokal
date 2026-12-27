@@ -24,7 +24,7 @@ const pasAuto = () => !!localStorage.getItem(NATIF ? SANTE : APAS);
    Dans la copie : le suivi et les réglages. Jamais la connexion (on note seulement qu'il y avait un compte, pour proposer de se reconnecter),
    ni ce que le serveur renvoie de toute façon. */
 const SECOURS_K = ['v1', 'gym', 'lang', 'units', 'mode', 'balade', 'noel', 'macmode', 'badges', 'tour', 'debut', 'avis', 'cible', 'bilan', 'moisvu', 'actask', 'saveask', 'aboask', 'rapask', 'rappel', 'matin',
-  'sante', 'santeplus', 'santeids', 'santeask', 'demande', 'invite', 'invitevu', 'mesure', 'mesurenon', 'iafait', 'progf', 'repos', 'consent', 'iaok', 'iaoffert', 'essaiia', 'vie', 'offresvu', 'defino', 'rapdefi'].map(k => 'palier.' + k), SECOURS_C = 'palier.sync';
+  'sante', 'santeplus', 'santeids', 'santeask', 'demande', 'invite', 'invitevu', 'mesure', 'mesurenon', 'iafait', 'progf', 'repos', 'consent', 'iaok', 'iaoffert', 'essaiia', 'vie', 'offresvu', 'defino', 'rapdefi', 'cuisine'].map(k => 'palier.' + k), SECOURS_C = 'palier.sync';
 const secoursOk = () => NATIF && !!Capacitor.isPluginAvailable?.('Secours');
 let secoursT, secoursVu = null, secoursBloque = false;
 function secours() { if (secoursOk()) { clearTimeout(secoursT); secoursT = setTimeout(secoursEcrit, 1500); } }
