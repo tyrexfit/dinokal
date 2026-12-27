@@ -252,11 +252,11 @@ function reposTic() {
   $('#repos').hidden = tab !== 'seances'; $('#repos b').textContent = mmss(left);
 }
 function reposStop() { reposFin = 0; clearInterval(reposI); if ($('#repos')) $('#repos').hidden = true; veille?.release().catch(() => {}); veille = null; reposNotif(); }
-async function reposNotif() { // iPhone seulement : sur Android, une alarme si courte peut sonner bien trop tard
+async function reposNotif() { // iPhone seulement : sur Android, une alarme si courte peut sonner bien trop tard. Sans « sound », l'iPhone l'afficherait en silence et sans vibrer ; appli ouverte, elle prévient déjà
   if (OS !== 'ios') return; const fin = reposFin;
   await nat('LocalNotifications', 'cancel', { notifications: [{ id: REPOS_ID }] }).catch(() => {});
   if (!fin || fin !== reposFin || (await nat('LocalNotifications', 'checkPermissions').catch(() => null))?.display !== 'granted' || fin !== reposFin) return;
-  nat('LocalNotifications', 'schedule', { notifications: [{ id: REPOS_ID, title: tx('Série suivante !'), body: tx('Repos terminé, place à la série suivante 💪'), schedule: { at: new Date(fin) } }] }).catch(() => {});
+  nat('LocalNotifications', 'schedule', { notifications: [{ id: REPOS_ID, title: tx('Série suivante !'), body: tx('Repos terminé, place à la série suivante 💪'), sound: 'minuteur.caf', foreground: false, schedule: { at: new Date(fin) } }] }).catch(() => {});
 }
 function gymStart(p) {
   // La dernière fois qu'on a fait cet exercice, si c'était dans le même mode.

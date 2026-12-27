@@ -15,7 +15,7 @@ const LEGAL = { // obligatoires sur l'écran d'abonnement (Apple 3.1.2). Pages l
 const ABO = NATIF && !!RC_KEYS[OS];
 let abonne = null, duoPaye = false; // ce que la personne paie elle-même : son droit Premium chez RevenueCat, et si c'est un Duo
 let abo = false, aboOffre = null, aboPick = 'ANNUAL', aboBusy = false, aboFirst = false, essaiOk = {}, rcUser;
-const ABO_ASK = 'palier.aboask', ESSAI_ID = 50; // offre montrée une fois, après une réussite ; id du rappel de fin d'essai
+const ABO_ASK = 'palier.aboask', ESSAI_ID = 52; // offre montrée une fois, après une réussite ; id du rappel de fin d'essai : jamais un de IDS (js/natif.js), que rappelPlan efface à chaque passage
 const STORE = () => OS === 'ios' ? 'Apple' : 'Google Play';
 if (ABO) premium = localStorage.getItem(PREM) === '1'; // dernier état connu, en attendant RevenueCat (marche hors ligne)
 
