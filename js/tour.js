@@ -7,10 +7,16 @@ const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 const HINT_STEPS = [{ tab: 'jour', end: true, btn: 'Compris', say: IOS
   ? 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Dans Safari, touche Partager ⬆︎ puis « Sur l’écran d’accueil ». Je te ferai visiter là-bas 🦖'
   : 'Installe-moi sur ton écran d’accueil, c’est bien mieux ! Ouvre le menu ⋮ du navigateur puis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Je te ferai visiter là-bas 🦖' }];
+/* Premier jour : l’essentiel en deux bulles, puis le premier repas (une seule si un repas est déjà noté). Le tour complet (TOUR_STEPS) se relance depuis Réglages. */
+const FIRST_STEPS = [
+  { tab: 'jour', t: '.goals', btn: 'Suivant', say: 'Salut, moi c’est Rex ! Voici tes objectifs du jour : calories, protéines, pas et sommeil. La couleur te dit où tu en es.' },
+  { tab: 'repas', t: '.slot.now', meal: true, btn: 'Noter un repas', say: 'Ici, tu notes ce que tu manges : cherche un aliment, scanne un code-barres ou décris ton assiette. On note ton premier repas ?' }
+];
+const premiersPas = () => state.entries[today()]?.f?.length ? [{ ...FIRST_STEPS[0], btn: 'C’est parti', end: true }] : FIRST_STEPS;
 const TOUR_STEPS = [
   { tab: 'jour', say: 'Salut, moi c’est Rex ! Je vais te faire visiter Dinokal. Ça prend une minute.' },
   { tab: 'jour', t: '.weigh', say: 'Chaque matin, à jeun, glisse la règle ou tape ton poids. Je fais la moyenne pour lisser les variations d’un jour à l’autre.' },
-  { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : pas, sommeil, calories et protéines. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
+  { tab: 'jour', t: '.goals', say: 'Tes objectifs du jour : calories, protéines, pas et sommeil. La couleur te dit où tu en es. Touche une ligne pour la remplir.' },
   { tab: 'repas', t: '.sum', say: 'Ici, tu notes ce que tu manges. Je te montre tes calories, glucides, lipides et protéines. Touche ⇄ pour voir ce qu’il te reste.' },
   { tab: 'repas', t: '.slot', say: 'Touche + pour ajouter un aliment : cherche-le ou scanne son code-barres. Un repas que tu manges souvent ? Garde-le en favori.' },
   { tab: 'seances', say: 'Tes séances de sport : exercices, séries et charges. La fois suivante, je te remontre ce que tu as fait pour que tu saches quoi battre.' },
@@ -18,10 +24,10 @@ const TOUR_STEPS = [
   { tab: 'profil', t: '#pbil', up: true, say: 'Chaque semaine, je fais ton bilan et j’ajuste tes calories si besoin. Le lundi, il s’affiche aussi sur Jour.' },
   { tab: 'profil', t: '#ptro', up: true, say: 'Tes trophées ! Pèse-toi, note tes repas, marche, et tu les débloques un par un.' },
   { tab: 'profil', t: '#fopen', up: true, say: 'Défie tes potes : qui fait le plus de pas cette semaine ?' },
-  { tab: 'profil', t: '#prow', say: 'Dans Réglages, active les pas automatiques sur iPhone : tes pas arrivent tout seuls depuis l’app Santé. Ton compte, ta sauvegarde et mes conseils sont juste en dessous.' },
+  { tab: 'profil', t: '#prow', say: 'Dans Réglages : les pas automatiques, la langue et les unités. Ton compte, ta sauvegarde et mes conseils sont juste en dessous.' },
   { tab: 'jour', say: 'C’est parti ! Tu pourras revoir ce tour dans Profil. On se retrouve demain matin sur la balance 😉', end: true }
 ];
-let touring = false;
+let touring = false, visite = 0; // visite : heure de fin de la visite, pour laisser la personne respirer avant toute autre proposition
 function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
   if (touring || !state || draft || login) return;
   touring = true; let i = 0;
@@ -30,7 +36,7 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
   box.innerHTML = `<div class="hole"></div><div class="talk"><div class="say">${rex()}<p class="bubble" aria-live="polite"></p></div>
     <div class="row between"><button class="link" id="tskip">${tx('Passer')}</button><span class="dots" aria-hidden="true">${STEPS.length < 2 ? '' : STEPS.map(() => '<i></i>').join('')}</span><button class="btn" id="tnext">${tx('Suivant')}</button></div></div>`;
   document.body.append(box); document.body.classList.add('touring');
-  const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext');
+  const hole = box.querySelector('.hole'), talk = box.querySelector('.talk'), bubble = box.querySelector('.bubble'), next = box.querySelector('#tnext'), skip = box.querySelector('#tskip');
   let el = null;
   const place = () => {
     if (!el) { hole.className = 'hole none'; talk.classList.remove('top'); return; }
@@ -50,23 +56,23 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     if (el && el.offsetHeight > innerHeight * .45) scrollTo({ top: 0, behavior: 'instant' }); // haut de page : on voit aussi le titre
     else if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' }); else scrollTo(0, 0);
     place();
-    bubble.textContent = noel && STEPS === TOUR_STEPS && i === 0 ? `${tx('Ho ho ho !')} ${tx(s.say)}` : tx(s.say); // textes traduits à l'affichage
+    bubble.textContent = noel && FLAG === TOUR && i === 0 ? `${tx('Ho ho ho !')} ${tx(s.say)}` : tx(s.say); // textes traduits à l'affichage
     box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     next.textContent = tx(s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va'));
-    box.querySelector('#tskip').hidden = !!s.end;
+    skip.hidden = !!s.end; skip.textContent = s.meal ? tx('Plus tard') : tx('Passer');
     talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
     next.focus({ preventScroll: true });
   };
-  const done = () => {
+  const done = meal => { // meal : on ouvre la recherche du repas de l'heure
     try { localStorage.setItem(FLAG, '1'); } catch { /* stockage plein */ }
     removeEventListener('resize', place); removeEventListener('scroll', place);
-    box.remove(); document.body.classList.remove('touring'); touring = false;
-    tab = 'jour'; day = today();
-    if (!(FLAG === TOUR && aboOffer())) render(); // juste après le tour : Premium présenté une fois
+    box.remove(); document.body.classList.remove('touring'); touring = false; visite = Date.now();
+    tab = meal ? 'repas' : 'jour'; day = today(); if (meal) food = { v: 'search', q: '', m: slotNow() };
+    render();
   };
-  next.onclick = () => { if (++i >= STEPS.length) done(); else show(); };
-  box.querySelector('#tskip').onclick = done;
-  box.addEventListener('keydown', e => { if (e.key === 'Escape') done(); else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next ? box.querySelector('#tskip:not([hidden])') || next : next).focus(); } });
+  next.onclick = () => { const s = STEPS[i]; if (++i >= STEPS.length) done(s.meal); else show(); };
+  skip.onclick = () => done();
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') done(); else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === next && !skip.hidden ? skip : next).focus(); } });
   addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
   show();
 }

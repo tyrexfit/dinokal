@@ -5,8 +5,13 @@ document.addEventListener('visibilitychange', () => { // passage à minuit, app 
   if (day === seen) day = today(); seen = today(); if (state && !draft && !login) render();
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Cloud.session()) queueSync(0); });
+addEventListener('focus', () => { if (Cloud.session() && Date.now() - (sync.at?.getTime() || 0) > 30e3) queueSync(0); }); // ordinateur : la page est restée visible derrière une autre fenêtre, on relit ce que le téléphone a noté
 addEventListener('online', () => { if (Cloud.session()) queueSync(0); });
-let lastW = innerWidth; addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (state && !draft && !login && !food && document.activeElement.tagName !== 'INPUT') render(false); } });
+let lastW = innerWidth, plein = innerHeight; addEventListener('resize', () => {
+  if (innerWidth !== lastW) { lastW = innerWidth; plein = 0; if (state && !draft && !login && !food && document.activeElement.tagName !== 'INPUT') render(false); }
+  // Android : le clavier raccourcit la page, et la barre d'onglets remonterait juste au-dessus de lui. Cachée, elle laisse la place aux résultats.
+  plein = Math.max(plein, innerHeight); document.body.classList.toggle('clavier', plein - innerHeight > 150 && !!document.activeElement?.matches('input,textarea'));
+});
 if (!NATIF && 'serviceWorker' in navigator) { // l'appli embarque ses fichiers : pas de service worker // nouvelle version : vérifiée à chaque retour dans l'app, appliquée dès qu'on n'est pas en train d'écrire
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {});
@@ -14,18 +19,20 @@ if (!NATIF && 'serviceWorker' in navigator) { // l'appli embarque ses fichiers :
   const reload = () => { if (!fresh) return; const a = document.activeElement; if (a?.matches('input,textarea') || $('#dlg').open) return setTimeout(reload, 3000); location.reload(); };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; reload(); } });
 }
-{ // lien d'invitation : …#ami=CODE
-  const m = location.hash.match(/^#ami=([A-HJ-NP-Z2-9]{8})$/i);
-  if (m) { try { localStorage.setItem(INV, m[1].toUpperCase()); } catch {} history.replaceState(null, '', location.pathname + location.search); }
-}
+if (location.hash.startsWith('#ami=')) { inviteGarde(location.hash); history.replaceState(null, '', location.pathname + location.search); } // lien d'invitation : …#ami=CODE.look.Prénom
 noelApply();
-langLoad().then(() => { // la langue d'abord, pour que le premier écran soit dans la bonne langue
-  tStatic();
-  load(); gymRestore(); let retour = null; try { retour = sessionStorage.getItem('palier.retour'); sessionStorage.removeItem('palier.retour'); } catch { /* navigation privée */ }
+langLoad().then(async () => { // la langue d'abord, pour que le premier écran soit dans la bonne langue
+  load(); const repris = abimeReprend(); if (!state && await secoursReprend()) return; // mémoire vidée par le téléphone : la copie de secours revient, la page se relance
+  tStatic(); brouillonReprend();
+  gymRestore(); let retour = null; try { retour = sessionStorage.getItem('palier.retour'); sessionStorage.removeItem('palier.retour'); } catch { /* navigation privée */ }
   if (state && retour === 'reglages') { tab = 'profil'; pview = 'reglages'; } // on vient de changer de langue : on reste dans Réglages
-  else if (state && localStorage.getItem(INV)) { tab = 'profil'; fview = true; }
-  render(); if (Cloud.session()) queueSync(0);
-  if (state && !retour && localStorage.getItem(TOUR) && !draft && !login) setTimeout(() => { if (!$('#tour') && !document.hidden) dinoReact('wave'); }, 900); // coucou à l'arrivée
-  if (NATIF) { santeSync().catch(() => {}); rappelPlan().catch(() => {}); aboRefresh().catch(() => {}); }
+  else if (state && invite() && !localStorage.getItem(INVVU)) { tab = 'profil'; fview = true; } // montrée une fois ; ensuite, une carte sur Jour
+  pret = true; render(); if (Cloud.session()) queueSync(0);
+  const avant = state && !state.acquis && (save(), state.acquis.length > 0); // suivi d'avant les récompenses de Rex : celles déjà méritées sont attribuées et fêtées
+  if (state) { secours(); if (retour === 'secours' || repris) toast(tx('Données récupérées') + (Cloud.meta().uid && !Cloud.session() ? `. ${tx('Session expirée : reconnecte-toi.')}` : ''), 4000); }
+  if (state && !avant && !retour && localStorage.getItem(TOUR) && !draft && !login && !mineur) setTimeout(() => { if (!$('#tour') && !document.hidden && !fview) dinoReact('wave'); }, 900); // coucou à l'arrivée
+  if (NATIF && !Cloud.session()) connexions(); // boutons Apple et Google : prêts avant l'écran de connexion
+  if (NATIF) { ageVerif().catch(() => {}); santeSync().catch(() => {}); rappelPlan().catch(() => {}); aboRefresh().catch(() => {}); }
+  mesureJour();
   setTimeout(() => loadFoods().catch(() => { /* hors ligne sans copie : réessayé à la recherche */ }), 1500);
 });

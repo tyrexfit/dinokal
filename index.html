@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dinokal</title>
-<meta name="description" content="Suivi de poids et de nutrition, pour une perte, une prise ou une recomposition.">
+<!-- Ce que la page a le droit de charger : ses propres fichiers, la base (Supabase) et Open Food Facts. Rien d'autre. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor://localhost; script-src 'self' capacitor://localhost; style-src 'self' capacitor://localhost 'unsafe-inline'; img-src 'self' capacitor://localhost data: blob:; connect-src 'self' capacitor://localhost https://cgvmlcwdcbvrrddnomoz.supabase.co https://search.openfoodfacts.org https://world.openfoodfacts.org; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Perds, prends ou garde ton poids avec Rex : calories et protéines calculées pour toi, repas notés en quelques secondes, bilan chaque semaine.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dinokal">
+<meta property="og:title" content="Dinokal, le suivi de poids avec un T-rex">
+<meta property="og:description" content="Calories et protéines calculées pour toi, repas notés en quelques secondes, défis de pas entre amis.">
+<meta property="og:image" content="https://dinokal.com/i/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,7 +41,11 @@
 <script src="cloud.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/core.js"></script>
+<script src="js/lien.js"></script>
+<script src="js/mesure.js"></script>
+<script src="js/rex.js"></script>
 <script src="js/dino.js"></script>
+<script src="js/prix.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/jour.js"></script>
@@ -40,9 +55,16 @@
 <script src="js/bilan.js"></script>
 <script src="js/profil.js"></script>
 <script src="js/amis.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/defi.js"></script>
 <script src="js/compte.js"></script>
 <script src="js/natif.js"></script>
 <script src="js/abo.js"></script>
+<script src="js/offres.js"></script>
+<script src="js/mois.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/macros.js"></script>
+<script src="js/micros.js"></script>
 <script src="js/start.js"></script>
 </body>
 </html>

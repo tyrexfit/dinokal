@@ -6,11 +6,12 @@ const bName = b => b.k === 'kg' ? tx('{w} de progrès', { w: bW(b.of) }) : tx(b.
 const bHow = b => b.k === 'kg' ? tx(b.of === 2 ? 'Avance de {w} vers ton objectif (moyenne sur 7 jours).' : 'Avance de {w} vers ton objectif.', { w: bW(b.of) }) : tx(b.how);
 /* Trophées : page à part dans Profil */
 function trophees() {
-  const L = Calc.badges(state, today()), n = L.filter(b => b.ok).length;
+  const tous = Calc.badges(state, today()), L = tous.filter(b => !b.prix), n = tous.filter(b => b.ok).length; // ceux qui donnent un accessoire sont en haut, avec Rex
   const num = (b, v) => b.k === 'kg' ? nf(Calc.r1(toW(v)), toW(v) % 1 && v < b.of ? 1 : 0) : big(v);
-  view.innerHTML = `${subHead(tx('Trophées'))}<p class="mut">${tx('Tes badges')}</p><div class="hero">${n} <small>${tx('sur {n}', { n: L.length })}</small></div><p class="mut small" style="margin-top:4px">${tx('Touche un badge pour savoir comment le gagner.')}</p>
+  view.innerHTML = `${subHead(tx('Trophées'))}${prixGrille()}<h2>${tx('Tes badges')}</h2><div class="hero">${n} <small>${tx('sur {n}', { n: tous.length })}</small></div><p class="mut small" style="margin-top:4px">${tx('Touche un badge pour savoir comment le gagner.')}</p>
     <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(bName(b))}, ${b.ok ? tx('débloqué') : tx('{a} sur {b}', { a: num(b, b.n), b: num(b, b.of) })}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${bName(b)}</b>${b.ok ? `<small>${tx('Débloqué')}</small>` : `<small>${num(b, b.n)} / ${num(b, b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
   view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${bHow(b)}`, 3500); });
+  prixBind(() => render(false));
   $('#pb').onclick = () => { pview = null; render(); };
 }
 /* Verdict de la semaine [titre, texte] : page Bilan (Profil) et carte du lundi sur Jour */
@@ -35,15 +36,17 @@ function verdictOf(b) {
 function bilan() {
   const t = today(), b = Calc.weekly(state, t), p = state.plan, pt = state.profile, V = verdictOf(b);
   const day7 = (n, txt) => `${n ? txt : '–'}<small>${txn(n, '{n} jour noté sur 7', '{n} jours notés sur 7')}</small>`;
-  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? (lockAdj() ? `<p class="small mut" style="margin-top:8px">${tx('Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.')}</p><button class="btn" id="adjP">${CROWN} ${tx('Ajuster avec Premium')}</button>` : `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>`) : ''}</section>
+  view.innerHTML = `<p class="mut">${tx('Du {a} au {b}', { a: dt(b.from), b: dt(b.end) })}</p><section class="verdict">${rex('side', b.status === 'attente')}<h1>${V[0]}</h1><p>${V[1]}</p>${b.status === 'ajuster' ? (lockAdj() ? `<p class="small mut" style="margin-top:8px">${tx('Premium ajuste ton objectif chaque semaine, d’après ton poids et tes repas.')}</p><button class="btn" id="adjP">${CROWN} ${tx('Ajuster avec Premium')}</button>` : `<button class="btn" id="adj">${tx('Passer à {k} kcal ({d})', { k: nf(b.newKcal), d: signed(b.delta, 0) })}</button>${p.own && b.newKcal > p.p * 4 + p.f * 9 ? `<p class="small mut" style="margin-top:8px">${tx('Tes protéines et tes lipides restent ceux que tu as réglés : seuls les glucides changent.')}</p>` : ''}`) : ''}</section>
     <section class="card"><dl><dt>${tx('Poids moyen')}</dt><dd>${day7(b.nW, wt(b.avg ?? 0))}</dd>
     <dt>${tx('Évolution')}</dt><dd>${b.change === null ? '–' : sw(b.change, 2)}<small>${p.rate ? tx('{w} prévus', { w: sw(p.rate, 2) }) : tx('stable prévu')}</small></dd>
     <dt>${tx('Calories')}</dt><dd>${day7(b.nK, nf(b.kcal ?? 0) + ' kcal')}</dd>
-    <dt>${tx('Protéines atteintes')}</dt><dd>${day7(b.nP, tx('{n} j', { n: b.pHit }))}</dd><dt>${tx('Pas par jour')}</dt><dd>${day7(b.nS, nf(b.steps ?? 0))}</dd></dl></section>`;
+    <dt>${tx('Protéines atteintes')}</dt><dd>${day7(b.nP, tx('{n} j', { n: b.pHit }))}</dd><dt>${tx('Pas par jour')}</dt><dd>${day7(b.nS, nf(b.steps ?? 0))}</dd></dl></section>
+    ${carteOk() ? `<button class="btn ghost" id="cart" style="margin-top:12px">${tx('Partager ma semaine avec Rex')}</button>` : ''}`;
+  if ($('#cart')) $('#cart').onclick = () => carteOuvre('semaine');
   if ($('#adjP')) $('#adjP').onclick = aboOpen;
   if ($('#adj')) $('#adj').onclick = () => {
     const old = state, w = b.avg;
-    state = { ...state, planDate: t, plan: { ...p, kcal: b.newKcal, ...Calc.macros(b.newKcal, pt, w) } };
+    state = { ...state, planDate: t, plan: Calc.withKcal(p, b.newKcal, pt, w) };
     if (save()) { toast(tx('Nouvel objectif enregistré')); render(); } else state = old;
   };
 }
@@ -62,7 +65,7 @@ function stats() {
   const months = M.length ? `<h2>${tx('Mois par mois')}</h2><section class="card"><table class="mtab"><thead><tr><th>${tx('Mois')}</th><th>${tx('Poids')}</th><th>${tx('Kcal')}</th><th>${tx('Pas')}</th><th>${tx('Séances')}</th></tr></thead><tbody>${M.map(m => `<tr><td>${monthName(m.m)}</td>
       <td>${m.w === null ? '–' : wt(m.w)}${m.dw === null ? '' : `<small class="mut" style="display:block">${sw(m.dw)}</small>`}</td><td>${m.k === null ? '–' : nf(m.k)}</td><td>${m.s === null ? '–' : nf(Math.round(m.s / 100) * 100)}</td><td>${m.ses || '–'}</td></tr>`).join('')}</tbody></table>
       <p class="small mut" style="margin-top:8px">${tx('Moyennes des jours notés. Sous le poids : l’écart avec le mois d’avant.')}</p></section>` : '';
-  const rec = REC.length ? `<h2>${tx('Records')}</h2><section class="card list">${REC.map(r => `<div class="frow"><span>${esc(r.n)}<small>${tx('le {d} · force estimée {k} sur 1 répétition', { d: dt(r.d), k: wt(r.e, 0) })}</small></span><b>${r.r} × ${wt(r.k, imperial ? 0 : r.k % 1 ? 1 : 0)}</b></div>`).join('')}</section>` : '';
+  const rec = REC.length ? `<h2>${tx('Records')}</h2><section class="card list">${REC.map(r => `<div class="frow"><span>${esc(exLbl(r.n))}<small>${tx('le {d} · force estimée {k} sur 1 répétition', { d: dt(r.d), k: wt(r.e, 0) })}</small></span><b>${r.r} × ${wt(r.k, imperial ? 0 : r.k % 1 ? 1 : 0)}</b></div>`).join('')}</section>` : '';
   const html = `<h2 style="margin-top:0">${tx('Ta dépense réelle')}</h2><section class="card">${tdee}</section>
     ${months}
     <h2>${tx('Les 30 derniers jours')}</h2><section class="card"><dl><dt>${tx('Pesées')}</dt><dd>${G.w} / 30</dd><dt>${tx('Repas notés')}</dt><dd>${G.k} / 30</dd><dt>${tx('Séances')}</dt><dd>${G.ses}</dd><dt>${tx('Pas par jour')}</dt><dd>${G.s === null ? '–' : nf(Math.round(G.s / 10) * 10)}</dd></dl></section>
@@ -92,30 +95,49 @@ const SRC = {
   murphy: ['Murphy et Koehler, 2022', 'https://pubmed.ncbi.nlm.nih.gov/34623696/'], volume: ['Revue sur le volume, 2022', 'https://pubmed.ncbi.nlm.nih.gov/35291645/'],
   freq: ['Schoenfeld et coll., 2016', 'https://pubmed.ncbi.nlm.nih.gov/27102172/'], crea: ['ISSN, position sur la créatine', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5469049/'],
   nice: ['NICE, NG246', 'https://www.nice.org.uk/guidance/ng246/chapter/identifying-and-assessing-overweight-obesity-and-central-adiposity'], pas: ['Paluch et coll., 2022', 'https://pubmed.ncbi.nlm.nih.gov/35247352/'],
-  usda: ['MyFoodData, d’après l’USDA', 'https://myfooddata.com/articles/foods-highest-in-protein.php']
+  usda: ['MyFoodData, d’après l’USDA', 'https://myfooddata.com/articles/foods-highest-in-protein.php'],
+  mifflin: ['Mifflin et coll., 1990', 'https://pubmed.ncbi.nlm.nih.gov/2305711/'], precision: ['Frankenfield et coll., 2005', 'https://pubmed.ncbi.nlm.nih.gov/15883556/'],
+  fao: ['FAO, OMS et ONU, 2004', 'https://www.fao.org/4/y5686e/y5686e00.htm'], met: ['Table des activités physiques, 2024', 'https://pubmed.ncbi.nlm.nih.gov/38242596/'],
+  aha: ['Recommandations américaines, 2013', 'https://pubmed.ncbi.nlm.nih.gov/24222017/'], hall: ['Hall, 2008', 'https://pubmed.ncbi.nlm.nih.gov/17848938/']
 };
+const sources = (...src) => `<p class="src">${tx('Source :')} ${src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${tx(SRC[k][0])}</a>`).join(', ')}</p>`;
+/* « Comment c'est calculé » : la méthode et ses sources, telles qu'Apple les demande pour des chiffres de santé (règle 1.4.1).
+   Ouverte depuis le plan de départ (même avant d'avoir un suivi), les Conseils et « Vie privée et infos ». Les chiffres sont ceux de calc.js. */
+function calculView() {
+  const sec = (t, ...ps) => `<h2>${tx(t)}</h2><section class="card info">${ps.join('')}</section>`, par = (t, v, ...src) => `<p>${tx(t, v)}</p>${src.length ? sources(...src) : ''}`, L = Calc.LIMITES;
+  view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="ib" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Comment c’est calculé')}</h1></div>
+    ${sec('Tes calories', par('<b>Au repos</b> : ce que ton corps brûle sans bouger, d’après ton poids, ta taille, ton âge et ton sexe. C’est la formule de Mifflin-St Jeor, celle qui tombe le plus souvent à moins de {n} % de la mesure faite en laboratoire.', { n: 10 }, 'mifflin', 'precision'),
+      par('<b>Avec ton activité</b> : on tient compte de ta journée (assis, debout ou physique), d’après les repères de la FAO et de l’OMS, puis on ajoute chaque sport selon ce qu’il dépense en moyenne.', null, 'fao', 'met'),
+      par('<b>Selon ton objectif</b> : on compte {k} kcal pour 1 {u} de poids, une règle approximative. Pour perdre, le plan de départ retire {m} kcal par jour au maximum. Il ne descend jamais sous {f} kcal pour une femme et {h} kcal pour un homme.', { k: nf(imperial ? 3500 : L.kg), u: wU(), m: nf(L.deficit), f: nf(L.f), h: nf(L.h) }, 'hall', 'aha'),
+      par('<b>Ensuite</b> : chaque semaine, le bilan compare ton poids à ce qui était prévu et te dit si le plan colle à ta réalité. Plus tu notes, plus c’est juste.'))}
+    ${sec('Protéines, lipides et glucides', par('Les protéines et les lipides dépendent de ton poids et de ton objectif. Les glucides complètent jusqu’à tes calories.', null, 'morton', 'iraki'))}
+    ${sec('Masse grasse', par(BFNOTE), `<p class="src">${tx('Source :')} Hodgdon, Beckett, 1984</p>`)}
+    ${sec('Ta santé', par('Ces chiffres sont des <b>estimations</b> pour des adultes en bonne santé, pas un avis médical. Avant de changer ton alimentation pour une raison de santé, parles-en à un médecin.'))}`;
+  $('#ib').onclick = () => { info = infoDe; infoDe = false; render(); };
+}
 function conseils() {
-  const me = state.profile, g = cgoal || me.goal, t = today(), w = Calc.avg7(state.entries, t) ?? Calc.lastWeight(state.entries, t) ?? 75;
-  const p = g === me.goal ? me : { ...me, goal: g, target: w, pace: 0.1 }, z = g === 'recomp' ? null : Calc.paceZones(p, w);
-  const pl = g === me.goal ? state.plan : Calc.computePlan({ ...p, pace: z?.suggest, target: w + (g === 'prise' ? 5 : -5) }, w);
+  const me = state.profile, g0 = Calc.goalOf(me), g = cgoal || g0, t = today(), w = Calc.avg7(state.entries, t) ?? Calc.lastWeight(state.entries, t) ?? 75;
+  const p = g === g0 ? me : { ...me, goal: g, forme: false, target: w, pace: 0.1 }, z = ['recomp', 'forme'].includes(g) ? null : Calc.paceZones(p, w);
+  const pl = g === g0 ? state.plan : Calc.computePlan({ ...p, pace: z?.suggest, target: w + (g === 'prise' ? 5 : -5) }, w);
   const ref = Calc.refWeight(p, w), lo = Math.round(ref * 1.6 / 5) * 5, hi = Math.round(ref * 2.2 / 5) * 5, gap = pl.kcal - pl.tdee;
-  const card = (title, big, text, ...src) => `<section class="card tipc"><h2>${tx(title)}</h2>${big ? `<p class="range">${big}</p>` : ''}<p>${text}</p>${src.length ? `<p class="src">${tx('Source :')} ${src.map(k => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${tx(SRC[k][0])}</a>`).join(', ')}</p>` : ''}</section>`;
-  const kcal0 = { prise: 'Vise un surplus modéré, de 10 à 20 % au-dessus de ta dépense. Manger beaucoup plus ajoute surtout du gras.', perte: 'Au-delà de 500 kcal de déficit par jour, la force tient, mais prendre du muscle devient difficile.', recomp: 'Reste proche de ta dépense. C’est plus lent, et ça marche surtout si tu débutes, si tu reprends ou si tu as du gras à perdre.' }[g], kcal = tx(kcal0);
-  const prot0 = { prise: 'Le gain de muscle plafonne en moyenne vers 1,6 g par kilo. Aller jusqu’à 2,2 g laisse une marge, plus n’apporte rien de clair.', perte: 'En déficit, vise le haut de la fourchette, surtout si tu es déjà sec : ça aide à garder ton muscle.', recomp: 'Vise le milieu ou le haut de la fourchette : tu construis du muscle sans surplus de calories.' }[g], prot = tx(prot0);
+  const card = (title, big, text, ...src) => `<section class="card tipc"><h2>${tx(title)}</h2>${big ? `<p class="range">${big}</p>` : ''}<p>${text}</p>${src.length ? sources(...src) : ''}</section>`;
+  const kcal0 = { prise: 'Vise un surplus modéré, de 10 à 20 % au-dessus de ta dépense. Manger beaucoup plus ajoute surtout du gras.', perte: 'Au-delà de 500 kcal de déficit par jour, la force tient, mais prendre du muscle devient difficile.', recomp: 'Reste proche de ta dépense. C’est plus lent, et ça marche surtout si tu débutes, si tu reprends ou si tu as du gras à perdre.', forme: 'Mange à peu près ce que tu dépenses : ton poids reste stable. Un jour au-dessus, un jour en dessous, c’est la moyenne de la semaine qui compte.' }[g], kcal = tx(kcal0);
+  const prot0 = { prise: 'Le gain de muscle plafonne en moyenne vers 1,6 g par kilo. Aller jusqu’à 2,2 g laisse une marge, plus n’apporte rien de clair.', perte: 'En déficit, vise le haut de la fourchette, surtout si tu es déjà sec : ça aide à garder ton muscle.', recomp: 'Vise le milieu ou le haut de la fourchette : tu construis du muscle sans surplus de calories.', forme: 'Le bas de la fourchette suffit pour garder ton muscle, sans te compliquer la vie.' }[g], prot = tx(prot0);
   view.innerHTML = `<div class="row between"><h1>${tx('Conseils pour toi')}</h1>${rex('mini')}</div>
-    <div class="seg" style="margin-top:12px" role="group" aria-label="${tx('Objectif')}">${[['perte', 'Perte'], ['prise', 'Prise'], ['recomp', 'Recompo']].map(([v, l]) => `<button data-g="${v}" aria-pressed="${g === v}">${tx(l)}</button>`).join('')}</div>
-    ${g === me.goal ? '' : `<p class="mut small" style="margin:0 4px 12px">${tx('Chiffres calculés pour toi, à titre d’exemple. Ton plan ne change pas.')}</p>`}
+    <div class="seg four" style="margin-top:12px" role="group" aria-label="${tx('Objectif')}">${[['perte', 'Perte'], ['prise', 'Prise'], ['recomp', 'Recompo'], ['forme', 'Forme']].map(([v, l]) => `<button data-g="${v}" aria-pressed="${g === v}">${tx(l)}</button>`).join('')}</div>
+    ${g === g0 ? '' : `<p class="mut small" style="margin:0 4px 12px">${tx('Chiffres calculés pour toi, à titre d’exemple. Ton plan ne change pas.')}</p>`}
     ${noel ? card('Repas de fêtes', '', tx('Un gros repas ne fait pas grossir en une soirée. Le poids qui monte le lendemain, c’est surtout de l’eau et du sel : il redescend en quelques jours. Profite, puis reprends ton plan normal dès le repas suivant, sans sauter de repas pour compenser.')) : ''}
     ${card('Protéines par jour', tx('{a} à {b}', { a: lo, b: `${hi} g` }), `${prot} ${tx('Ton objectif : {n} g.', { n: pl.p })}`, ...(g === 'perte' ? ['morton', 'helms'] : ['morton', 'iraki']))}
     ${card('Protéines par repas', tx('{a} à {b}', { a: Math.round(ref * .4 / 5) * 5, b: `${Math.round(ref * .55 / 5) * 5} g` }), tx('Sur 3 à 6 repas. Le total de la journée compte plus que l’heure exacte.'), 'iraki')}
     ${card('Où les trouver', '', `${tx('Protéines pour 100 g, en valeurs arrondies. L’étiquette fait foi.')}<table><tbody>${[['Blanc de poulet cuit', 31], ['Thon en boîte, égoutté', 25], ['Œufs entiers (2 environ)', 12], ['Yaourt grec', 10], ['Lentilles cuites', 9]].map(([a, b]) => `<tr><td>${tx(a)}</td><td>${b} g</td></tr>`).join('')}</tbody></table>`, 'usda')}
-    ${card('Calories par jour', `${nf(pl.kcal)} kcal`, `${gap ? tx('Soit {d} kcal par rapport à ta dépense estimée.', { d: signed(gap, 0) }) + ' ' : ''}${kcal}`, g === 'prise' ? 'iraki' : 'murphy')}
+    ${card('Calories par jour', `${nf(pl.kcal)} kcal`, `${gap ? tx('Soit {d} kcal par rapport à ta dépense estimée.', { d: signed(gap, 0) }) + ' ' : ''}${kcal}`, ...(g === 'forme' ? [] : [g === 'prise' ? 'iraki' : 'murphy']))}
     ${z ? card('Rythme par semaine', tx('{a} à {b}', { a: nf(toW(z.lo), 2), b: `${nf(toW(z.hi), 2)} ${wU()}` }), tx(g === 'prise' ? (me.level === 'avance' ? 'À ton niveau, le muscle vient lentement : reste à 0,25 % de ton poids ou moins.' : 'Soit 0,25 à 0,5 % de ton poids. Si ton tour de taille grimpe vite, ralentis.') : 'La recherche conseille 0,5 à 1 % du poids. Chez des athlètes, 0,7 % a mieux préservé le muscle que 1,4 %. L’app te garde du côté prudent.'), ...(g === 'prise' ? ['iraki'] : ['helms', 'garthe'])) : ''}
     ${card('Musculation', tx('12 à 20 séries'), tx('Par muscle et par semaine si tu es entraîné, en passant chaque muscle au moins deux fois. Si tu débutes, moins suffit. Ajoute des charges ou des répétitions petit à petit, et n’insiste pas sur une articulation douloureuse.'), 'volume', 'freq')}
     ${card('Lipides par jour', `${pl.f} g`, tx('La fourchette conseillée va de 0,5 à 1,5 g par kilo. Le reste des calories vient des glucides, utiles pour t’entraîner fort.'), 'iraki')}
     ${card('Créatine', tx('3 à 5 g par jour'), tx('Facultative. C’est l’un des compléments les mieux étudiés pour la force et le muscle. Elle peut faire monter la balance à cause de l’eau. Problème de reins ou traitement : demande à ton médecin.'), 'crea')}
     ${card('Marche', `${nf(pl.steps)} ${tx('pas')}`, tx('Le bénéfice santé plafonne vers 8 000 à 10 000 pas avant 60 ans, et 6 000 à 8 000 ensuite.'), 'pas')}
     ${card('Tour de taille', tx('Moins de {c}', { c: len(me.height / 2, toL(me.height / 2) % 1 ? 1 : 0) }), tx('Garde-le sous la moitié de ta taille. Note-le une fois par semaine dans Mesures.'), 'nice')}
-    <p class="mut small" style="margin-top:16px">${tx('Ces repères valent pour des adultes en bonne santé. Ils ne remplacent pas un avis médical.')}</p>`;
+    <p class="mut small" style="margin-top:16px">${tx('Ces repères valent pour des adultes en bonne santé. Ils ne remplacent pas un avis médical.')}</p>${infoLink(tx('Comment c’est calculé'), 'calcul')}`;
+  bindInfo();
   view.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cgoal = b.dataset.g; render(false); });
 }

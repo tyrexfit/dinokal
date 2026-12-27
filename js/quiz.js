@@ -2,7 +2,7 @@
 function sportStep() {
   const list = () => {
     $('#spl').innerHTML = draft.sports.map(x => `<div class="card sprow" data-row="${x.s}"><b>${tx(SPORTS[x.s])}</b><div class="pair"><div><label for="n-${x.s}">${tx('Fois par semaine')}</label><div class="field"><input id="n-${x.s}" data-k="n" inputmode="numeric" autocomplete="off" maxlength="2" value="${Number.isFinite(x.n) ? x.n : ''}"><span>×</span></div></div><div><label for="d-${x.s}">${tx('Durée')}</label><div class="field"><input id="d-${x.s}" data-k="d" inputmode="numeric" autocomplete="off" maxlength="3" value="${Number.isFinite(x.d) ? x.d : ''}"><span>min</span></div></div></div></div>`).join('');
-    $('#spl').querySelectorAll('input').forEach(i => i.oninput = () => { const x = draft.sports.find(y => y.s === i.closest('[data-row]').dataset.row); x[i.dataset.k] = parse(i.value); $('#e-sports').textContent = ''; });
+    $('#spl').querySelectorAll('input').forEach(i => { i.onfocus = i.onclick = () => i.select(); i.oninput = () => { const x = draft.sports.find(y => y.s === i.closest('[data-row]').dataset.row); x[i.dataset.k] = parse(i.value); $('#e-sports').textContent = ''; }; });
     const muscu = draft.sports.some(x => x.s === 'muscu');
     if (!muscu) $('#lvl').innerHTML = '';
     else if (!$('#lvl').innerHTML) { $('#lvl').innerHTML = opts('mlevel', LEVELS, tx('Ton niveau en musculation')); }
@@ -17,7 +17,7 @@ function sportStep() {
 }
 
 /* ---------- Questionnaire ---------- */
-const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'], prise: ['Prendre du poids', 'Construire du muscle sans trop de gras'], recomp: ['Recomposition', 'Garder un poids stable, plus de muscle et moins de gras'] };
+const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'], prise: ['Prendre du poids', 'Construire du muscle sans trop de gras'], recomp: ['Recomposition', 'Garder un poids stable, plus de muscle et moins de gras'], forme: ['Rester en forme', 'Manger mieux et suivre tes repas, sans poids à atteindre'] };
 const LEVELS = { debutant: ['Débutant', 'Moins d’1 an de pratique régulière'], intermediaire: ['Intermédiaire', '1 à 3 ans'], avance: ['Avancé', 'Plus de 3 ans'], nsp: ['Je ne sais pas', 'On part sur débutant'] };
 const DAILY = { assis: ['Surtout assis', 'Bureau, études, voiture'], debout: ['Souvent debout', 'Vente, service, cours, tu marches pas mal'], physique: ['Métier physique', 'Chantier, manutention, livraison à pied'] };
 const SPORTS = { muscu: 'Musculation', course: 'Course à pied', velo: 'Vélo', natation: 'Natation', foot: 'Foot', collectif: 'Basket, hand, volley', combat: 'Sports de combat', raquette: 'Tennis, padel, badminton', fitness: 'Fitness, cardio, HIIT', danse: 'Danse', autre: 'Autre sport' };
@@ -48,8 +48,43 @@ const PACE = {
   prise: { doux: ['Très doux', 'Très peu de gras, mais une progression lente.'], bien: ['Bon rythme', 'Assez pour construire du muscle sans trop de gras.'], rapide: ['Rapide', 'Une bonne partie du poids pris sera du gras.'], trop: ['Trop rapide', 'Tu prendrais surtout du gras.'] }
 };
 
+/* Tout premier écran : ce que fait Dinokal, en trois lignes, avant la première question. On peut déjà choisir la couleur de Rex,
+   essayer l'IA sur une photo (si l'essai sans compte est ouvert), et répondre à l'invitation d'un ami. Aucun compte demandé ici. */
+function accueil() {
+  const inv = invite();
+  const li = [['M5 20v-9M12 20V4M19 20v-6', 'Tes calories et tes protéines, selon ton corps et ton sport'], ['M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM15.6 12.8a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0z', 'Tes repas notés vite : recherche, code-barres ou photo'], ['M3 6c4 0 5 6 9 7s5 4 9 4', 'Un bilan chaque semaine, d’après ton vrai poids']];
+  view.innerHTML = `<div class="hello">${inv ? inviteDuo(inv) : dinoSvg({ ...myDino(), m: '' }, { cls: 'hi wave', act: 'wave' })}
+    <div class="pal" role="group" aria-label="${tx('Couleur de ton dino')}">${Calc.DINO_FREE.c.map(c => `<button type="button" data-pc="${c}" aria-pressed="${myDino().c === c}" aria-label="${tx(DINO_COL[c][0])}"><i style="background:${DINO_COL[c][1]}"></i></button>`).join('')}</div>
+    <h1>${inv ? tx('{n} te lance un défi de pas !', { n: esc(inviteQui(inv)) }) : tx('Bienvenue sur Dinokal')}</h1><p>${inv ? tx('Qui marchera le plus cette semaine ? D’abord quelques questions pour ton plan, puis tu rejoins le défi.') : tx('Moi c’est Rex ! Je t’aide à perdre du poids, à en prendre ou juste à mieux manger, avec des chiffres calculés pour toi.')}</p>
+    <ul class="card">${li.map(([d, t]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${tx(t)}</span></li>`).join('')}</ul>
+    <button class="btn" id="go0">${inv ? tx('Relever le défi') : tx('C’est parti')}</button><button type="button" class="btn ghost" id="ia0" style="margin-top:12px" hidden>${tx('Essayer d’abord sur mon repas')}</button><p class="mut small">${tx('Gratuit pour commencer. Sans pub.')}</p>
+    <button type="button" class="link" id="login0">${tx('J’ai déjà un compte')}</button>${inv ? '' : `<button type="button" class="link" id="inv0">${tx('J’ai une invitation')}</button>`}<button type="button" class="link" id="restore">${tx('J’ai un fichier de sauvegarde')}</button><p>${infoLink()}</p></div>`;
+  view.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { draft.dino = { ...DINO_DEF, c: b.dataset.pc }; mesure('rex'); render(false); dinoHop(inv ? view.querySelector('.mina') : undefined); });
+  if (aiOn && essaiLeft()) Cloud.canTry().catch(() => false).then(ok => { const b = $('#ia0'); if (ok && b) { b.hidden = false; b.onclick = () => { day = today(); food = { v: 'write', essai: true }; render(); }; } });
+  if ($('#inv0')) $('#inv0').onclick = () => { const v = prompt(tx('Colle ici le lien ou le code de ton ami')); if (v == null) return; inviteGarde(v) ? render() : toast(tx('Un code d’ami a 8 caractères, par exemple ABCD2345.'), 3500); };
+  $('#go0').onclick = () => { draft.vu = true; render(); };
+  $('#login0').onclick = () => { login = { step: 'email' }; render(); }; $('#restore').onclick = restore; bindInfo();
+}
+
+/* Questionnaire du début interrompu (le téléphone a fermé l'appli pendant qu'on regardait sa balance…) : on reprend où on en était, pendant 24 h.
+   Gardé seulement sur ce téléphone, effacé dès que le plan est enregistré. */
+const BROUILLON = 'palier.brouillon';
+let quizLit = null; // lit ce qui est tapé dans l'étape affichée
+function brouillonGarde() {
+  try { !state && draft && (draft.vu || step) ? localStorage.setItem(BROUILLON, JSON.stringify({ at: Date.now(), step, draft })) : localStorage.removeItem(BROUILLON); } catch { /* stockage plein */ }
+}
+function brouillonReprend() {
+  let b = null; try { b = JSON.parse(localStorage.getItem(BROUILLON)); } catch { /* abîmé */ }
+  if (state || !b?.draft || !Object.hasOwn(GOALS, b.draft.goal) || !Number.isInteger(b.step) || b.step < 0 || b.step > 4 || !(Date.now() - b.at < 864e5)) return localStorage.removeItem(BROUILLON);
+  for (const k in b.draft) if (b.draft[k] === null && k !== 'bf') delete b.draft[k]; // un nombre pas encore tapé
+  draft = b.draft; step = b.step;
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && !state && draft && $('#back')) { quizLit?.(); brouillonGarde(); } });
+
 function quiz() {
-  const edit = !!state, recomp = draft.goal === 'recomp';
+  if (!state) brouillonGarde();
+  if (!state && !step && !draft.vu) return accueil();
+  const edit = !!state, forme = draft.goal === 'forme', recomp = forme || draft.goal === 'recomp'; // recomp : sans poids visé ni rythme
   const seq = recomp ? ['goal', 'toi', 'sport', 'plan'] : ['goal', 'toi', 'sport', 'cible', 'plan'];
   if (!draft.sports) { draft.daily ||= ACT_DAILY[draft.activity]; draft.sports = []; draft.mlevel = edit ? draft.level : undefined; } // anciens profils
   const s = seq[step];
@@ -58,16 +93,15 @@ function quiz() {
     const g = sig(draft);
     if (draft.sig !== g) { draft.target = Calc.advice(draft, draft.weight).suggest ?? NaN; draft.pace = Calc.paceZones(draft, draft.weight).suggest; draft.sig = g; }
   }
-  const back = step || edit ? `<button type="button" class="btn ghost" id="back">${step ? tx('Retour') : tx('Annuler')}</button>` : '';
+  const back = `<button type="button" class="btn ghost" id="back">${step || !edit ? tx('Retour') : tx('Annuler')}</button>`;
   let body, next = tx('Continuer');
-  if (s === 'goal') body = `${edit ? '' : rex('hi')}<h1>${tx('Quel est ton objectif ?')}</h1>${opts('goal', GOALS, `<span class="mut small">${tx('Tu pourras en changer plus tard.')}</span>`)}`;
-  if (s === 'toi') body = `<h1>${tx('Parle-moi de toi')}</h1><p class="mut">${tx('Ça sert à estimer tes calories. Tout reste sur ton téléphone.')}</p>
+  if (s === 'goal') body = `<h1>${tx('Quel est ton objectif ?')}</h1>${opts('goal', GOALS, `<span class="mut small">${tx('Tu pourras en changer plus tard.')}</span>`)}`;
+  if (s === 'toi') body = `<h1>${tx('Parle-moi de toi')}</h1><p class="mut">${tx('Ça sert à estimer tes calories. Sans compte, tout reste sur ton téléphone.')}</p>
     ${opts('sex', { h: ['Homme'], f: ['Femme'] }, tx('Sexe'), 'two')}${num('age', tx('Âge'), tx('ans'))}${heightField()}
     ${edit ? '' : num('weight', tx('Poids actuel'), wU(), 'decimal')}
-    <div class="q"><label for="f-bf">${tx('Masse grasse, à peu près')}</label><div class="field"><input id="f-bf" name="bf" inputmode="decimal" autocomplete="off" value="${draft.bf ? String(draft.bf).replace('.', ',') : ''}" ${draft.bf === null ? 'disabled' : ''} aria-describedby="e-bf"><span>%</span></div>
-    <label class="check"><input type="checkbox" id="nobf" ${draft.bf === null ? 'checked' : ''}>${tx('Je ne sais pas')}</label><p class="err" id="e-bf"></p>
-    <details id="test"><summary>${tx('M’estimer avec un mètre')}</summary><div class="card"><p class="small mut">${tx('Choisis d’abord ton sexe et entre ta taille.')}</p><div id="tf"></div><p id="tr" aria-live="polite" style="margin-top:12px"></p><button type="button" class="btn ghost" id="tu" hidden></button></div></details></div>
-    `;
+    <details id="bfd" ${draft.bf ? 'open' : ''}><summary>${tx('Masse grasse, à peu près')}&nbsp;<span class="mut small">${tx('facultatif')}</span></summary>
+    <div class="q" style="margin-top:12px"><div class="field"><input id="f-bf" name="bf" inputmode="decimal" autocomplete="off" value="${draft.bf ? String(draft.bf).replace('.', DEC()) : ''}" aria-label="${tx('Masse grasse, à peu près')}" aria-describedby="e-bf"><span>%</span></div><p class="err" id="e-bf"></p>
+    <details id="test"><summary>${tx('M’estimer avec un mètre')}</summary><div class="card"><p class="small mut">${tx('Choisis d’abord ton sexe et entre ta taille.')}</p><div id="tf"></div><p id="tr" aria-live="polite" style="margin-top:12px"></p><button type="button" class="btn ghost" id="tu" hidden></button></div></details></div></details>`;
   if (s === 'sport') body = `<h1>${tx('Ton activité')}</h1><p class="mut">${tx('Pour estimer ce que tu dépenses chaque jour.')}</p>
     ${opts('daily', DAILY, tx('Au quotidien'))}
     <fieldset><legend>${tx('Tes sports')} <span class="mut small" style="font-weight:400">${tx('facultatif')}</span></legend><p class="small mut" style="margin:-4px 0 10px">${tx('Touche ceux que tu pratiques chaque semaine.')}</p>
@@ -88,21 +122,21 @@ function quiz() {
   if (s === 'plan') {
     const p = Calc.computePlan(draft, draft.weight); draft.plan = p;
     const pace = recomp ? tx('Poids stable') : tx('{w} par semaine', { w: sw(p.rate, 2) });
-    const note = recomp ? tx('Le miroir et tes charges à la salle compteront plus que la balance.') : tx('Pour aller vers {w}, en {d} environ si tu tiens le rythme.', { w: wt(draft.target), d: span(p.weeks) });
+    const note = forme ? tx('Pas de poids à atteindre : tu notes ce que tu manges et tu compares avec ces repères, calculés pour garder un poids stable.') : recomp ? tx('Le miroir et tes charges à la salle compteront plus que la balance.') : tx('Pour aller vers {w}, en {d} environ si tu tiens le rythme.', { w: wt(draft.target), d: span(p.weeks) });
     body = `<h1>${tx('Ton plan de départ')}</h1><div class="hero">${nf(p.kcal)} <small>${tx('kcal par jour')}</small></div><p style="margin:8px 0 20px">${note}</p>
-      <div class="card"><dl><dt>${tx('Protéines')}</dt><dd>${p.p} g</dd><dt>${tx('Glucides')}</dt><dd>${p.c} g</dd><dt>${tx('Lipides')}</dt><dd>${p.f} g</dd><dt>${tx('Rythme')}</dt><dd>${pace}</dd><dt>${tx('Dépense estimée')}</dt><dd>${nf(p.tdee)} kcal</dd></dl></div>
-      <p class="mut small" style="margin-top:16px">${tx('C’est une estimation : le bilan la corrige selon ton poids réel. Enceinte, suivi médical ou antécédent de trouble alimentaire : vois d’abord un professionnel de santé.')}</p>`;
+      <div class="card"><dl><dt>${tx('Protéines')}</dt><dd>${p.p} g</dd><dt>${tx('Glucides')}</dt><dd>${p.c} g</dd><dt>${tx('Lipides')}</dt><dd>${p.f} g</dd>${forme ? '' : `<dt>${tx('Rythme')}</dt><dd>${pace}</dd>`}<dt>${tx('Dépense estimée')}</dt><dd>${nf(p.tdee)} kcal</dd></dl></div>
+      <p class="mut small" style="margin-top:16px">${tx('C’est une estimation : le bilan la corrige selon ton poids réel. Enceinte, suivi médical ou antécédent de trouble alimentaire : vois d’abord un professionnel de santé.')}</p>${infoLink(tx('D’où viennent ces chiffres ?'), 'calcul')}${edit && state.plan.own ? `<p class="mut small" style="margin-top:8px">${tx('Ce plan remplacera les macros que tu as réglées toi-même.')}</p>` : ''}`;
     next = edit ? tx('Appliquer ce plan') : tx('Commencer');
   }
-  view.innerHTML = `${bar}<form novalidate>${body}<div class="foot"><button class="btn">${next}</button>${back}</div>${!edit && !step ? `<button type="button" class="link" id="login0" style="width:100%;margin-top:8px">${tx('J’ai déjà un compte')}</button><button type="button" class="link" id="restore" style="width:100%">${tx('J’ai un fichier de sauvegarde')}</button><p style="text-align:center;margin-top:4px">${infoLink()}</p>` : ''}</form>`;
+  view.innerHTML = `${bar}<form novalidate>${body}<div class="foot"><button class="btn">${next}</button>${back}</div></form>`;
   const f = view.querySelector('form');
   const read = () => {
     new FormData(f).forEach((v, k) => { if (k !== 'hin') draft[k] = k === 'pace' ? +v : ['age', 'height', 'weight', 'target', 'bf'].includes(k) ? parse(v) : v; });
     if ($('#f-height')) draft.height = Math.round(heightNow() * 10) / 10;
     W_FIELDS.forEach(k => { if (imperial && Number.isFinite(draft[k]) && $(`#f-${k}`)) draft[k] = Math.round(fromW(draft[k]) * 100) / 100; });
-    if ($('#nobf')?.checked) draft.bf = null;
+    if ($('#f-bf') && !$('#f-bf').value.trim()) draft.bf = null; // vide : on fait sans
   };
-  if ($('#nobf')) $('#nobf').onchange = e => { $('#f-bf').disabled = e.target.checked; if (e.target.checked) $('#f-bf').value = ''; else $('#f-bf').focus(); $('#e-bf').textContent = ''; };
+  quizLit = read;
   if ($('#test')) {
     const tours = draft.tours ||= {}; let est = null;
     const calc = () => {
@@ -121,7 +155,7 @@ function quiz() {
     fields();
     view.querySelectorAll('[name=sex]').forEach(r => r.addEventListener('change', fields));
     $('#f-height').addEventListener('input', calc); $('#f-hin')?.addEventListener('input', calc);
-    $('#tu').onclick = () => { $('#nobf').checked = false; $('#f-bf').disabled = false; $('#f-bf').value = nf(est).replace(/\s/g, ''); $('#e-bf').textContent = ''; $('#test').open = false; $('#f-bf').scrollIntoView({ block: 'center' }); };
+    $('#tu').onclick = () => { $('#f-bf').value = nf(est).replace(/\s/g, ''); $('#e-bf').textContent = ''; $('#test').open = false; $('#f-bf').scrollIntoView({ block: 'center' }); };
   }
   if (s === 'sport') sportStep();
   if ($('#torecomp')) $('#torecomp').onclick = () => { draft.goal = 'recomp'; render(); };
@@ -133,10 +167,8 @@ function quiz() {
     $('#f-pace').setAttribute('aria-valuetext', `${tx('{w} par semaine', { w: `${nf(toW(pace), 2)} ${wU()}` })}, ${pt}`);
   };
   if (s === 'cible') live();
-  if ($('#back')) $('#back').onclick = () => { if (step) { read(); step--; } else draft = null; render(); };
-  if ($('#restore')) $('#restore').onclick = restore;
-  bindInfo();
-  if ($('#login0')) $('#login0').onclick = () => { login = { step: 'email' }; render(); };
+  if (s === 'plan') bindInfo();
+  $('#back').onclick = () => { if (step) { read(); step--; } else if (edit) draft = null; else { read(); draft.vu = false; } render(); };
   f.oninput = e => { const x = view.querySelector('#e-' + e.target.name); if (x) x.textContent = ''; if (s === 'cible') live(); };
   f.onsubmit = e => {
     e.preventDefault(); read();
@@ -162,15 +194,16 @@ function quiz() {
     if (stop) { stop.focus(); stop.closest('.q,fieldset').scrollIntoView({ block: 'center' }); return; }
     if (s !== 'plan') { step++; return render(); }
     const { goal, sex, age, height, activity, level, bf, target, pace, plan, daily, sports } = draft;
-    const profile = { goal, sex, age, height, activity, level, bf, daily, sports: Calc.cleanSports(sports), ...(recomp ? {} : { target, pace }) };
+    const profile = { goal: forme ? 'recomp' : goal, ...(forme ? { forme: true } : {}), sex, age, height, activity, level, bf, daily, sports: Calc.cleanSports(sports), ...(recomp ? {} : { target, pace }) };
     const old = state;
-    state = { app: 'palier', v: 1, backupAt: null, ...(state || { entries: { [today()]: { w: imperial ? draft.weight : Calc.r1(draft.weight) } } }), profile, plan, planDate: today() };
+    const repas = !old && draft.repas?.length ? draft.repas : null, T = repas && Calc.foodTotal(repas); // le repas analysé avant le plan
+    state = { app: 'palier', v: 1, backupAt: null, ...(state || { ...(draft.dino ? { dino: draft.dino } : {}), entries: { [today()]: { w: imperial ? draft.weight : Calc.r1(draft.weight), ...(repas ? { f: repas, k: T.k, p: T.p } : {}) } } }), profile, plan, planDate: today() };
     const tv = Object.fromEntries(HOW[sex].map(([k]) => [k, draft.tours?.[k]]).filter(x => Number.isFinite(x[1])));
     if (Object.keys(tv).length) state.entries = { ...state.entries, [today()]: { ...state.entries[today()], ...tv } };
     if (!save()) { state = old; return; }
     navigator.storage?.persist?.();
-    draft = null; step = 0; tab = 'jour'; day = today();
-    if (!old && !Cloud.session()) login = { step: 'email', first: true }; // premier plan : on propose la sauvegarde, « Plus tard » possible
-    render();
+    draft = null; step = 0; tab = repas ? 'repas' : 'jour'; day = today(); brouillonGarde();
+    if (!old) { mesure('plan'); if (repas) mesure('repas'); if (invite()) { tab = 'profil'; pview = null; fview = true; } } // invité par un ami : le défi tout de suite. Le compte n'est pas demandé ici : il est proposé après 3 jours notés (saveCard), ou quand il sert
+    render(); if (repas && !fview) toast(tx('Ton repas est noté, avec tes objectifs en face.'), 3500);
   };
 }

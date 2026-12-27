@@ -9,10 +9,11 @@ function put(d, field, v) {
 }
 function updateCard() { // plan calculé avec d'anciens réglages : on propose, on n'impose pas
   const w = Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()); if (!w) return;
-  const np = Calc.computePlan(state.profile, w), old = state.plan.kcal;
-  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="upd" style="margin-bottom:16px"><b>${tx('Les calculs ont été vérifiés')}</b><p class="small" style="margin:4px 0 12px">${tx('Ton objectif recalculé est de {k} kcal et {p} g de protéines, au lieu de {k0} kcal et {p0} g.', { k: nf(np.kcal), p: np.p, k0: nf(old), p0: state.plan.p })}</p><button class="btn" id="updY">${tx('Mettre à jour')}</button><button class="btn ghost" id="updN">${tx('Garder mon plan')}</button></section>`);
+  // Depuis la version 2, les calories n'ont pas changé, seulement la répartition : on garde les calories (déjà ajustées par les bilans) et la date du plan.
+  const o0 = state.plan, split = o0.cv >= 2, np = split ? { ...o0, ...Calc.macros(o0.kcal, state.profile, w), cv: Calc.CALC_VERSION } : Calc.computePlan(state.profile, w), old = o0.kcal;
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="upd" style="margin-bottom:16px"><b>${split ? tx('Protéines, lipides, glucides : nouveaux repères') : tx('Les calculs ont été vérifiés')}</b><p class="small" style="margin:4px 0 12px">${split ? tx('Je te conseille {p} g de protéines, {f} g de lipides et {c} g de glucides, au lieu de {p0}, {f0} et {c0}. Tes calories ne changent pas.', { p: np.p, f: np.f, c: np.c, p0: o0.p, f0: o0.f, c0: o0.c }) : tx('Ton objectif recalculé est de {k} kcal et {p} g de protéines, au lieu de {k0} kcal et {p0} g.', { k: nf(np.kcal), p: np.p, k0: nf(old), p0: state.plan.p })}</p><button class="btn" id="updY">${tx('Mettre à jour')}</button><button class="btn ghost" id="updN">${tx('Garder mon plan')}</button></section>`);
   const apply = (plan, planDate) => { const o = state; state = { ...state, plan, planDate }; if (save()) render(false); else state = o; };
-  $('#updY').onclick = () => apply(np, today());
+  $('#updY').onclick = () => apply(np, split ? state.planDate : today());
   $('#updN').onclick = () => apply({ ...state.plan, cv: Calc.CALC_VERSION }, state.planDate);
 }
 /* Objectif atteint : la moyenne sur 7 jours passe la cible. Une seule fête par objectif ; ensuite, on propose la suite. */
@@ -21,7 +22,7 @@ function cibleFete() {
   const p = state.profile, a = Calc.avg7(state.entries, today());
   if (p.goal === 'recomp' || a === null || !(p.goal === 'perte' ? a <= p.target : a >= p.target) || localStorage.getItem(CIBLE) === String(p.target)) return false;
   try { localStorage.setItem(CIBLE, String(p.target)); } catch { return false; }
-  fete({ icon: '🏁', title: tx('Objectif atteint !'), text: tx('Ta moyenne sur 7 jours est à {w}. Tu l’as fait, et ça, personne ne te l’enlève.', { w: wt(a) }),
+  fete({ act: 'joy', icon: '🏁', title: tx('Objectif atteint !'), text: tx('Ta moyenne sur 7 jours est à {w}. Tu l’as fait, et ça, personne ne te l’enlève.', { w: wt(a) }),
     btn: tx('Choisir la suite'), onOk: () => { tab = 'profil'; pview = null; startEdit(); }, alt: tx('Profiter du moment') });
   return true;
 }
@@ -32,18 +33,19 @@ const weekKey = () => { const t = today(); return Calc.addDays(t, -((new Date(t 
 const bilanDue = () => { if (localStorage.getItem(BILSEEN) === weekKey()) return null; const b = Calc.weekly(state, today()); return ['ok', 'ajuster', 'plancher'].includes(b.status) ? b : null; };
 function bilanCard(b) {
   const V = verdictOf(b), seen = () => { try { localStorage.setItem(BILSEEN, weekKey()); } catch { /* stockage plein */ } };
-  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? (lockAdj() ? tx('Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.') : tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) })) : V[1]}</p>${b.status === 'ajuster' && lockAdj() ? `<button class="btn" id="bilP">${CROWN} ${tx('Ajuster avec Premium')}</button><button class="btn ghost" id="bilY">${tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>` : `<button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>`}</section>`);
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="bilc" style="margin-bottom:16px"><b>${tx('Ton bilan de la semaine')}</b><p class="small" style="margin:4px 0 12px"><b>${V[0]}.</b> ${b.status === 'ajuster' ? (lockAdj() ? tx('Ton objectif mérite un ajustement. Premium le fait pour toi chaque semaine.') : tx('Je te propose de passer à {k} kcal par jour.', { k: nf(b.newKcal) })) : V[1]}</p>${b.status === 'ajuster' && lockAdj() ? `<button class="btn" id="bilP">${CROWN} ${tx('Ajuster avec Premium')}</button><button class="btn ghost" id="bilY">${tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>` : `<button class="btn" id="bilY">${b.status === 'ajuster' ? tx('Voir l’ajustement') : tx('Voir le détail')}</button><button class="btn ghost" id="bilN">OK</button>`}${carteOk() ? `<button class="btn link" id="bilS" style="background:none;margin-top:4px">${tx('Partager ma semaine avec Rex')}</button>` : ''}</section>`);
+  if ($('#bilS')) $('#bilS').onclick = () => { seen(); carteOuvre('semaine'); };
   if ($('#bilP')) $('#bilP').onclick = () => { seen(); aboOpen(); };
   $('#bilY').onclick = () => { seen(); tab = 'profil'; pview = 'bilan'; render(); };
   $('#bilN').onclick = () => { seen(); $('#bilc').remove(); if (b.status === 'ok') avisAsk(); }; // semaine dans le rythme : bon moment pour un avis
 }
 const saveDue = () => {
   if (Cloud.session() || Cloud.meta().uid || localStorage.getItem(SAVEASK)) return 0;
-  const ds = Object.keys(state.entries).sort(), n = ds.filter(d => state.entries[d].w != null).length;
+  const ds = Object.keys(state.entries).sort(), n = Calc.joursNotes(state);
   return ds.length && Calc.diffDays(ds[0], today()) >= 3 && n >= 3 ? n : 0;
 };
 function saveCard(n) {
-  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="savec" style="margin-bottom:16px"><b>${tx('Ne perds pas tes progrès')}</b><p class="small" style="margin:4px 0 12px">${tx('Tu as déjà {n} pesées. Pour l’instant, elles ne sont que sur ce téléphone : sauvegarde-les en ligne avec ton e-mail, en 1 minute.', { n })}</p><button class="btn" id="saveY">${tx('Sauvegarder')}</button><button class="btn ghost" id="saveN">${tx('Plus tard')}</button></section>`);
+  $('.trend').insertAdjacentHTML('afterend', `<section class="card" id="savec" style="margin-bottom:16px"><b>${tx('Ne perds pas tes progrès')}</b><p class="small" style="margin:4px 0 12px">${tx('Tu as déjà {n} jours notés. Pour l’instant, ils ne sont que sur ce téléphone : sauvegarde-les en ligne avec ton e-mail, en 1 minute.', { n })}</p><button class="btn" id="saveY">${tx('Sauvegarder')}</button><button class="btn ghost" id="saveN">${tx('Plus tard')}</button></section>`);
   $('#saveY').onclick = () => { login = { step: 'email', ask: true }; render(); };
   $('#saveN').onclick = () => { try { localStorage.setItem(SAVEASK, today()); } catch { /* stockage plein */ } $('#savec').remove(); toast(tx('Tu pourras le faire dans Profil → Compte et sauvegarde.'), 3500); };
 }
@@ -71,7 +73,7 @@ function bindNav() {
   $('#prev').onclick = () => { day = Calc.addDays(day, -1); render(false); };
   $('#next').onclick = () => { day = Calc.addDays(day, 1); render(false); };
 }
-/* Objectifs du jour : pas et sommeil se notent ici, calories et protéines viennent des repas. */
+/* Objectifs du jour : calories et protéines viennent des repas et passent en premier (visibles sans défiler, même sur un petit téléphone) ; pas et sommeil se notent ici. */
 const ST = { bad: 'À améliorer', ok: 'Bien', top: 'Très bien', wip: 'En cours' }; // traduits à l'affichage
 const hours = v => { const h = Math.floor(v + 1e-9), m = Math.round((v - h) * 60); return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`; };
 const parseHours = s => { // 7,5 ou 7h30 ou 7 h 30
@@ -80,20 +82,22 @@ const parseHours = s => { // 7,5 ou 7h30 ou 7 h 30
 };
 function goals(e, pl) {
   const isT = day === today();
-  const row = (kind, label, goalTxt, valHtml, v, goal, to) => {
+  const row = (kind, label, goalTxt, valHtml, v, goal, to, plus = '') => {
     const st = Calc.goalStatus(kind, v, goal, isT), pct = !Number.isFinite(v) ? 0 : kind === 'z' ? Math.min(100, v / 9 * 100) : Math.min(100, v / goal * 100);
     const tag = `${to ? 'button type="button" data-to="repas"' : 'div'} class="goal" data-st="${st || ''}"`;
-    return `<${tag}><span class="gl"><b>${label}</b><small>${goalTxt}${st ? `<span class="tag">${tx(ST[st])}</span>` : ''}</small></span>${valHtml}<span class="meter"><i style="width:${pct}%"></i></span></${to ? 'button' : 'div'}>`;
+    return `<${tag}><span class="gl"><b>${label}</b><small>${goalTxt}${st ? `<span class="tag">${tx(ST[st])}</span>` : ''}</small></span>${valHtml}<span class="meter"><i style="width:${pct}%"></i></span>${plus}</${to ? 'button' : 'div'}>`;
   };
   const input = (f, val, unit, mode) => `<span class="field"><input id="i-${f}" data-f="${f}" inputmode="${mode}" autocomplete="off" value="${val}" placeholder="–" aria-label="${f === 's' ? tx('Pas') : tx('Heures de sommeil')}"><span>${unit}</span></span>`;
   const shown = (v, unit) => `<span class="gv">${Number.isFinite(v) && v > 0 ? `<b>${nf(v)}</b> ${unit}` : '<span class="mut">–</span>'}<span class="go" aria-hidden="true">›</span></span>`;
-  return row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${pasAuto() ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps)
-    + row('z', tx('Sommeil'), tx('Objectif 7 à 9 h'), input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8)
-    + row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }) + (pl.day ? ` · ${pl.day === 'train' ? tx('séance') : tx('repos')}` : ''), shown(e.k, 'kcal'), e.k, pl.kcal, true)
-    + row('p', tx('Protéines'), tx('Objectif {x}', { x: `${pl.p} g` }), shown(e.p, 'g'), e.p, pl.p, true);
+  return row('k', tx('Calories'), tx('Objectif {x}', { x: `${nf(pl.kcal)} kcal` }) + (pl.day ? ` · ${pl.day === 'train' ? tx('séance') : tx('repos')}` : ''), shown(e.k, 'kcal'), e.k, pl.kcal, true)
+    + row('p', tx('Protéines'), tx('Objectif {x}', { x: `${pl.p} g` }), shown(e.p, 'g'), e.p, pl.p, true)
+    + row('s', tx('Pas'), `${tx('Objectif {x}', { x: nf(pl.steps) })}${pasAuto() ? ' · auto' : ''}`, input('s', e.s ?? '', tx('pas'), 'numeric'), e.s, pl.steps, false,
+      isT && pasPossible() ? `<button type="button" class="link" id="pason">${tx('Compter mes pas automatiquement')}</button>` : '')
+    + row('z', tx('Sommeil'), tx('Objectif 7 à 9 h'), input('z', e.z === undefined ? '' : hours(e.z).replace(/ /g, ''), '', 'text'), e.z, 8);
 }
 function bindGoals() {
   view.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { tab = 'repas'; food = null; render(); });
+  if ($('#pason')) $('#pason').onclick = pasOn;
   view.querySelectorAll('[data-f]').forEach(i => {
     const f = i.dataset.f;
     i.onfocus = () => i.select();
@@ -119,8 +123,10 @@ function jour() {
     <div class="ruler"><div class="track" tabindex="0" role="slider" aria-label="${tx('Régler le poids')}" aria-valuemin="${lo}" aria-valuemax="${hi}"><div class="ticks"></div></div></div>
     <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}${projText(day)}</p>
     <h2>${tx('Objectifs du jour')}</h2><section class="card goals">${goals(e, pl)}</section>
-    <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${tx(ST[k])}</span>`).join('')}</p>`;
-  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION) updateCard(); else if (day === today() && bilanDue()) bilanCard(bilanDue()); else if (day === today() && saveDue()) saveCard(saveDue());
+    <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${tx(ST[k])}</span>`).join('')}</p>${day === t ? defiLigne() : ''}`;
+  if (day === t) { defiLigneBind(); defiMaj(); }
+  if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION && !pl.own) updateCard(); else if (day === today() && moisPret()) moisAnnonce(moisPret()); else if (day === today() && bilanDue()) bilanCard(bilanDue()); else if (day === today() && saveDue()) saveCard(saveDue());
+  if (day === today() && invite()) inviteCard(invite()); // l'ami qui attend passe avant les autres cartes
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true, u = Calc.r1(toW(val)); // u : valeur affichée
   const label = () => {

@@ -59,7 +59,7 @@ function taille() {
 function courbe() {
   const t = today(), en = state.entries, p = state.profile, a = Calc.avg7(en, t), pr = Calc.projection(state, t);
   const days = Object.keys(en).filter(d => d <= t && en[d].w !== undefined).sort();
-  const w = { w: wt(p.target) }, say = p.goal === 'recomp' ? tx('Objectif : un poids stable.') : !pr ? tx('Objectif : {w}. La date estimée arrive après trois semaines de pesées.', w) : pr.done ? tx('Objectif de {w} atteint.', w) : pr.away ? tx('Sur deux semaines, ta tendance ne va pas vers {w}.', w) : tx('À ce rythme, {w} vers le {d}.', { ...w, d: dLong(pr.date) });
+  const w = { w: p.target ? wt(p.target) : '' }, say = /* pas de poids visé en recomposition */ p.forme ? tx('Pas de poids à atteindre : regarde juste la tendance.') : p.goal === 'recomp' ? tx('Objectif : un poids stable.') : !pr ? tx('Objectif : {w}. La date estimée arrive après trois semaines de pesées.', w) : pr.done ? tx('Objectif de {w} atteint.', w) : pr.away ? tx('Sur deux semaines, ta tendance ne va pas vers {w}.', w) : tx('À ce rythme, {w} vers le {d}.', { ...w, d: dLong(pr.date) });
   const n = range || Math.max(30, days.length ? Calc.diffDays(days[0], t) + 1 : 30);
   // tracé dans l'unité affichée (kg ou lb)
   const cv = v => v == null ? v : toW(v), goal = toW(p.target);

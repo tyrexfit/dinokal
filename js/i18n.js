@@ -17,6 +17,8 @@ if (!LANGS[lang]) lang = 'fr';
 let imperial = (localStorage.getItem(UNITS) || (/^en-(us|lr)\b|^my\b/.test(navLang()) ? 'imperial' : 'metric')) === 'imperial';
 let DICT = {};
 const isFr = () => lang === 'fr' || lang === 'fr-CA'; // le québécois suit le français partout où il ne dit rien
+/* Pages légales de dinokal.com : français, anglais, espagnol et portugais ; les autres langues lisent l'anglais. */
+const pageLegale = f => `https://dinokal.com/${f}${isFr() ? '' : lang.startsWith('es') ? '-es' : lang === 'pt' ? '-pt' : '-en'}.html`;
 const LOC = () => lang === 'fr' ? 'fr-FR' : navLang().startsWith(lang) ? navigator.language : LOCS[lang] || 'en-US';
 function langLoad() {
   document.documentElement.lang = lang;

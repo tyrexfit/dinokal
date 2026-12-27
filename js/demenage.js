@@ -1,8 +1,8 @@
 /* Déménagement vers dinokal.com. Le navigateur range les données par adresse : celles notées sur l'ancienne
    (tyrexfit.github.io/palier) ne se voient pas depuis dinokal.com. Ce fichier, chargé avant tous les autres :
-   - sur l'ancienne adresse, affiche « Dinokal déménage » et emporte toutes les clés palier.* (connexion comprise)
+   - sur l'ancienne adresse, affiche « Dinokal déménage » et emporte les clés palier.*
      dans le fragment d'URL (#transfert=…), qui ne part jamais vers un serveur ;
-   - sur la nouvelle, les range dans le navigateur, efface le fragment et relance l'app. */
+   - sur la nouvelle, demande l'accord, range le suivi et les réglages, efface le fragment et relance l'app. */
 (() => {
   const CFG = Object.assign({ from: ['tyrexfit.github.io'], to: 'https://dinokal.com/' }, window.DEMENAGE || {});
   const TAG = '#transfert=', b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -13,7 +13,7 @@
 
   async function pack() {
     const o = {};
-    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('palier.')) o[k] = localStorage.getItem(k); }
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('palier.') && !['palier.auth', 'palier.sync'].includes(k)) o[k] = localStorage.getItem(k); }
     const raw = new TextEncoder().encode(JSON.stringify(o));
     try { if (zip) return 'z' + b64(await pipe(raw, CompressionStream)); } catch { /* sans compression */ }
     return 'j' + b64(raw);
@@ -41,19 +41,25 @@
     return;
   }
 
-  // Nouvelle adresse : on range ce qui arrive, puis on relance l'app proprement.
+  /* Nouvelle adresse : on range ce qui arrive, puis on relance l'app proprement.
+     N'importe qui peut fabriquer un lien #transfert=… : rien n'est écrit sans un vrai suivi Dinokal dedans ET l'accord de la personne.
+     On ne reprend que le suivi et les réglages : jamais la connexion (elle pourrait être celle de quelqu'un d'autre), les accords ni Premium. */
+  const GARDE = ['v1', 'gym', 'lang', 'units', 'noel', 'macmode', 'badges', 'tour'].map(k => 'palier.' + k);
+  const suivi = s => { try { const d = JSON.parse(s); return !!d && typeof d === 'object' && !!d.profile && typeof d.profile === 'object' && !!d.entries && typeof d.entries === 'object'; } catch { return false; } };
   if (location.hash.startsWith(TAG)) {
     const data = location.hash.slice(TAG.length);
     history.replaceState(null, '', location.pathname + location.search); // le fragment ne reste pas dans l'historique
     document.documentElement.style.visibility = 'hidden'; // évite d'afficher l'app vide une fraction de seconde
     unpack(data).then(o => {
+      if (!suivi(o?.['palier.v1'])) throw new Error('suivi');
       const here = localStorage.getItem('palier.v1');
-      if (here && o['palier.v1'] && here !== o['palier.v1'] &&
-        !confirm(fr ? 'Dinokal a déjà des données sur cette adresse. Les remplacer par celles de l’ancienne adresse ?' : 'Dinokal already has data at this address. Replace it with the data from the old address?')) return;
-      for (const k of Object.keys(localStorage)) if (k.startsWith('palier.')) localStorage.removeItem(k);
-      for (const [k, v] of Object.entries(o)) if (k.startsWith('palier.') && typeof v === 'string') localStorage.setItem(k, v);
+      if (here === o['palier.v1']) return;
+      if (!confirm(here
+        ? (fr ? 'Ce lien veut REMPLACER ton suivi Dinokal (poids, repas, séances) par un autre. Accepte seulement si tu viens d’appuyer sur « Continuer » dans ton ancienne app. Remplacer ?' : 'This link wants to REPLACE your Dinokal data (weight, meals, workouts) with other data. Accept only if you just tapped “Continue” in your old app. Replace?')
+        : (fr ? 'Ce lien apporte un suivi Dinokal sur ce téléphone. Accepte seulement si tu viens d’appuyer sur « Continuer » dans ton ancienne app. Continuer ?' : 'This link brings Dinokal data to this phone. Accept only if you just tapped “Continue” in your old app. Continue?'))) return;
+      for (const k of GARDE) if (typeof o[k] === 'string') localStorage.setItem(k, o[k]);
       localStorage.removeItem('palier.installhint'); // pour reproposer l'ajout à l'écran d'accueil
-    }).catch(() => alert(fr ? 'Le transfert n’a pas marché. Rouvre l’ancienne app et réessaie.' : 'The transfer failed. Open the old app and try again.'))
+    }).catch(() => alert(fr ? 'Ce lien ne contient pas de suivi Dinokal lisible. Rien n’a été changé.' : 'This link has no readable Dinokal data. Nothing was changed.'))
       .finally(() => location.reload());
   }
 })();

@@ -2,7 +2,7 @@
 /* Modifier l'objectif : le questionnaire, prérempli. at = 2 ouvre directement « Ton activité ». */
 function startEdit(at = 0) {
   const p = state.profile;
-  draft = { ...p, sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) };
+  draft = { ...p, goal: Calc.goalOf(p), sports: p.sports?.map(x => ({ ...x })), mlevel: p.level, weight: Calc.r1(Calc.avg7(state.entries, today()) ?? Calc.lastWeight(state.entries, today()) ?? 75) };
   draft.sig = p.goal === 'recomp' ? '' : sig(draft); step = at; render();
 }
 /* Jours de la semaine, lundi d'abord : [lettre, nom complet] dans la langue de l'app. */
@@ -17,36 +17,46 @@ function profil() {
   if (pview === 'compte') return compte();
   if (pview === 'trophees') return trophees();
   if (pview === 'bilan') { bilan(); return asSub(tx('Bilan de la semaine')); }
+  if (pview === 'mois') return moisView();
   if (pview === 'conseils') { conseils(); return asSub(tx('Conseils')); }
   if (pview === 'stats') { stats(); return asSub(tx('Mes stats')); }
   if (pview === 'dino') return dinoView();
+  if (pview === 'macros') return macrosView();
+  if (pview === 'carte') return carteView();
+  if (pview === 'parrain') return parrainView();
+  if (pview === 'duo') return duoView();
   const p = state.profile, pl = state.plan, s = Cloud.session();
   // Jours d'entraînement : objectifs du jour de séance et du jour de repos (un lundi prévu, ou un jour non prévu)
   const td = state.tdays?.length > 0 && state.tdays.length < 7, ex = i => Calc.dayPlan({ ...state, entries: {} }, Calc.addDays(Calc.monday(today()), i));
   const split = (k, u) => { const T = ex(state.tdays[0]), R = ex([0, 1, 2, 3, 4, 5, 6].find(i => !state.tdays.includes(i))); return `${nf(T[k])} / ${nf(R[k])}${u}`; }, sr = td ? `<small class="sr">${tx('séance')} / ${tx('repos')}</small>` : '';
-  const B = Calc.badges(state, today()), won = B.filter(b => b.ok), wk = Calc.weekly(state, today());
+  const B = Calc.badges(state, today()), won = B.filter(b => b.ok), wk = Calc.weekly(state, today()), px = prixProchain(), mc = moisDefaut() && moisCard(moisDefaut());
   const saveTxt = s ? tx('Sauvegarde en ligne activée') : state.backupAt ? tx('Pas de sauvegarde en ligne, dernière copie le {d}', { d: dt(state.backupAt) }) : tx('Pas de sauvegarde en ligne');
-  view.innerHTML = `<h1>${tx(GOALS[p.goal][0])}</h1><p class="mut">${p.goal === 'recomp' ? tx('Poids stable') : tx('{w}, à {r} par semaine', { w: wt(p.target), r: `${nf(toW(p.pace), 2)} ${wU()}` })}</p>
+  view.innerHTML = `<h1>${tx(GOALS[Calc.goalOf(p)][0])}</h1><p class="mut">${p.forme ? tx('Sans poids à atteindre') : p.goal === 'recomp' ? tx('Poids stable') : tx('{w}, à {r} par semaine', { w: wt(p.target), r: `${nf(toW(p.pace), 2)} ${wU()}` })}</p>
     <h2>${tx('Ton plan par jour')}</h2><section class="card"><dl><dt>${tx('Calories')}${sr}</dt><dd>${td ? split('kcal', ' kcal') : `${nf(pl.kcal)} kcal`}</dd><dt>${tx('Protéines')}</dt><dd>${pl.p} g</dd><dt>${tx('Glucides')}${sr}</dt><dd>${td ? split('c', ' g') : `${pl.c} g`}</dd><dt>${tx('Lipides')}</dt><dd>${pl.f} g</dd><dt>${tx('Pas')}</dt><dd>${nf(pl.steps)}</dd></dl>
       <div class="tdays"><b>${tx('Jours d’entraînement')}</b><div class="seg days" role="group" aria-label="${tx('Jours d’entraînement')}">${WDAYS().map((l, i) => `<button data-td="${i}" aria-pressed="${!!state.tdays?.includes(i)}" aria-label="${l[1]}">${l[0]}</button>`).join('')}</div>
       <p class="small mut">${td ? tx('Plus de glucides les jours de séance, moins les jours de repos. Un jour où tu notes une séance compte aussi. Ta moyenne de la semaine ne change pas.') : tx('Choisis tes jours de séance : tu auras plus de glucides ces jours-là, et moins les jours de repos.')}</p></div></section>
+    <section class="card list" style="margin-top:12px"><button class="frow" id="pmac"><span>${tx('Régler mes macros')}${lockAdj() ? ` ${CROWN}` : ''}<small>${pl.own ? tx('Réglées par toi') : tx('Protéines, lipides et glucides, au gramme près')}</small></span><b aria-hidden="true">›</b></button></section>
     ${aboRow()}
-    <section class="card list" style="margin-top:12px"><button class="frow dinorow" id="pdin">${dinoSvg(myDino(), { xmas: false, cls: 'mini' })}<span>${tx('Mon dino')}<small>${tx('Couleurs et accessoires, vu par tes amis')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
+    <section class="card list" style="margin-top:12px"><button class="frow dinorow" id="pdin">${dinoSvg(myDino(), { xmas: false, cls: 'mini' })}<span>${tx('Mon dino')}<small>${tx('Couleurs et accessoires, vu par tes amis')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pbil"><span>${tx('Bilan de la semaine')}<small>${verdictOf(wk)[0]}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pmoi"><span>${tx('Bilan du mois')}<small>${mc ? moisTexte(mc) : tx('Ton premier bilan arrive')}</small></span><b aria-hidden="true">›</b></button><button class="frow" id="pst"><span>${tx('Mes stats')}${premium ? '' : ABO ? ` ${CROWN}` : ` <span class="pbadge">${tx('Bientôt')}</span>`}<small>${tx('Mois par mois, dépense réelle, records, export')}</small></span><b aria-hidden="true">›</b></button></section>
     <button class="btn ghost" id="edit" style="margin-top:12px">${tx('Modifier mon objectif')}</button>
-    <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
-    <h2>${tx('Trophées')}</h2><section class="card list"><button class="frow" id="ptro"><span>${tx('{a} sur {b} débloqués', { a: won.length, b: B.length })}<small class="medals">${won.length ? won.slice(-8).map(b => b.icon).join(' ') : tx('Pèse-toi, note tes repas, marche : ils arrivent vite.')}</small></span><b aria-hidden="true">›</b></button></section>
+    <h2>${noel ? tx('Défi des fêtes') : tx('Défi de pas entre potes')}</h2><section class="card"><p>${invite() ? tx('{n} t’attend dans son défi de pas', { n: esc(inviteQui(invite())) }) : localStorage.getItem(FON) ? tx('Ton classement de la semaine contre tes amis.') : tx('Invite tes amis et comparez vos pas de la semaine et du jour.')}</p><button class="btn" id="fopen" style="margin-top:12px">${invite() ? tx('Rejoindre le défi') : localStorage.getItem(FON) ? tx('Voir le classement') : tx('Mes amis')}</button></section>
+    <h2>${tx('Trophées')}</h2><section class="card list"><button class="frow" id="ptro"><span>${tx('{a} sur {b} débloqués', { a: won.length, b: B.length })}<small class="medals">${won.length ? won.slice(-8).map(b => b.icon).join(' ') : tx('Pèse-toi, note tes repas, marche : ils arrivent vite.')}</small></span><b aria-hidden="true">›</b></button>${px ? `<button class="frow pprix" id="ppx"><span class="dpic">${dinoSvg({ ...myDino(), [px.prix[0]]: px.prix[1] }, { xmas: false, vb: DINO_VB[px.prix[1]] || DINO_VB[px.prix[0]], only: px.prix[0] })}</span><span>${tx('Prochaine récompense : {x}', { x: prixNom(px) })}<i class="meter"><i style="width:${px.n / px.of * 100}%"></i></i><small>${tx('{a} sur {b}', { a: nf(px.n), b: nf(px.of) })}</small></span><b aria-hidden="true">›</b></button>` : ''}</section>
     <section class="card list" id="prow" style="margin-top:24px">
       <button class="frow" id="preg"><span>${tx('Réglages')}<small>${[pasAuto() ? tx('Pas automatiques activés') : tx('Pas automatiques'), tx('langue'), tx('unités'), tx('thème de Noël'), ...(APP ? [tx('tour guidé')] : [])].join(', ')}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pacc"><span>${tx('Compte et sauvegarde')}<small>${saveTxt}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pinf"><span>${tx('Vie privée et infos')}<small>${tx('Tes données, tes droits, les sources')}</small></span><b aria-hidden="true">›</b></button>
       <button class="frow" id="pcon"><span>${tx('Conseils')}<small>${tx('Calories, protéines, rythme : avec les sources')}</small></span><b aria-hidden="true">›</b></button>
+      <button class="frow" id="pecr"><span>${tx('Écrire à Dinokal')}<small>${tx('Un problème, une question, une idée')}</small></span><b aria-hidden="true">›</b></button>
     </section>`;
   $('#edit').onclick = () => startEdit();
   $('#fopen').onclick = () => { fview = true; render(); };
   $('#preg').onclick = () => { pview = 'reglages'; render(); };
+  $('#pmac').onclick = () => { if (lockAdj() && !state.plan.own) return aboOpen(); pview = 'macros'; render(); };
   $('#pacc').onclick = () => { pview = 'compte'; render(); };
   $('#ptro').onclick = () => { pview = 'trophees'; render(); };
+  if (px) $('#ppx').onclick = () => prixFiche(px);
   $('#pbil').onclick = () => { pview = 'bilan'; render(); };
+  $('#pmoi').onclick = () => { moisQ = null; pview = 'mois'; render(); };
   $('#pdin').onclick = () => { pview = 'dino'; render(); };
   aboRowBind();
   $('#pst').onclick = () => { pview = 'stats'; render(); };
@@ -57,11 +67,12 @@ function profil() {
     if (save()) render(false); else state = o;
   });
   $('#pinf').onclick = () => { info = true; render(); };
+  $('#pecr').onclick = () => { info = 'ecrire'; render(); };
 }
 function reglages() {
   const seg = (k, cur, list, label) => `<div class="setrow"><b>${label}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${label}">${list.map(([v, l]) => `<button data-${k}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div></div>`;
   view.innerHTML = `${subHead(tx('Réglages'))}<section class="card"><div class="setrow"><b>${tx('Langue')}</b><button class="langrow" id="langb" aria-haspopup="dialog">${LANGS[lang]}<svg aria-hidden="true" width="14" height="9" viewBox="0 0 14 9"><path d="M1.5 1.5l5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>${seg('units', imperial ? 'imperial' : 'metric', [['metric', 'kg · cm'], ['imperial', 'lb · ft']], tx('Unités'))}</section>
-    <section class="card" style="margin-top:12px"><label class="switch"><span><b>${tx('Pas automatiques')}</b><small>${NATIF ? tx(OS === 'ios' ? 'Lus dans l’app Santé de ton iPhone.' : 'Lus dans Health Connect.') : tx('Sur iPhone : un Raccourci envoie tes pas de l’app Santé.')}</small></span><input type="checkbox" role="switch" id="apas" ${pasAuto() ? 'checked' : ''}></label>${NATIF ? natifReglages() : ''}${!NATIF && localStorage.getItem(APAS) ? `<button class="link small" id="aset" style="padding:0">${tx('Revoir le mode d’emploi')}</button>` : ''}<div class="noelset"><b>${tx('Thème de Noël')}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${tx('Thème de Noël')}">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${tx(l)}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">${tx('Auto : du 1er décembre au 6 janvier.')}</p></section>${APP ? `<button class="btn ghost" id="tourb" style="margin-top:12px">${tx('Revoir le tour guidé')}</button>` : ''}`;
+    <section class="card" style="margin-top:12px"><label class="switch"><span><b>${tx('Pas automatiques')}</b><small>${NATIF ? tx(OS === 'ios' ? 'Lus dans l’app Santé de ton iPhone.' : 'Lus dans Health Connect.') : tx('Sur iPhone : un Raccourci envoie tes pas de l’app Santé.')}</small></span><input type="checkbox" role="switch" id="apas" ${pasAuto() ? 'checked' : ''}></label>${NATIF ? natifReglages() : ''}${mesureReglage()}${!NATIF && localStorage.getItem(APAS) ? `<button class="link small" id="aset" style="padding:0">${tx('Revoir le mode d’emploi')}</button>` : ''}<div class="noelset"><b>${tx('Thème de Noël')}</b><div class="seg" style="margin:8px 0 0" role="group" aria-label="${tx('Thème de Noël')}">${[['auto', 'Auto'], ['oui', 'Toujours'], ['non', 'Jamais']].map(([v, l]) => `<button data-noel="${v}" aria-pressed="${(localStorage.getItem(NOEL) || 'auto') === v}">${tx(l)}</button>`).join('')}</div></div><p class="small mut" style="margin-top:6px">${tx('Auto : du 1er au 25 décembre.')}</p></section>${APP ? `<button class="btn ghost" id="tourb" style="margin-top:12px">${tx('Revoir le tour guidé')}</button>` : ''}`;
   // Langue : un menu qui monte du bas (tient avec autant de langues qu'on veut). Le petit nom en dessous est écrit par le téléphone dans la langue de l'app.
   $('#langb').onclick = () => {
     let dn = null; try { dn = new Intl.DisplayNames([LOCS[lang] || lang], { type: 'language' }); } catch { /* vieux navigateur */ }
@@ -78,12 +89,12 @@ function reglages() {
   $('#pb').onclick = () => { pview = null; render(); };
   view.querySelectorAll('[data-noel]').forEach(b => b.onclick = () => { try { b.dataset.noel === 'auto' ? localStorage.removeItem(NOEL) : localStorage.setItem(NOEL, b.dataset.noel); } catch { /* stockage plein */ } noelApply(); render(false); });
   if ($('#tourb')) $('#tourb').onclick = () => { localStorage.removeItem(TOUR); pview = null; tourStart(); };
-  natifBind();
+  natifBind(); mesureBind();
   $('#apas').onchange = async e => {
     if (NATIF) { // Santé / Health Connect : rien à installer, juste l'autorisation
       if (!e.target.checked) { localStorage.removeItem(SANTE); toast(tx('Pas automatiques arrêtés')); return render(false); }
-      if (await santeOn()) { toast(tx('Pas automatiques activés')); return render(false); }
-      e.target.checked = false; return toast(tx(OS === 'ios' ? 'Santé n’est pas disponible sur cet appareil.' : 'Installe Health Connect pour lire tes pas.'), 5000);
+      if (await pasOn()) return render(false);
+      e.target.checked = false; return;
     }
     if (e.target.checked) { aview = true; return render(); }
     e.target.checked = true;
@@ -103,7 +114,7 @@ function compte() {
   $('#exp').onclick = backup;
   bindAccount();
   const on = !!Cloud.session();
-  $('#del').onclick = () => ask(on ? tx('Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.'), tx('Tout effacer'), () => { try { localStorage.removeItem(KEY); } catch { return toast(tx('Effacement impossible')); } if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
+  $('#del').onclick = () => ask(on ? tx('Effacer tout ce qui est sur ce téléphone : profil, pesées, repas, séances et mesures ? Ta copie en ligne reste sur ton compte, et tu seras déconnecté.') : tx('Effacer tout : profil, pesées, repas, séances et mesures ? C’est définitif. Pense à « Sauvegarder mes données » avant si tu veux les garder.'), tx('Tout effacer'), async () => { if (!await secoursEfface()) return toast(tx('Effacement impossible')); try { for (const k of [KEY, GYMK, ABIME]) localStorage.removeItem(k); } catch { return toast(tx('Effacement impossible')); } gym = null; montreVide(); if (on) Cloud.signOut(); state = null; draft = null; step = 0; pview = null; render(); });
 }
 /* ---------- Pas automatiques (Raccourci iPhone) ----------
    Le Raccourci lit les pas du jour dans Santé et appelle /functions/v1/pas avec un jeton secret ;
