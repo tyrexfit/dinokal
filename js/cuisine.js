@@ -69,16 +69,17 @@ function cxn(n, one, other, v) {
 const NB = '\u00a0', FRAC = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 const demi = n => { const e = Math.floor(n + 1e-6), r = FRAC[+(n - e).toFixed(2)]; return r ? (e ? `${nf(e)}${NB}${r}` : r) : nf(n, n % 1 > 0.05 && n % 1 < 0.95 ? 1 : 0); };
 const poids = (g, ml) => g < 1000 ? `${nf(g)}${NB}${ml ? 'ml' : 'g'}` : `${nf(g / 1000, g % 1000 ? (g % 100 ? 2 : 1) : 0)}${NB}${ml ? 'L' : 'kg'}`;
+const cuil = k => cx(k).replace(/ /g, NB); // « 1 c. à soupe » ne se coupe pas en fin de ligne
 const cuMot = (n, a, b) => (isFr() ? n < 2 : n <= 1) ? a : b;
 /* « 150 g », « 3 œufs », « 1 ½ c. à soupe », « 2 pincées » : ce qu'on sait mesurer dans une cuisine. */
 function qte(id, g) {
   const o = Menu.I[id], t = CT.ing[id];
-  if (o.u) { const n = g / o.u[0]; return `${demi(n)}${NB}${cuMot(n, t[1], t[2])}`; }
+  if (o.u) { const n = g / o.u[0]; return n === 0.25 || n === 0.75 ? CT.de(demi(n), t[1]).replace(/ /g, NB) : `${demi(n)}${NB}${cuMot(n, t[1], t[2])}`; } // « ¼ d'avocat », « ½ avocat »
   if (o.sp && g < o.sp[0] * 4) {
     const [S, s] = o.sp; let T = Math.floor(g / S + 0.03), r = Math.round((g - T * S) / (s / 2)); if (r < 0) r = 0; if (r * s / 2 >= S - s / 4) { T++; r = 0; }
     if (T && r === 1) r = 0; // à côté d'une cuillère à soupe, une demi-cuillère à café ne change rien
-    if (T && r === 3) return `${demi(T + 0.5)}${NB}${cx('c. à soupe')}`;
-    return [T && `${T}${NB}${cx('c. à soupe')}`, (r || !T) && `${demi(Math.max(1, r) / 2)}${NB}${cx('c. à café')}`].filter(Boolean).join(' + ');
+    if (T && r === 3) return `${demi(T + 0.5)}${NB}${cuil('c. à soupe')}`;
+    return [T && `${T}${NB}${cuil('c. à soupe')}`, (r || !T) && `${demi(Math.max(1, r) / 2)}${NB}${cuil('c. à café')}`].filter(Boolean).join(' + ');
   }
   return poids(g, o.ml);
 }
@@ -154,7 +155,7 @@ function cuMenu(el) {
   const ligne = ([m, e, x, s, y]) => {
     const r = Menu.R.get(e.r), T = Menu.total([...s[2], ...s[3]]), note = cuFait(date, m, e.r), pret = e.t === 1 && y > 0;
     const quand = pret ? cx('déjà cuisiné') : (cuVeilleDe(r) ? cx('à préparer la veille') : cuDuree(r)) + (e.t === 1 && e.l.length > 1 ? `${NB}· ${cxn(e.l.length, 'pour {n} repas', 'pour {n} repas')}` : '');
-    return `<div class="mrow cu-l"><button class="frow" data-r="${x},${y}">${cuPlat(r)}<span><small>${cuSlot(m)}</small><b>${esc(cuTit(e.r))}</b><small>${nf(T.k)}${NB}kcal · ${cx('{n} g de protéines', { n: nf(T.p) })} · ${quand}</small></span></button>${date > t ? '' : note ? `<span class="cu-ok" role="img" aria-label="${cx('Noté')}">✓</span>` : `<button class="plus" data-n="${x},${y}" aria-label="${cx('Ajouter {n} à ma journée', { n: esc(cuTit(e.r)) })}">+</button>`}</div>`;
+    return `<div class="mrow cu-l"><button class="frow" data-r="${x},${y}">${cuPlat(r)}<span><small>${cuSlot(m)}</small><b>${esc(cuTit(e.r))}</b><small>${nf(T.k)}${NB}kcal · ${tx('P')}${NB}${nf(T.p)}${NB}g · ${quand}</small></span></button>${date > t ? '' : note ? `<span class="cu-ok" role="img" aria-label="${cx('Noté')}">✓</span>` : `<button class="plus" data-n="${x},${y}" aria-label="${cx('Ajouter {n} à ma journée', { n: esc(cuTit(e.r)) })}">+</button>`}</div>`;
   };
   const demain = M.ev.filter(e => cuVeilleDe(Menu.R.get(e.r)) && e.l.some(s => s[0] === d + 1)).map(e => cuTit(e.r));
   const cible = cuCible(q, c.d0), avant = c.ck, change = avant && Math.abs(cible.base.k - avant[0]) > avant[0] * 0.03, trop = q.bud && K.total > q.bud * 1.03;
@@ -364,7 +365,8 @@ function cuRec(z) {
   const date = e ? Calc.addDays(c.d0, e.l[z.y][0]) : day, quand = date > today() ? today() : date, slot = e ? e.l[z.y][1] : r.t === 1 ? (h => h === 0 || h === 3 ? (new Date().getHours() < 16 ? 1 : 2) : h)(slotNow()) : r.t, note = cuFait(quand, slot, r.id);
   // Un plat pour deux repas : le premier jour on garde une part, le second on la réchauffe
   const reste = e?.t === 1 && z.y > 0, s2 = e?.t === 1 && !z.y ? e.l[1] : null, suite = s2 && `${dt(Calc.addDays(c.d0, s2[0]), { weekday: 'long' })} (${minus(cuSlot(s2[1]))})`;
-  const fait = (n, s) => `<div><b>${n}</b><small>${s}</small></div>`;
+  const fait = (n, s) => `<div><b>${n}</b><small>${s}</small></div>`, tps = T[1].some(s => s.search(CT.min) >= 0);
+  const aide = [mat.length && cx('Il te faut : {l}.', { l: mat.join(', ') }), tps && cx('Touche un temps pour lancer le minuteur.'), tps && OS !== 'ios' && cx('Garde l’appli ouverte : c’est elle qui sonne.')].filter(Boolean).join(' ');
   view.innerHTML = `<article class="cu-rec"><div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><button id="cf" class="cu-f" aria-pressed="${fav}" aria-label="${cx('Recette préférée')}">${fav ? '★' : '☆'}</button></div>
     ${cuPlat(r, true)}<h1>${esc(T[0])}</h1>
     <div class="cu-t">${fait(cuDuree(r), r.c ? cx('dont {n} de cuisson', { n: cuMin(r.c) }) : cx('sans cuisson'))}${fait(nf(t.k), 'kcal')}${fait(`${nf(t.p)}${NB}g`, cx('protéines'))}${fait(`≈${NB}${eur(Menu.cout(A, q), 2)}`, cx('ta part'))}</div>
@@ -373,7 +375,7 @@ function cuRec(z) {
     <section class="card list"><ul class="cu-i">${L.map(([id, g]) => { const a = qteAide(id, g); return `<li><span>${esc(CT.ing[id][0])}</span><b>${qte(id, g)}${a ? `<small>${a}</small>` : ''}</b></li>`; }).join('')}</ul></section>
     ${P.length ? `<p class="cu-info">${cx('À côté, pour toi : {l}.', { l: esc(cuCote(P)) })} <span class="mut">${cx('+ {k} kcal', { k: nf(plus.k) })}</span></p>` : ''}
     ${reste ? `<p class="cu-info">${cx('C’est déjà cuisiné : ta part t’attend au frigo.')}${r.c ? ` ${cx('Si ça se mange chaud, réchauffe-la jusqu’à ce qu’elle fume.')}` : ''}</p>` : ''}
-    <h2>${cx('Préparation')}</h2>${mat.length ? `<p class="small mut" style="margin:-4px 0 8px">${cx('Il te faut : {l}.', { l: mat.join(', ') })}</p>` : ''}
+    <h2>${cx('Préparation')}</h2>${aide ? `<p class="small mut" style="margin:-4px 0 8px">${aide}</p>` : ''}
     <ol class="cu-e">${T[1].map((s, i) => `<li><div>${cuEtape(s, Q, i + 1)}</div></li>`).join('')}</ol>
     ${part ? `<p class="cu-info">${cx('Ta part : environ {g} une fois prêt.', { g: poids(Math.round(al.g / 10) * 10) })}${suite ? ` ${cx('Mets le reste au frigo dans les 2 h, pour {d}.', { d: suite })}` : ''}</p>` : ''}
     <section class="card tipc"><h2>${cx('Le conseil')}</h2><p>${cuEtape(T[2], Q, 0)}</p></section>
@@ -384,7 +386,7 @@ function cuRec(z) {
   cuVeille(); view.querySelector('.cu-rec').onpointerdown = () => { cuVT = Date.now(); };
   $('#cf').onclick = () => { c.fav = fav ? c.fav.filter(x => x !== r.id) : [...c.fav, r.id]; if (!fav) c.non = c.non.filter(x => x !== r.id); cuSave(); render(false); };
   if (!e) for (const [id, n] of [['#nm', -1], ['#np', 1]]) $(id).onclick = () => { z.n += n; render(false); $(id)?.focus(); };
-  view.querySelectorAll('.cu-m').forEach(b => b.onclick = () => minutGo(+b.dataset.s, +b.dataset.e ? cx('Étape {n}', { n: b.dataset.e }) : T[0]));
+  view.querySelectorAll('.cu-m').forEach(b => b.onclick = () => minutGo(+b.dataset.s, +b.dataset.e ? cx('Étape {n}', { n: b.dataset.e }) : T[0], T[0]));
   $('#cj').onclick = () => { if (!putFoods(quand, [...Calc.dayFoods(state.entries[quand]), ...cuItems(r.id, A, P, slot)])) return; render(false); toast(quand === today() ? cx('Ajouté à ta journée : {m}', { m: minus(cuSlot(slot)) }) : cx('Ajouté au {d} : {m}', { d: dt(quand), m: minus(cuSlot(slot)) })); };
   if (e) $('#ca').onclick = () => cuVa({ p: 'autres', x: z.x });
   $('#cx').onclick = () => { c.non = non ? c.non.filter(x => x !== r.id) : [...c.non, r.id]; if (!non) c.fav = c.fav.filter(x => x !== r.id); cuSave(); if (e && !non) return cuVa({ p: 'autres', x: z.x }); render(false); toast(non ? cx('Elle peut revenir dans tes menus') : cx('Elle ne sera plus dans tes menus')); };
@@ -392,39 +394,52 @@ function cuRec(z) {
 
 /* ---------- Le minuteur de cuisine ----------
    Jusqu'à trois à la fois (le riz et le poulet). Réglé sur l'heure de fin : il reste juste même si l'appli passe derrière. À la fin : un son, une vibration,
-   un message. Sur iPhone, une notification sonne aussi si on a quitté l'appli et si elles sont autorisées (comme le temps de repos, js/seances.js). */
-const MINUT_ID = 61; let minuts = [], minutI = 0, minutS = null;
-function minutGo(s, nom) {
+   un message. Sur iPhone, une notification sonne aussi si on a quitté l'appli : une par minuteur, et l'autorisation est demandée au premier. Ailleurs, une
+   alarme si courte peut sonner bien trop tard : l'écran reste allumé jusqu'au bout, et la recette demande de garder l'appli ouverte. */
+const MINUT_ID = 61; let minuts = [], minutI = 0, minutS = null, minutN = false; // ids 61 à 63 ; minutN : une notification prendra le relais
+function minutGo(s, nom, plat) {
   if (!$('#minut')) { document.body.insertAdjacentHTML('beforeend', '<div id="minut"></div>'); $('#minut').onclick = e => { const b = e.target.closest('[data-x]'); if (b) { minuts.splice(+b.dataset.x, 1); minutNotif(); minutTic(true); } }; }
   try { minutS ||= new (window.AudioContext || window.webkitAudioContext)(); minutS.resume?.(); } catch { /* pas de son : le message et la vibration restent */ }
   if (minuts.some(m => m.nom === nom && m.s === s)) return; // déjà lancé : un double toucher ne le relance pas
   if (minuts.length > 2) return toast(cx('Trois minuteurs, c’est le maximum.'));
-  minuts.push({ fin: Date.now() + s * 1000, nom, s }); minuts.sort((a, b) => a.fin - b.fin); buzz(); minutNotif(); minutTic(true); clearInterval(minutI); minutI = setInterval(minutTic, 250);
+  minuts.push({ fin: Date.now() + s * 1000, nom, plat, s }); minuts.sort((a, b) => a.fin - b.fin); buzz(); minutNotif(true); minutTic(true); clearInterval(minutI); minutI = setInterval(minutTic, 250);
 }
 function minutTic(tout) {
   const el = $('#minut'), t = Date.now(); if (!el) return;
-  const F = minuts.filter(m => m.fin <= t); if (F.length) { minuts = minuts.filter(m => m.fin > t); tout = true; const vu = F.filter(m => t - m.fin < 60e3); if (vu.length) { toast(cx('{n} : c’est l’heure !', { n: vu.map(m => m.nom).join(', ') }), 8000); buzz('success'); if (!NATIF) navigator.vibrate?.([300, 150, 300, 150, 300]); minutBip(); } }
-  el.hidden = !minuts.length || tab === 'seances'; if (!minuts.length) { clearInterval(minutI); el.innerHTML = ''; return; }
+  const F = minuts.filter(m => m.fin <= t); if (F.length) {
+    minuts = minuts.filter(m => m.fin > t); tout = true; const n = F.map(m => m.nom).join(', '), m = Math.floor((t - F[0].fin) / 60e3); // revenu plus tard dans l'appli : on dit depuis quand
+    if (m < 60) { toast(m ? cx('{n} : fini depuis {m} min', { n, m }) : cx('{n} : c’est l’heure !', { n }), 8000); buzz('success'); if (!NATIF) navigator.vibrate?.([300, 150, 300, 150, 300]); if (!m) minutBip(); }
+  }
+  el.hidden = !minuts.length || tab === 'seances'; document.body.classList.toggle('minuts', !el.hidden); document.body.style.setProperty('--minut', minuts.length); // la page et les messages laissent la place
+  if (!minuts.length) { clearInterval(minutI); el.innerHTML = ''; return; }
   if (tout === true) el.innerHTML = minuts.map((m, i) => `<div><span>${esc(m.nom)}</span><b role="timer"></b><button type="button" data-x="${i}" aria-label="${cx('Arrêter : {n}', { n: esc(m.nom) })}">${tx('Stop')}</button></div>`).join('');
   el.querySelectorAll('b').forEach((b, i) => { b.textContent = mmss(Math.ceil((minuts[i].fin - t) / 1000)); });
 }
 function minutBip() {
   try { const a = minutS, t = a.currentTime; for (let i = 0; i < 6; i++) { const o = a.createOscillator(), g = a.createGain(), d = t + i * 0.28 + (i > 2 ? 0.4 : 0); o.frequency.value = i % 3 === 2 ? 1175 : 880; g.gain.setValueAtTime(0.0001, d); g.gain.exponentialRampToValueAtTime(0.35, d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, d + 0.22); o.connect(g).connect(a.destination); o.start(d); o.stop(d + 0.25); } } catch { /* pas de son sur cet appareil */ }
 }
-async function minutNotif() { // la prochaine fin seulement : une notification suffit pour revenir voir
-  if (OS !== 'ios') return; const m = minuts[0], cle = m?.fin;
-  await nat('LocalNotifications', 'cancel', { notifications: [{ id: MINUT_ID }] }).catch(() => {});
-  if (!m || (await nat('LocalNotifications', 'checkPermissions').catch(() => null))?.display !== 'granted' || cle !== minuts[0]?.fin) return;
-  nat('LocalNotifications', 'schedule', { notifications: [{ id: MINUT_ID, title: cx('C’est l’heure !'), body: m.nom, schedule: { at: new Date(m.fin) } }] }).catch(() => {});
+/* Une notification par minuteur : le riz, puis le poulet, même si on n'a pas rouvert l'appli entre les deux. Appli ouverte, c'est elle qui sonne (foreground: false).
+   Le son est obligatoire : sans lui, l'iPhone affiche la notification en silence et sans vibrer. */
+async function minutNotif(neuf) {
+  if (OS !== 'ios') return; const cle = () => minuts.map(m => m.fin).join(), k = cle();
+  await nat('LocalNotifications', 'cancel', { notifications: [0, 1, 2].map(i => ({ id: MINUT_ID + i })) }).catch(() => {});
+  const p = (await nat('LocalNotifications', 'checkPermissions').catch(() => null))?.display; minutN = p === 'granted';
+  if (!minuts.length || k !== cle()) return;
+  if (minutN) return void nat('LocalNotifications', 'schedule', { notifications: minuts.map((m, i) => ({ id: MINUT_ID + i, title: cx('C’est l’heure !'), body: m.plat && m.plat !== m.nom ? `${m.plat} · ${m.nom}` : m.nom, sound: 'minuteur.caf', foreground: false, schedule: { at: new Date(m.fin) } })) }).catch(() => {});
+  if (!neuf) return; const c = cu();
+  if (p === 'denied' || c.sonne) return toast(cx('Garde l’appli ouverte : c’est elle qui sonne.'), 5000);
+  c.sonne = 1; cuSave(); // demandé une seule fois
+  ask(cx('Je te préviens quand c’est l’heure, même si tu quittes l’appli ?'), cx('Oui, préviens-moi'), async () => { if (await notifOk()) minutNotif(); }, tx('Non merci'));
 }
-/* L'écran reste allumé sur une recette : on a les mains occupées. Au plus une demi-heure sans y toucher, pour la batterie. */
+/* L'écran reste allumé sur une recette : on a les mains occupées. Au plus une demi-heure sans y toucher, pour la batterie. Mais tant qu'un minuteur tourne sans
+   notification pour prendre le relais, il reste allumé jusqu'au bout, sur toutes les pages : un téléphone endormi ne sonnerait pas. */
 let cuV = null, cuVT = 0, cuVI = 0;
 function cuVeille() {
   cuVT = Date.now(); if (cuVI || !navigator.wakeLock) return;
+  const cuit = () => minuts.length > 0 && !minutN, veut = () => !document.hidden && (cuit() || !!$('.cu-rec') && Date.now() - cuVT < 18e5);
   const tic = () => {
-    const la = !!$('.cu-rec');
-    if (!la || document.hidden || Date.now() - cuVT > 18e5) { cuV?.release().catch(() => {}); cuV = null; if (!la) { clearInterval(cuVI); cuVI = 0; } }
-    else if (!cuV || cuV.released) navigator.wakeLock.request('screen').then(w => { if ($('.cu-rec')) cuV = w; else w.release(); }, () => {});
+    if (!veut()) { cuV?.release().catch(() => {}); cuV = null; if (!cuit() && !$('.cu-rec')) { clearInterval(cuVI); cuVI = 0; } }
+    else if (!cuV || cuV.released) navigator.wakeLock.request('screen').then(w => { if (veut()) cuV = w; else w.release(); }, () => {});
   };
   cuVI = setInterval(tic, 4000); tic();
 }
