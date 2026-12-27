@@ -25,7 +25,7 @@ function oeufOuvrir(depart = '') {
        state.dino = dinoAvec(myDino(), s, oeufPont.porte(s, v) ? DINO_DEF[s] : v); save(); mesure('rex'); return myDino(); },
     vibre(m) { if (NATIF) buzz(Array.isArray(m) ? 'success' : 'light'); else try { navigator.vibrate?.(m); } catch { /* pas de vibreur */ } },
     ferme() {
-      if (!oeufPont) return; oeufPont = window.oeufPont = null; f.classList.add('out'); document.body.classList.remove('oeuf'); setTimeout(() => f.remove(), 220);
+      if (!oeufPont) return; oeufPont = window.oeufPont = null; f.classList.add('out'); document.body.classList.remove('oeuf'); setTimeout(() => { f.remove(); feteShow(); }, 220);
       pushStats().catch(() => {}); render(false); avant?.focus?.({ preventScroll: true }); // les amis voient le nouveau look
     }
   };

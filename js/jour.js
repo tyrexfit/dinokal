@@ -132,6 +132,7 @@ function jour() {
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true, u = Calc.r1(toW(val)); // u : valeur affichée
   const label = () => {
+    inp.classList.toggle('long', inp.value.length > 4); // « 205.0 » en livres : un chiffre de plus
     const saved = state.entries[day]?.w, same = saved !== undefined && valid && Math.abs(Calc.r1(toW(saved)) - u) < 0.05; // comparé dans l'unité affichée
     ok.disabled = same || !valid; ok.textContent = same ? tx('Poids enregistré') : saved !== undefined ? tx('Modifier le poids') : tx('Enregistrer le poids');
     $('#hint').textContent = !valid ? tx('Entre un poids de {a} à {b} {u}', { a: lo, b: hi, u: wU() }) : same ? tx('Ton poids') : tx('Glisse la règle ou tape ton poids');

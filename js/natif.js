@@ -324,6 +324,7 @@ if (NATIF) {
     if (!r?.url || sessionStorage.getItem('palier.lienlu') === r.url) return; sessionStorage.setItem('palier.lienlu', r.url); lienRecu(r.url); // déjà lu : la page a juste été rechargée (changement de langue)
   }).catch(() => {});
   Capacitor.addListener('App', 'backButton', () => { // Android
+    if (oeufPont) return $('#oeuf').contentWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // un œuf ouvert : retour ferme la collection, puis l'œuf
     if ($('#dlg').open) return $('#dlg').close();
     const fiche = [...document.querySelectorAll('dialog.sheet[open], dialog.missions[open]')].at(-1); if (fiche) return fiche.dispatchEvent(new Event('cancel', { cancelable: true })); // une fiche qui monte du bas : retour la ferme
     if ($('#fete')) return $('#fete').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); // une fête ouverte : retour la ferme

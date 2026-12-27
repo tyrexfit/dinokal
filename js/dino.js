@@ -64,9 +64,9 @@ function dinoReact(act, say, court) {
    Une carte au centre, des confettis, et Rex : il danse (trophée), soulève son haltère (record) ou saute de joie (objectif). Une à la fois : les suivantes attendent leur tour. */
 const FETE_COLS = ['#2fb98a', '#ffc93c', '#8c82f2', '#ff6a3d', '#ee3e54'];
 const feteQ = [];
-function fete(o) { feteQ.push(o); if (feteQ.length === 1) feteShow(); }
+function fete(o) { feteQ.push(o); feteShow(); }
 function feteShow() {
-  const o = feteQ[0]; if (!o) return;
+  const o = feteQ[0]; if (!o || oeufPont || $('#fete')) return; // un œuf est ouvert : la fête attend qu'il soit refermé (oeufs.js), elle cacherait les cartes
   const el = document.createElement('div'); el.id = 'fete';
   const R = (a, b) => (a + Math.random() * (b - a)).toFixed(2), act = o.act || 'dance'; // chaque confetti a sa place, sa vitesse et son vent
   const conf = Array.from({ length: 34 }, (_, i) => `<i style="left:${R(-4, 100)}%;width:${R(6, 11)}px;height:${R(8, 15)}px;background:${FETE_COLS[i % 5]};border-radius:${i % 4 ? 2 : 9}px;animation-duration:${R(1.9, 3.6)}s;animation-delay:${R(0, 0.9)}s;--x:${R(-70, 70)}px;--r:${R(-900, 900)}deg"></i>`).join('');

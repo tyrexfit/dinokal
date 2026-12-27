@@ -46,7 +46,7 @@ a{color:inherit;text-decoration:none}p a{color:var(--acc);font-weight:600}
 .weigh{text-align:center;margin-top:20px}
 .weigh label{display:block;min-height:1.45em}
 .big{display:flex;justify-content:center;align-items:baseline;gap:8px}
-.big input{width:4.1ch;text-align:right;border:0;background:none;font-size:5.1rem;line-height:1.1;font-weight:500;padding:0;border-radius:8px}
+.big input.long{width:4.5ch}.big input{width:4.1ch;text-align:right;border:0;background:none;font-size:5.1rem;line-height:1.1;font-weight:500;padding:0;border-radius:8px}
 .big span{font-size:1.25rem;color:var(--mut)}
 .ruler{position:relative;margin:4px -20px 20px}
 .ruler::after{content:"";position:absolute;left:50%;top:0;width:3px;height:46px;margin-left:-1.5px;border-radius:2px;background:var(--vif);pointer-events:none}
