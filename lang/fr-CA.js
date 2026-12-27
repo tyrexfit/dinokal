@@ -48,5 +48,6 @@
  "Le défi est ouvert, il n’attend plus que tes baskets.": "Le défi est ouvert, il n’attend plus que tes souliers.",
  "Égalité parfaite ! Le premier qui sort chercher le pain prend la tête.": "Égalité parfaite ! Le premier qui sort prendre une marche prend la tête.",
  "Dernier jour du défi de pas ! Une petite balade avant ce soir ? 👟": "Dernier jour du défi de pas ! Une petite marche avant ce soir ? 👟",
- "Tu veux défier un ami ?": "Tu veux lancer un défi à un ami ?"
+ "Tu veux défier un ami ?": "Tu veux lancer un défi à un ami ?",
+  "Auto : comme ton téléphone.": "Auto : comme ton cellulaire."
 };

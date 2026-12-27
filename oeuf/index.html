@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>L’œuf de Rex</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' capacitor://localhost; script-src 'self' capacitor://localhost; style-src 'self' capacitor://localhost 'unsafe-inline'; img-src 'self' capacitor://localhost data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="oeuf.css">
+</head>
+<body>
+<main id="tel">
+ <div id="scene">
+  <div id="cam"><canvas id="fond"></canvas><svg id="dessin" aria-hidden="true"></svg><p class="titre" id="mot" aria-live="polite" hidden></p><div id="cartes"></div><canvas id="devant"></canvas></div>
+  <button id="touche" type="button"></button>
+  <h1 class="titre" id="invite" hidden></h1>
+  <p class="titre" id="suite" hidden></p>
+  <p class="titre" id="aide" hidden></p>
+  <div id="bas"><button type="button" class="b" id="encore" hidden></button><button type="button" class="b clair" id="voir" hidden></button></div>
+ </div>
+ <button type="button" class="rond" id="croix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <button type="button" class="rond" id="son"></button>
+ <section id="album" hidden></section>
+</main>
+<script src="../js/trex.js"></script>
+<script src="../js/trex-tenues.js"></script>
+<script src="../js/trex-peaux.js"></script>
+<script src="../js/rex.js"></script>
+<script src="cartes.js"></script>
+<script src="sons.js"></script>
+<script src="son.js"></script>
+<script src="oeuf.js"></script>
+<script src="effets.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

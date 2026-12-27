@@ -52,11 +52,11 @@ const PACE = {
    essayer l'IA sur une photo (si l'essai sans compte est ouvert), et répondre à l'invitation d'un ami. Aucun compte demandé ici. */
 function accueil() {
   const inv = invite();
-  const li = [['M5 20v-9M12 20V4M19 20v-6', 'Tes calories et tes protéines, selon ton corps et ton sport'], ['M3 8.5A1.5 1.5 0 0 1 4.5 7h2.6l1.6-2h6.6l1.6 2h2.6A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zM15.6 12.8a3.6 3.6 0 1 1-7.2 0 3.6 3.6 0 0 1 7.2 0z', 'Tes repas notés vite : recherche, code-barres ou photo'], ['M3 6c4 0 5 6 9 7s5 4 9 4', 'Un bilan chaque semaine, d’après ton vrai poids']];
+  const li = [['barres', 'Tes calories et tes protéines, selon ton corps et ton sport'], ['photo', 'Tes repas notés vite : recherche, code-barres ou photo'], ['courbe', 'Un bilan chaque semaine, d’après ton vrai poids']];
   view.innerHTML = `<div class="hello">${inv ? inviteDuo(inv) : dinoSvg({ ...myDino(), m: '' }, { cls: 'hi wave', act: 'wave' })}
     <div class="pal" role="group" aria-label="${tx('Couleur de ton dino')}">${Calc.DINO_FREE.c.map(c => `<button type="button" data-pc="${c}" aria-pressed="${myDino().c === c}" aria-label="${tx(DINO_COL[c][0])}"><i style="background:${DINO_COL[c][1]}"></i></button>`).join('')}</div>
     <h1>${inv ? tx('{n} te lance un défi de pas !', { n: esc(inviteQui(inv)) }) : tx('Bienvenue sur Dinokal')}</h1><p>${inv ? tx('Qui marchera le plus cette semaine ? D’abord quelques questions pour ton plan, puis tu rejoins le défi.') : tx('Moi c’est Rex ! Je t’aide à perdre du poids, à en prendre ou juste à mieux manger, avec des chiffres calculés pour toi.')}</p>
-    <ul class="card">${li.map(([d, t]) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${tx(t)}</span></li>`).join('')}</ul>
+    <ul class="card">${li.map(([d, t]) => `<li>${ico(d)}<span>${tx(t)}</span></li>`).join('')}</ul>
     <button class="btn" id="go0">${inv ? tx('Relever le défi') : tx('C’est parti')}</button><button type="button" class="btn ghost" id="ia0" style="margin-top:12px" hidden>${tx('Essayer d’abord sur mon repas')}</button><p class="mut small">${tx('Gratuit pour commencer. Sans pub.')}</p>
     <button type="button" class="link" id="login0">${tx('J’ai déjà un compte')}</button>${inv ? '' : `<button type="button" class="link" id="inv0">${tx('J’ai une invitation')}</button>`}<button type="button" class="link" id="restore">${tx('J’ai un fichier de sauvegarde')}</button><p>${infoLink()}</p></div>`;
   view.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { draft.dino = { ...DINO_DEF, c: b.dataset.pc }; mesure('rex'); render(false); dinoHop(inv ? view.querySelector('.mina') : undefined); });

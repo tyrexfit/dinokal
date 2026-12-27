@@ -22,7 +22,7 @@ function cibleFete() {
   const p = state.profile, a = Calc.avg7(state.entries, today());
   if (p.goal === 'recomp' || a === null || !(p.goal === 'perte' ? a <= p.target : a >= p.target) || localStorage.getItem(CIBLE) === String(p.target)) return false;
   try { localStorage.setItem(CIBLE, String(p.target)); } catch { return false; }
-  fete({ act: 'joy', icon: '🏁', title: tx('Objectif atteint !'), text: tx('Ta moyenne sur 7 jours est à {w}. Tu l’as fait, et ça, personne ne te l’enlève.', { w: wt(a) }),
+  fete({ act: 'joy', icon: picto('drapeau'), title: tx('Objectif atteint !'), text: tx('Ta moyenne sur 7 jours est à {w}. Tu l’as fait, et ça, personne ne te l’enlève.', { w: wt(a) }),
     btn: tx('Choisir la suite'), onOk: () => { tab = 'profil'; pview = null; startEdit(); }, alt: tx('Profiter du moment') });
   return true;
 }
@@ -67,9 +67,10 @@ function trendText(d) {
 }
 function dayNav() {
   const t = today(), name = day === t ? tx('Aujourd’hui') : day === Calc.addDays(t, -1) ? tx('Hier') : dt(day, { weekday: 'long', day: 'numeric', month: 'long' });
-  return `<div class="row between day"><button id="prev" aria-label="${tx('Jour précédent')}">‹</button><h1>${name}</h1><button id="next" aria-label="${tx('Jour suivant')}" ${day >= t ? 'disabled' : ''}>›</button></div>`;
+  return `<div class="day"><span class="dg">${day === t ? misPuce() : ''}</span><h1>${name}</h1><span class="dd"><button id="prev" aria-label="${tx('Jour précédent')}">‹</button><button id="next" aria-label="${tx('Jour suivant')}" ${day >= t ? 'disabled' : ''}>›</button></span></div>`;
 }
 function bindNav() {
+  misBind();
   $('#prev').onclick = () => { day = Calc.addDays(day, -1); render(false); };
   $('#next').onclick = () => { day = Calc.addDays(day, 1); render(false); };
 }
@@ -107,7 +108,7 @@ function bindGoals() {
       const ok = f === 'z' ? v >= 0 && v <= 16 : v >= 0 && v <= 150000;
       if (!empty && !ok) { toast(f === 'z' ? tx('Entre tes heures de sommeil, par exemple 7,5 ou 7h30.') : tx('Entre un nombre de pas de 0 à 150 000.'), 3500); return renderGoals(); }
       const was = state.entries[day]?.[f] ?? 0, goal = state.plan?.steps;
-      if (put(day, f, empty ? null : v)) { toast(tx('Enregistré')); renderGoals(); if (f === 's' && goal && !empty && v >= goal && was < goal) dinoReact('dance'); }
+      if (put(day, f, empty ? null : v)) { toast(tx('Enregistré')); renderGoals(); misMaj(); if (f === 's' && goal && !empty && v >= goal && was < goal) dinoReact('dance'); }
     };
     i.onkeydown = ev => { if (ev.key === 'Enter') i.blur(); };
   });
@@ -126,6 +127,7 @@ function jour() {
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${tx(ST[k])}</span>`).join('')}</p>${day === t ? defiLigne() : ''}`;
   if (day === t) { defiLigneBind(); defiMaj(); }
   if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION && !pl.own) updateCard(); else if (day === today() && moisPret()) moisAnnonce(moisPret()); else if (day === today() && bilanDue()) bilanCard(bilanDue()); else if (day === today() && saveDue()) saveCard(saveDue());
+  if (day === today() && oeufCarte(true)) { $('.day').insertAdjacentHTML('afterend', oeufCarte(true)); oeufBind(); } // un œuf à ouvrir : tout en haut, on ne peut pas le rater
   if (day === today() && invite()) inviteCard(invite()); // l'ami qui attend passe avant les autres cartes
   const inp = $('#w'), track = $('.track'), ticks = $('.ticks'), ok = $('#ok'), PX = 9;
   let base, valid = true, u = Calc.r1(toW(val)); // u : valeur affichée
@@ -150,7 +152,7 @@ function jour() {
   inp.oninput = () => { const x = parse(inp.value); valid = x >= lo && x <= hi; if (valid) { u = Calc.r1(x); val = toKg(u); } label(); };
   inp.onblur = () => { if (!inp.isConnected) return; if (valid) set(u); else set(toW(state.entries[day]?.w ?? Calc.lastWeight(state.entries, today()) ?? 75)); build(); };
   inp.onkeydown = ev => { if (ev.key === 'Enter' && valid) { inp.blur(); ok.click(); } };
-  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); toast(tx('Poids enregistré')); if (!cibleFete()) dinoReact('joy'); } };
+  ok.onclick = () => { if (put(day, 'w', val)) { label(); $('.trend').innerHTML = trendText(day) + projText(day); misMaj(); toast(tx('Poids enregistré')); if (!cibleFete()) dinoReact('joy'); } };
   bindGoals();
   bindNav();
 }

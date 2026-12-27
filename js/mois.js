@@ -49,7 +49,7 @@ function moisView() {
     c.best && `<div class="frow"><span>${tx('Ta plus grosse journée de marche')}<small>${dt(c.best.d)}</small></span><b>${nf(c.best.s)} ${tx('pas')}</b></div>`,
     ...c.rec.slice(0, 3).map(r => `<div class="frow"><span>${esc(exLbl(r.n))}<small>${tx('Record battu le {d}', { d: dt(r.d) })}</small></span><b>${r.r} × ${P(r.k)}</b></div>`),
     c.defis.n && `<div class="frow"><span>${tx('Défi de pas')}<small>${txn(c.defis.n, '{n} défi terminé', '{n} défis terminés')}</small></span>${c.defis.v ? `<b>${txn(c.defis.v, '{n} victoire', '{n} victoires')}</b>` : ''}</div>`,
-    B.length && `<button class="frow" id="mtro"><span>${tx('Trophées')}<small class="medals">${B.map(b => b.icon).join(' ')}</small></span><b aria-hidden="true">›</b></button>`
+    B.length && `<button class="frow" id="mtro"><span>${tx('Trophées')}<small class="medals">${B.map(b => badgeSvg(b.id)).join('')}</small></span><b aria-hidden="true">›</b></button>`
   ].filter(Boolean);
   view.innerHTML = `${tete}<div class="row between day"><button id="mprev" aria-label="${tx('Mois précédent')}" ${i > 0 ? '' : 'disabled'}>‹</button><h2 class="mnom">${moisNom(c.m)}</h2><button id="mnext" aria-label="${tx('Mois suivant')}" ${i < L.length - 1 ? '' : 'disabled'}>›</button></div>
     <section class="verdict">${rex('side')}<h1>${M[0]}</h1><p>${M[1]}</p></section>

@@ -9,8 +9,8 @@ function trophees() {
   const tous = Calc.badges(state, today()), L = tous.filter(b => !b.prix), n = tous.filter(b => b.ok).length; // ceux qui donnent un accessoire sont en haut, avec Rex
   const num = (b, v) => b.k === 'kg' ? nf(Calc.r1(toW(v)), toW(v) % 1 && v < b.of ? 1 : 0) : big(v);
   view.innerHTML = `${subHead(tx('Trophées'))}${prixGrille()}<h2>${tx('Tes badges')}</h2><div class="hero">${n} <small>${tx('sur {n}', { n: tous.length })}</small></div><p class="mut small" style="margin-top:4px">${tx('Touche un badge pour savoir comment le gagner.')}</p>
-    <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(bName(b))}, ${b.ok ? tx('débloqué') : tx('{a} sur {b}', { a: num(b, b.n), b: num(b, b.of) })}"><span class="medal" aria-hidden="true">${b.icon}</span><b>${bName(b)}</b>${b.ok ? `<small>${tx('Débloqué')}</small>` : `<small>${num(b, b.n)} / ${num(b, b.of)}</small><i class="bar"><i style="width:${b.n / b.of * 100}%"></i></i>`}</button>`).join('')}</section>`;
-  view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(`${b.icon} ${bHow(b)}`, 3500); });
+    <section class="badges">${L.map((b, i) => `<button class="badge${b.ok ? ' ok' : ''}" data-b="${i}" aria-label="${esc(bName(b))}, ${b.ok ? tx('débloqué') : tx('{a} sur {b}', { a: num(b, b.n), b: num(b, b.of) })}">${badgeSvg(b.id, b.ok ? 1 : b.n / b.of)}<b>${bName(b)}</b>${b.ok ? `<small>${tx('Débloqué')}</small>` : `<small>${num(b, b.n)} / ${num(b, b.of)}</small>`}</button>`).join('')}</section>`;
+  view.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { const b = L[x.dataset.b]; toast(bHow(b), 3500); });
   prixBind(() => render(false));
   $('#pb').onclick = () => { pview = null; render(); };
 }
@@ -136,7 +136,7 @@ function conseils() {
     ${card('Lipides par jour', `${pl.f} g`, tx('La fourchette conseillée va de 0,5 à 1,5 g par kilo. Le reste des calories vient des glucides, utiles pour t’entraîner fort.'), 'iraki')}
     ${card('Créatine', tx('3 à 5 g par jour'), tx('Facultative. C’est l’un des compléments les mieux étudiés pour la force et le muscle. Elle peut faire monter la balance à cause de l’eau. Problème de reins ou traitement : demande à ton médecin.'), 'crea')}
     ${card('Marche', `${nf(pl.steps)} ${tx('pas')}`, tx('Le bénéfice santé plafonne vers 8 000 à 10 000 pas avant 60 ans, et 6 000 à 8 000 ensuite.'), 'pas')}
-    ${card('Tour de taille', tx('Moins de {c}', { c: len(me.height / 2, toL(me.height / 2) % 1 ? 1 : 0) }), tx('Garde-le sous la moitié de ta taille. Note-le une fois par semaine dans Mesures.'), 'nice')}
+    ${card('Tour de taille', tx('Moins de {c}', { c: len(me.height / 2, toL(me.height / 2) % 1 ? 1 : 0) }), tx('Garde-le sous la moitié de ta taille. Note-le une fois par semaine dans Progrès.'), 'nice')}
     <p class="mut small" style="margin-top:16px">${tx('Ces repères valent pour des adultes en bonne santé. Ils ne remplacent pas un avis médical.')}</p>${infoLink(tx('Comment c’est calculé'), 'calcul')}`;
   bindInfo();
   view.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { cgoal = b.dataset.g; render(false); });

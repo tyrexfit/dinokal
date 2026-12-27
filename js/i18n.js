@@ -35,7 +35,8 @@ function langLoad() {
     else { lang = 'fr'; DICT = {}; } // fichier introuvable (hors ligne, premier lancement) : français
   });
 }
-const fill = (s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s;
+const colle = s => s.replace(/ (?=[:;!?»](?:\s|$|<))/g, '\u00a0').replace(/« /g, '«\u00a0'); // en français, jamais un « : » ou un « ? » tout seul au début d'une ligne
+const fill = (s, v) => colle(v ? s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m) : s);
 const tx = (s, v) => { const t = DICT[s]; return fill(typeof t === 'string' ? t : s, v); };
 /* Pluriel : one/other sont les deux formes françaises (« {n} jour », « {n} jours ») ; le français met le singulier sous 2, l'anglais seulement à 1.
    Les autres langues suivent Intl.PluralRules : la traduction de `other` peut être { one, few, many, other } (polonais…). */

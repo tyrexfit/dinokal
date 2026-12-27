@@ -130,7 +130,7 @@ function aboView() {
   const cmp = `<table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table>`;
   view.innerHTML = `<div class="row day" style="margin-bottom:4px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div>
     ${abonne ? `<div class="aboh">${duoArt()}<h1>${tx('Passe au Duo')}</h1></div><p style="text-align:center;margin:4px 0 10px">${tx('Premium pour toi et pour la personne de ton choix, avec un seul abonnement.')}</p>`
-      : `<div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }, true), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
+      : `<div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
     ${aboFirst ? `<p class="mut" style="text-align:center;margin:0 0 4px">${aboMot()}</p>` : ''}
     ${aboPlan()}
     <p style="text-align:center;margin:4px 0 10px"><b>${tx('Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.')}</b></p>

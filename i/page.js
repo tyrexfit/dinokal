@@ -6,7 +6,7 @@
   const ici = document.documentElement.lang, dispo = T.langues.split(' '), veut = (navigator.languages || [navigator.language]).map(l => dispo.find(x => x.toLowerCase() === l.toLowerCase()) || dispo.find(x => x === l.slice(0, 2).toLowerCase())).find(Boolean);
   if (veut && veut !== ici && !location.search.includes('fixe')) location.replace(`${racine}i/${veut === 'fr' ? '' : veut + '/'}${location.hash}`);
   const os = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : '';
-  const REX = { c: 'vert', h: 'bandeau', y: '', k: '', m: '' }, dino = (d, cls) => dinoSvg({ ...d, m: '' }, { xmas: false, dodo: false, cls });
+  const REX = { c: 'vert', h: '', y: '', k: '', m: '' }, dino = (d, cls) => dinoSvg({ ...d, m: '' }, { xmas: false, dodo: false, cls });
   $('#duo').innerHTML = dino(i?.d || MINA, '') + dino(REX, 'mina');
   const suite = i ? lienEcrire(i) : '', web = racine + (suite ? '#ami=' + suite : ''), go = $('#go'), lien = os && BOUTIQUE[os];
   if (i) {

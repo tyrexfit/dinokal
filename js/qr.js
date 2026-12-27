@@ -45,7 +45,7 @@ const QR = (() => {
     let mieux = null; for (let m = 0; m < 8; m++) { format(m); masque(m); const s = defauts(); if (!mieux || s < mieux.s) mieux = { m, s }; masque(m); }
     format(mieux.m); masque(mieux.m); return M;
   }
-  const svg = (texte, nom) => { const M = points(texte); if (!M) return ''; const n = M.length + 8; return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="${nom}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#0b2216" d="${M.map((l, y) => l.map((b, x) => b ? `M${x + 4} ${y + 4}h1v1h-1z` : '').join('')).join('')}"/></svg>`; };
+  const svg = (texte, nom) => { const M = points(texte); if (!M) return ''; const n = M.length + 8; return `<svg class="qr" viewBox="0 0 ${n} ${n}" role="img" aria-label="${nom}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path fill="#16092b" d="${M.map((l, y) => l.map((b, x) => b ? `M${x + 4} ${y + 4}h1v1h-1z` : '').join('')).join('')}"/></svg>`; };
   return { points, svg };
 })();
 if (typeof module !== 'undefined') module.exports = QR;

@@ -16,23 +16,24 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f2f4f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#c6efd8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#08291f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dinokal">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script src="js/mode.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="view"></main>
 <nav id="tabs" hidden aria-label="Navigation">
-  <button data-tab="jour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M3 9v7h18V9M7.5 9v3M12 9v4.500M16.500 9v3"/></svg><span data-t>Jour</span></button>
-  <button data-tab="repas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.500S15.500 3 17 3z"/></svg><span data-t>Repas</span></button>
-  <button data-tab="seances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/></svg><span data-t>Séances</span></button>
-  <button data-tab="mesures"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="mslope" d="M3 6c4 0 5 6 9 7s5 4 9 4"/></svg><span data-t>Mesures</span></button>
-  <button data-tab="profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span data-t>Profil</span></button>
+  <button data-tab="jour"><span data-t>Jour</span></button>
+  <button data-tab="repas"><span data-t>Repas</span></button>
+  <button data-tab="seances"><span data-t>Séances</span></button>
+  <button data-tab="mesures"><span data-t>Progrès</span></button>
+  <button data-tab="profil"><span data-t>Profil</span></button>
 </nav>
 <dialog id="dlg"><p id="dlgText"></p><div class="row"><button class="btn ghost" id="dlgNo" data-t>Annuler</button><button class="btn" id="dlgYes"></button></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -41,11 +42,19 @@
 <script src="cloud.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/core.js"></script>
+<script src="js/icones.js"></script>
 <script src="js/lien.js"></script>
 <script src="js/mesure.js"></script>
+<script src="js/trex.js"></script>
+<script src="js/trex-tenues.js"></script>
+<script src="js/trex-peaux.js"></script>
 <script src="js/rex.js"></script>
+<script src="js/badges.js"></script>
 <script src="js/dino.js"></script>
+<script src="js/balade.js"></script>
 <script src="js/prix.js"></script>
+<script src="js/oeufs.js"></script>
+<script src="js/missions.js"></script>
 <script src="js/tour.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/jour.js"></script>

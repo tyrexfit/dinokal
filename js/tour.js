@@ -60,7 +60,7 @@ function tourStart(STEPS = TOUR_STEPS, FLAG = TOUR) {
     box.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     next.textContent = tx(s.btn || (s.end ? 'C’est parti' : i ? 'Suivant' : 'On y va'));
     skip.hidden = !!s.end; skip.textContent = s.meal ? tx('Plus tard') : tx('Passer');
-    talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
+    talk.dataset.n = i; talk.classList.remove('pop'); void talk.offsetWidth; talk.classList.add('pop');
     next.focus({ preventScroll: true });
   };
   const done = meal => { // meal : on ouvre la recherche du repas de l'heure

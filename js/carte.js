@@ -43,7 +43,7 @@ const CARTES = {
   } },
   trophee: { nom: 'Trophée', ok: () => carteTrophees().length > 0, fait() {
     const L = carteTrophees(), b = L.find(x => x.id === carteQ.arg) || L[0];
-    return { titre: b.prix ? tx('Récompense débloquée !') : tx('Trophée débloqué !'), sous: '', grand: { mot: b.prix ? prixNom(b) : bName(b), t: b.prix ? bName(b) : '' }, petits: [], icone: b.prix ? '' : b.icon, d: b.prix ? { [b.prix[0]]: b.prix[1] } : {}, fete: true, b, tous: L };
+    return { titre: b.prix ? tx('Récompense débloquée !') : tx('Trophée débloqué !'), sous: '', grand: { mot: b.prix ? prixNom(b) : bName(b), t: b.prix ? bName(b) : '' }, petits: [], icone: b.prix ? '' : b.id, d: b.prix ? { [b.prix[0]]: b.prix[1] } : {}, fete: true, b, tous: L };
   } },
   serie: { nom: 'Ma série', ok: () => Calc.serie(state, today()) >= 7, fait() {
     const n = Calc.serie(state, today()), t = today(), fin = Calc.serie({ entries: { ...state.entries, [t]: undefined } }, t) === n ? Calc.addDays(t, -1) : t;
@@ -57,7 +57,8 @@ function carteOuvre(type, arg) { carteQ = { type, arg, retour: { tab, pview: pvi
 const carteImg = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
 async function carteDessine(c) {
   const W = 1080, H = 1920, M = W / 2, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H;
-  const F = (n, w = 700) => `${w} ${n}px -apple-system, system-ui, "Segoe UI", Roboto, sans-serif`;
+  await Promise.all(['800 80px Rex', '400 40px RexT', '700 40px RexT'].map(f => document.fonts.load(f, 'Aé5'))).catch(() => {}); // la police de Rex, pour les titres et les grands chiffres (w = 'rex')
+  const F = (n, w = 700) => `${w === 'rex' ? 800 : w} ${n}px ${w === 'rex' ? 'Rex' : 'RexT'}, -apple-system, system-ui, "Segoe UI", Roboto, sans-serif`;
   // Écrit en réduisant la taille si le texte est trop long (certaines langues le sont)
   const ecris = (t, px, py, n, w, max, col, al = 'center') => { do x.font = F(n, w); while (x.measureText(t).width > max && (n -= 2) > 20); x.fillStyle = col; x.textAlign = al; x.fillText(t, px, py); return x.measureText(t).width; };
   // Le même, sur deux lignes si ça aide. Renvoie la hauteur prise.
@@ -66,31 +67,31 @@ async function carteDessine(c) {
     let best = null; for (let i = 1; i < mots.length; i++) { const a = mots.slice(0, i).join(' '), b = mots.slice(i).join(' '), l = Math.max(x.measureText(a).width, x.measureText(b).width); if (!best || l < best.l) best = { a, b, l }; }
     const s = Math.max(min, Math.min(n, n * max / best.l)); ecris(best.a, px, py, s, w, max, col); ecris(best.b, px, py + s * 1.12, s, w, max, col); return s * 1.12;
   };
-  const g = x.createRadialGradient(M, 0, 0, M, 0, H * 0.95); g.addColorStop(0, '#2f7d55'); g.addColorStop(0.6, '#123524'); g.addColorStop(1, '#0b2216');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#0e5b43'; x.fillRect(0, 0, W, H); // le vert de l'icône, à plat
   if (c.fete) { // confettis : toujours aux mêmes places, jamais sur les chiffres
     let s = 7; const R = (a, b) => { s = (s * 16807) % 2147483647; return a + (s / 2147483647) * (b - a); };
     for (let i = 0; i < 70; i++) { const y = i < 16 ? R(30, 240) : R(240, 1130), pres = y > 360 && y < 580, cote = i % 2 ? R(20, pres ? 60 : 230) : R(pres ? 1020 : 850, 1060); x.save(); x.translate(i < 16 ? R(30, 1050) : cote, y); x.rotate(R(0, 6)); x.globalAlpha = R(0.55, 0.95); x.fillStyle = FETE_COLS[i % 5]; const l = R(14, 24); x.beginPath(); x.roundRect(-l / 2, -l / 3, l, l * 0.62, i % 4 ? 4 : 12); x.fill(); x.restore(); }
   }
   /* Tout ce qui compte tient entre 270 et 1580 : le haut et le bas d'une story sont cachés par le nom du compte et la zone de réponse. */
-  x.font = F(58, 800); const lw = x.measureText('Dinokal').width, lx0 = M - (lw + 92) / 2, logo = await carteImg('icon-192.png').catch(() => null);
+  x.font = F(62, 'rex'); const lw = x.measureText('Dinokal').width, lx0 = M - (lw + 92) / 2, logo = await carteImg('icon-192.png').catch(() => null);
   if (logo) { x.save(); x.beginPath(); x.roundRect(lx0, 270, 72, 72, 18); x.clip(); x.drawImage(logo, lx0, 270, 72, 72); x.restore(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.beginPath(); x.roundRect(lx0, 270, 72, 72, 18); x.stroke(); }
-  ecris('Dinokal', lx0 + (logo ? 92 : 46), 326, 58, 800, 500, '#fff', 'left');
-  const bas = ecris2(c.titre, M, 440, 80, 800, 920, '#fff', 60); if (c.sous) ecris(c.sous, M, 502 + bas, 42, 500, 900, '#c4e3d1');
+  ecris('Dinokal', lx0 + (logo ? 92 : 46), 327, 62, 'rex', 500, '#fffaf0', 'left');
+  const bas = ecris2(c.titre, M, 466, 122, 'rex', 940, '#fffaf0', 78); if (c.sous) ecris(c.sous, M, 526 + bas, 42, 500, 900, '#bfe3d2');
   // Rex prend la place qui reste au-dessus de la réussite
-  const petits = c.petits.slice(0, 3), haut = (c.sous ? 520 : 462) + bas, sol = c.seul ? 1370 : petits.length ? 985 : 1130, T = Math.min(c.seul ? 860 : 620, sol - haut);
-  const svg = dinoSvg({ ...myDino(), ...c.d }, { dodo: false, xmas: c.d && Object.keys(c.d).length ? false : noel, joie: !!c.fete, vb: '-14 -26 228 228' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="200" height="200"', 'width="1400" height="1400"');
+  const petits = c.petits.slice(0, 3), haut = (c.sous ? 544 : 486) + bas, sol = c.seul ? 1370 : petits.length ? 985 : 1130, T = Math.min(c.seul ? 860 : 620, sol - haut);
+  const svg = dinoSvg({ ...myDino(), ...c.d }, { dodo: false, xmas: c.d && Object.keys(c.d).length ? false : noel, joie: !!c.fete, vb: '-26 -52 970 970' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="200" height="200"', 'width="1400" height="1400"');
   const rx = await carteImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-  x.fillStyle = 'rgba(0,0,0,.24)'; x.beginPath(); x.ellipse(M, sol - T * 0.045, T * 0.36, T * 0.045, 0, 0, 7); x.fill();
-  x.drawImage(rx, M - T / 2 + T * 0.01, sol - T, T, T);
-  if (c.icone) { x.fillStyle = 'rgba(255,255,255,.14)'; x.beginPath(); x.arc(M + T * 0.5, sol - T * 0.78, 84, 0, 7); x.fill(); x.font = F(92, 400); x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText(c.icone, M + T * 0.5, sol - T * 0.78 + 33); }
-  if (c.grand?.mot) { const y = 1268, b = ecris2(c.grand.mot, M, y, 104, 800, 900, '#8ee6b0'); if (c.grand.t) ecris(c.grand.t, M, y + b + 72, 50, 600, 900, '#fff'); }
-  else if (c.grand) { const y = petits.length ? 1145 : 1320; ecris(c.grand.n, M, y, petits.length ? 172 : 210, 800, 920, '#8ee6b0'); ecris(c.grand.t, M, y + 88, 52, 700, 900, '#fff'); }
+  const dx = c.icone ? T * 0.2 : 0; // avec un badge, Rex se pousse : rien ne cache son museau
+  x.fillStyle = 'rgba(0,0,0,.26)'; x.beginPath(); x.ellipse(M - dx, sol - T * 0.045, T * 0.36, T * 0.045, 0, 0, 7); x.fill();
+  x.drawImage(rx, M - T / 2 + T * 0.01 - dx, sol - T, T, T);
+  if (c.icone) { const b = await badgeImg(c.icone), l = 250; x.drawImage(b, Math.min(M - dx + T * 0.44, W - 60 - l), sol - T * 0.8 - l / 2, l, l); }
+  if (c.grand?.mot) { const y = 1268, b = ecris2(c.grand.mot, M, y, 116, 'rex', 900, '#ffc93c'); if (c.grand.t) ecris(c.grand.t, M, y + b + 72, 50, 600, 900, '#fffaf0'); }
+  else if (c.grand) { const y = petits.length ? 1145 : 1320; ecris(c.grand.n, M, y, petits.length ? 200 : 260, 'rex', 920, '#ffc93c'); ecris(c.grand.t, M, y + 88, 52, 700, 900, '#fffaf0'); }
   if (petits.length) {
     const n = petits.length, e = 20, w = n === 1 ? 420 : (W - 200 - e * (n - 1)) / n, x0 = M - (w * n + e * (n - 1)) / 2;
-    petits.forEach((s, i) => { const px = x0 + i * (w + e); x.fillStyle = 'rgba(255,255,255,.11)'; x.beginPath(); x.roundRect(px, 1272, w, 164, 32); x.fill(); ecris(s.n, px + w / 2, 1344, 62, 800, w - 36, '#fff'); ecris2(s.t, px + w / 2, 1386, 32, 600, w - 32, '#c4e3d1'); });
+    petits.forEach((s, i) => { const px = x0 + i * (w + e); x.fillStyle = 'rgba(255,255,255,.11)'; x.beginPath(); x.roundRect(px, 1272, w, 164, 32); x.fill(); ecris(s.n, px + w / 2, 1344, 66, 'rex', w - 36, '#fffaf0'); ecris2(s.t, px + w / 2, 1386, 32, 600, w - 32, '#bfe3d2'); });
   }
-  ecris(c.appel || tx('Rejoins-moi sur Dinokal'), M, c.seul ? 1472 : 1510, c.seul ? 54 : 46, 700, 920, '#fff'); ecris('dinokal.com', M, c.seul ? 1536 : 1566, 40, 600, 600, '#8ee6b0');
+  ecris(c.appel || tx('Rejoins-moi sur Dinokal'), M, c.seul ? 1472 : 1510, c.seul ? 54 : 46, 700, 920, '#fffaf0'); ecris('dinokal.com', M, c.seul ? 1536 : 1566, 40, 600, 600, '#7be8c1');
   const blob = await new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('image')), 'image/png'));
   return new File([blob], `dinokal-${carteQ.type}${c.fin ? '-' + c.fin : ''}.png`, { type: 'image/png' });
 }

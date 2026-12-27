@@ -1011,6 +1011,8 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(a.dino || b.dino ? { dino: a.dino || b.dino } : {}),
       ...(a.tdays || b.tdays ? { tdays: a.tdays || b.tdays } : {}),
       ...(a.acquis || b.acquis ? { acquis: [...a.acquis || [], ...b.acquis || []] } : {}), // un trophée gagné sur un des deux téléphones reste gagné
+      ...(a.oeufs || b.oeufs ? { oeufs: Object.fromEntries(['o', 'q', 'b'].map(k => [k, Math.max(a.oeufs?.[k] || 0, b.oeufs?.[k] || 0)])) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
+      ...(a.eus || b.eus ? { eus: [...a.eus || [], ...b.eus || []] } : {}),
       defis: uniq([...a.defis || [], ...b.defis || []], x => x.wk, 200),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
   }
@@ -1103,7 +1105,7 @@ marmelade|confiture = 1 c. à soupe 20`;
   ].map(([id, icon, name, how, k, of]) => ({ id, icon, name, how, k, of }));
   /* Les récompenses de Rex : un accessoire par trophée, gagné en utilisant l'appli, jamais vendu et jamais repris.
      Aucune ne dépend du poids perdu, des calories ni d'une série sans interruption. */
-  const PRIX = { repas1: ['h', 'toque'], jours7: ['h', 'feu'], defi1: ['k', 'defi'], jours30: ['y', 'etoile'], pas100k: ['k', 'sac'], jours100: ['h', 'cristal'], record1: ['m', 'coupe'] };
+  const PRIX = { repas1: ['h', 'toque'], jours7: ['k', 'fusee'], defi1: ['k', 'cape'], jours30: ['y', 'pixel'], pas100k: ['k', 'sac'], jours100: ['h', 'royale'], record1: ['m', 'epee'] };
   const prixDe = (s, v) => Object.keys(PRIX).find(id => PRIX[id][0] === s && PRIX[id][1] === v) || null; // le trophée qui donne cet accessoire
   const monday = d => { const w = (new Date(d + 'T12:00').getDay() + 6) % 7; return addDays(d, -w); };
   const e1rm = ([r, k]) => k * (1 + r / 30); // force estimée (Epley), pour comparer 8 × 60 et 5 × 70
@@ -1267,15 +1269,35 @@ marmelade|confiture = 1 c. à soupe 20`;
   const joursNotes = state => Object.values(state.entries).filter(note).length;
   /* Mon dino : seules ces clés existent (le dessin vient de tables, jamais de texte reçu). */
   const DINO = { c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige'],
-    h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile'], k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac'],
-    m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe'] };
-  const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'] };
-  const DINO_DEF = { c: 'vert', h: 'bandeau', y: '', k: '', m: 'haltere' };
-  /* Sans Premium, un choix Premium redevient celui de base. Une récompense, elle, se porte avec ou sans Premium : l'écran « Mon dino » ne propose que celles qu'on a gagnées. */
-  function cleanDino(d, vip = true) {
+    h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal', 'royale'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile', 'pixel'], k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac', 'cape', 'fusee'],
+    m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe', 'fleur', 'epee'],
+    p: ['', 'tigre', 'requin', 'pasteque', 'dragon', 'lave', 'univers', 'ocean', 'amethyste', 'robot', 'ultime'] }; // p : un skin entier
+  /* Le nouveau dessin de Rex n'a plus ces accessoires : un look déjà enregistré ou un lien déjà envoyé reçoit le plus proche. */
+  const DINO_NEUF = { h: { bonnet: 'casquette', cowboy: 'casquette', feu: 'bandeau', cristal: 'royale' }, y: { etoile: 'pixel' }, k: { defi: 'cape' }, m: { pomme: 'eau', shaker: 'eau', kettle: 'haltere', banane: 'eau', ballon: 'haltere', or: 'haltere', coupe: 'epee' } };
+  const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'], p: [''] };
+  const DINO_DEF = { c: 'vert', h: '', y: '', k: '', m: '', p: '' }; // Rex tout simple : chacun l'habille ensuite
+  /* ---------- Les œufs ----------
+     Un œuf de bienvenue, puis un tous les 3 jours notés, et un de plus toutes les 20 coquilles. Ils se gagnent, ils ne s'achètent pas, et le poids n'y change rien.
+     OEUFS : ce qu'on peut y trouver, par rareté (0 Caillou, 1 Os, 2 Ambre, 3 Fossile, 4 Cristal, 5 Volcan, 6 Météorite, 7 Big Bang, 8 Extinction). Les skins (p) ne se trouvent que là.
+     state.oeufs = { o : œufs ouverts, q : coquilles ramassées, b : jours déjà notés qui ne comptent pas } ; state.eus = ce qu'on y a trouvé, « p:tigre ». */
+  const OEUFS = [
+    ['c:violet', 'c:rose', 'c:rouge', 'c:jaune', 'c:turquoise', 'c:chocolat', 'c:gris', 'c:nuit', 'c:neige', 'h:envers', 'y:rondes', 'k:echarpe', 'k:noeud', 'm:fleur'],
+    ['h:couronne', 'h:casque', 'y:soleil', 'y:coeur', 'k:chaine', 'k:medaille', 'k:ceinture'],
+    ['h:aureole', 'p:tigre', 'p:requin', 'p:pasteque'], ['p:ocean'], ['p:amethyste'], ['p:dragon', 'p:lave'], ['p:robot'], ['p:univers'], ['p:ultime']
+  ], OEUF_JOURS = 3, OEUF_COQ = 20, dansOeuf = OEUFS.flat();
+  /* dispo : œufs à ouvrir ; dans : jours à noter avant le prochain ; coq : coquilles en attente du prochain œuf. */
+  function oeufs(state) {
+    const j = joursNotes(state), { o, q, b } = state.oeufs || { o: 0, q: 0, b: Math.max(0, j - 2 * OEUF_JOURS) }, n = Math.max(0, j - b); // suivi commencé avant les œufs : trois au plus pour commencer
+    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + Math.floor(q / OEUF_COQ) - o), dans: OEUF_JOURS - n % OEUF_JOURS, coq: q % OEUF_COQ, o, q, b };
+  }
+  /* Un œuf ouvert : ce qu'il donne est rangé tout de suite, avant la fin de l'animation. */
+  function oeufOuvre(state, eus, coq) { const { o, q, b } = oeufs(state); return { ...state, oeufs: { o: o + 1, q: q + coq, b }, eus: [...new Set([...state.eus || [], ...eus])].filter(x => dansOeuf.includes(x)) }; }
+  const cleanOeufs = x => { const ent = v => Number.isInteger(v) && v >= 0 && v <= 1e7; return x && ent(x.o) && ent(x.q) && ent(x.b) ? { o: x.o, q: x.q, b: x.b } : null; };
+  /* eus : ce qu'on a trouvé dans les œufs, à soi avec ou sans Premium. Sans Premium, un choix Premium redevient celui de base. Une récompense, elle, se porte avec ou sans Premium : l'écran « Mon dino » ne propose que celles qu'on a gagnées. */
+  function cleanDino(d, vip = true, eus = []) {
     if (!d || typeof d !== 'object') return null;
     const o = {};
-    for (const s in DINO) if (DINO[s].includes(d[s])) o[s] = vip || DINO_FREE[s].includes(d[s]) || prixDe(s, d[s]) ? d[s] : DINO_DEF[s];
+    for (const s in DINO) if (DINO[s].includes(d[s])) { const v = DINO_NEUF[s]?.[d[s]] ?? d[s]; o[s] = vip || DINO_FREE[s].includes(v) || prixDe(s, v) || eus.includes(s + ':' + v) ? v : DINO_DEF[s]; }
     return Object.keys(o).length ? o : null;
   }
   function sanitize(raw) {
@@ -1314,11 +1336,13 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(cleanDino(raw.dino) ? { dino: cleanDino(raw.dino) } : {}),
       ...(cleanTdays(raw.tdays) ? { tdays: cleanTdays(raw.tdays) } : {}),
       ...(Array.isArray(raw.acquis) ? { acquis: BADGES.map(b => b.id).filter(id => raw.acquis.includes(id)) } : {}), // absent tant que rien n'a été compté
+      ...(cleanOeufs(raw.oeufs) ? { oeufs: cleanOeufs(raw.oeufs) } : {}), // absent tant qu'aucun œuf n'a été ouvert
+      ...(Array.isArray(raw.eus) && raw.eus.length ? { eus: dansOeuf.filter(x => raw.eus.includes(x)) } : {}),
       ...(cleanDefis(raw.defis).length ? { defis: cleanDefis(raw.defis) } : {}),
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, streakNow, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
+  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_COQ, oeufs, oeufOuvre, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, streakNow, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

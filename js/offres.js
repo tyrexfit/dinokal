@@ -30,7 +30,7 @@ function offresNote(o) {
   if (!o?.moi) return;
   const avant = offr(), n = Number(o.mois) || 0, vu = +localStorage.getItem(OFFVU) || 0;
   offrEtat = { ...o, mois: n }; localStorage.setItem(OFFRES, JSON.stringify(offrEtat)); localStorage.setItem(OFFVU, String(n));
-  if (n > vu) fete({ icon: '🎁', title: tx('Un mois Premium gagné !'), text: abonne ? tx('Tu as déjà un abonnement : le mois reste en réserve, sans date limite.') : tx('Merci d’avoir fait le défi à deux. Active-le quand tu veux, il ne se perd pas.'), ...(abonne ? {} : { btn: tx('Activer maintenant'), onOk: bonusActiver, alt: tx('Plus tard') }) });
+  if (n > vu) fete({ icon: picto('cadeau'), title: tx('Un mois Premium gagné !'), text: abonne ? tx('Tu as déjà un abonnement : le mois reste en réserve, sans date limite.') : tx('Merci d’avoir fait le défi à deux. Active-le quand tu veux, il ne se perd pas.'), ...(abonne ? {} : { btn: tx('Activer maintenant'), onOk: bonusActiver, alt: tx('Plus tard') }) });
   premiumMaj();
   if (JSON.stringify(avant) !== JSON.stringify(offr()) && state && tab === 'profil' && ['parrain', 'duo', null].includes(pview) && !fview && !abo) render(false);
 }

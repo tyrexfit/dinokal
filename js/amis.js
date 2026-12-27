@@ -84,7 +84,7 @@ async function amis() {
   const rows = all.map(r => ({ r, v: val(r), you: r.user_id === s.uid })).sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name)), max = Math.max(1, ...rows.map(x => x.v)), moi = rows.find(x => x.you).v;
   const p = defiPlace(all), res = defiCache()?.res, faits = state.defis || [];
   const ecart = x => x.you || rows.length < 2 ? '' : `<small class="ecart">${x.v > moi ? tx('{e} pas devant toi', { e: nf(x.v - moi) }) : x.v < moi ? tx('{e} pas derrière toi', { e: nf(moi - x.v) }) : tx('à égalité avec toi')}</small>`;
-  const medal = i => ['🥇', '🥈', '🥉'][i] || `<span class="mut">${i + 1}</span>`;
+  const medal = i => picto(['or', 'argent', 'bronze'][i]) || `<span class="mut">${i + 1}</span>`;
   const left = 6 - ((new Date().getDay() + 6) % 7);
   view.innerHTML = `${head}${attend ? `<section class="card" id="invc" style="margin-bottom:16px">${inviteDuo(attend)}<b>${tx('{n} te propose un défi de pas', { n: esc(inviteQui(attend)) })}</b><p class="small" style="margin:4px 0 12px">${tx('Vous verrez vos prénoms, vos dinos et vos pas. Jamais le poids ni les repas.')}</p><button class="btn" id="invY">${tx('Rejoindre le défi')}</button><button class="btn ghost" id="invN">${tx('Non merci')}</button></section>` : ''}${res && !res.vu ? defiResultat(res) : ''}${p ? defiRex(p) : ''}<div class="seg" style="margin-top:0" role="group" aria-label="${tx('Période')}">${[['semaine', 'Cette semaine'], ['jour', 'Aujourd’hui']].map(([v, l]) => `<button data-fw="${v}" aria-pressed="${fwhen === v}">${tx(l)}</button>`).join('')}</div>
     <p class="mut small" style="margin-bottom:12px">${fwhen === 'jour' ? tx('Les pas notés aujourd’hui.') : `${tx('Du lundi au dimanche.')} ${left ? txn(left, 'Fin du défi dans {n} jour.', 'Fin du défi dans {n} jours.') : tx('Dernier jour du défi !')}`}</p>
@@ -119,7 +119,7 @@ async function addCode(c, i) { // i : l'invitation (prénom et dino), si on la c
     else {
       mesure('defi');
       const pas = pasPossible(); if (pas) localStorage.setItem(PASASK, '1'); // les pas automatiques servent ici : proposés maintenant, pas une deuxième fois plus tard
-      if (i?.n || pas) fete({ act: 'joy', icon: '👟', title: tx('Le défi est lancé !'), text: i?.n ? tx('{n} et toi, du lundi au dimanche. Que le meilleur gagne.', { n: i.n }) : tx('Ami ajouté ! Que le meilleur gagne.'), ...(pas ? { btn: tx('Compter mes pas automatiquement'), onOk: pasOn, alt: tx('Plus tard') } : {}) });
+      if (i?.n || pas) fete({ act: 'joy', icon: picto('pas'), title: tx('Le défi est lancé !'), text: i?.n ? tx('{n} et toi, du lundi au dimanche. Que le meilleur gagne.', { n: i.n }) : tx('Ami ajouté ! Que le meilleur gagne.'), ...(pas ? { btn: tx('Compter mes pas automatiquement'), onOk: pasOn, alt: tx('Plus tard') } : {}) });
       else toast(tx('Ami ajouté ! Que le meilleur gagne.'), 3000);
     }
   }

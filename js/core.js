@@ -1,6 +1,6 @@
 /* Dinokal — socle commun : état, outils, affichage des onglets. Les fichiers de js/ se chargent dans l'ordre de index.html
    et partagent leurs variables (scripts classiques, pas de modules) : start.js lance l'app une fois tout chargé. */
-const VERSION = 56; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
+const VERSION = 57; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
 /* La dernière erreur de la page, en mémoire seulement : elle s'ajoute au message si la personne nous écrit (ecrireView, js/compte.js). */
 let panne = '';
 const notePanne = (m, ou) => { panne = String(m || '').replace(/"[^"]*"/g, '"…"').slice(0, 160) + (ou ? ` (${ou})` : ''); }; // entre guillemets : parfois un bout de donnée, jamais gardé
@@ -76,7 +76,7 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { toast(tx('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.'), 6000); return false; }
   if (Cloud.session()) { Cloud.setMeta({ ...Cloud.meta(), dirty: Date.now() }); queueSync(); }
-  acquisFete(gagne); parrainJour();
+  acquisFete(gagne); parrainJour(); oeufArrive();
   if (typeof montre === 'function') montre(); // l'Apple Watch suit
   if (typeof secours === 'function') secours(); // et la copie de secours aussi
   return true;
@@ -110,8 +110,6 @@ function render(top = true) {
   $('#tabs').hidden = !on;
   document.querySelectorAll('#tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (mineur && !info) ageView(); else if (abo) aboView(); else if (info) infoView(); else if (login) loginView(); else if (!state && food) foodView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, profil })[tab]();
-  // Icône Mesures : la courbe descend pour une perte de poids, monte pour une prise ou un maintien
-  if (state) $('#mslope').setAttribute('d', state.profile.goal === 'perte' ? 'M3 6c4 0 5 6 9 7s5 4 9 4' : 'M3 17c4 0 5-6 9-7s5-4 9-4');
   if (top) scrollTo(0, 0);
   if (on && tab === 'jour' && !touring && !abo) demandes();
 }

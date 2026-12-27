@@ -32,7 +32,7 @@
       : ['Dinokal is moving', 'The app now has its own address: dinokal.com. Your data comes with you, in one tap.', 'Continue on dinokal.com', 'Then add Dinokal to your home screen from the new address, and remove the old icon.', 'Moving…'];
     const show = () => {
       const d = document.createElement('div'); d.id = 'demenage';
-      d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--bg,#f2f4f3);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--bg,#c6efd8);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';
       d.innerHTML = `<div style="max-width:360px"><img src="rex.svg" alt="" width="120" height="120" style="margin-bottom:12px"><h1 style="margin:0 0 12px">${T[0]}</h1><p style="margin:0 0 24px">${T[1]}</p><button class="btn" id="demGo" style="width:100%">${T[2]}</button><p class="small mut" style="margin:16px 0 0">${T[3]}</p></div>`;
       document.body.append(d);
       d.querySelector('#demGo').onclick = async e => { e.target.disabled = true; e.target.textContent = T[4]; location.href = CFG.to + TAG + await pack(); };
@@ -44,7 +44,7 @@
   /* Nouvelle adresse : on range ce qui arrive, puis on relance l'app proprement.
      N'importe qui peut fabriquer un lien #transfert=… : rien n'est écrit sans un vrai suivi Dinokal dedans ET l'accord de la personne.
      On ne reprend que le suivi et les réglages : jamais la connexion (elle pourrait être celle de quelqu'un d'autre), les accords ni Premium. */
-  const GARDE = ['v1', 'gym', 'lang', 'units', 'noel', 'macmode', 'badges', 'tour'].map(k => 'palier.' + k);
+  const GARDE = ['v1', 'gym', 'lang', 'units', 'mode', 'noel', 'macmode', 'badges', 'tour'].map(k => 'palier.' + k);
   const suivi = s => { try { const d = JSON.parse(s); return !!d && typeof d === 'object' && !!d.profile && typeof d.profile === 'object' && !!d.entries && typeof d.entries === 'object'; } catch { return false; } };
   if (location.hash.startsWith(TAG)) {
     const data = location.hash.slice(TAG.length);

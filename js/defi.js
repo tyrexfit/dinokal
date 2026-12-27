@@ -37,7 +37,7 @@ async function defiRecu(all) {
       c.res = { wk: avant, r: b.r, n: b.n, s: b.s, sur, vu: false, L: b.L.slice(0, 3).map(x => ({ name: String(x.name || '').slice(0, 30), v: x.v, dino: x.dino, vip: x.vip, toi: x.id === uid })) };
       if (sur && state) {
         state.defis = [{ wk: avant, r: b.r, n: b.n, s: b.s }, ...state.defis || []]; save();
-        if (b.r === 1) fete({ act: 'dance', icon: '👑', title: tx('Tu as gagné le défi !'), text: tx('{s} pas la semaine dernière. Personne n’a fait mieux.', { s: nf(b.s) }), plus: tx('Partager ma victoire'), onPlus: () => carteOuvre('defi', avant) });
+        if (b.r === 1) fete({ act: 'dance', icon: picto('couronne'), title: tx('Tu as gagné le défi !'), text: tx('{s} pas la semaine dernière. Personne n’a fait mieux.', { s: nf(b.s) }), plus: tx('Partager ma victoire'), onPlus: () => carteOuvre('defi', avant) });
       }
     }
   }
@@ -54,10 +54,10 @@ function defiMaj() {
 /* La ligne du défi sur Jour : ma place, l'écart, ou le résultat de la semaine. Sans amis : une proposition, qu'on peut enlever. */
 function defiLigne() {
   const c = localStorage.getItem(FON) && defiCache(), p = c && defiPlace(c.rows), res = c?.res, titre = noel ? tx('Défi des fêtes') : tx('Défi de pas');
-  if (res && !res.vu && res.sur) return `<button class="card defil" id="djour"><span class="gros" aria-hidden="true">${['🥇', '🥈', '🥉'][res.r - 1] || '🏁'}</span><span><b>${res.r === 1 ? tx('Tu as gagné le défi !') : tx('Le défi est terminé')}</b><small>${tx('Place {a} sur {b}. Voir le podium.', { a: res.r, b: res.n })}</small></span><i aria-hidden="true">›</i></button>`;
+  if (res && !res.vu && res.sur) return `<button class="card defil" id="djour"><span class="gros" aria-hidden="true">${picto(['or', 'argent', 'bronze'][res.r - 1] || 'drapeau')}</span><span><b>${res.r === 1 ? tx('Tu as gagné le défi !') : tx('Le défi est terminé')}</b><small>${tx('Place {a} sur {b}. Voir le podium.', { a: res.r, b: res.n })}</small></span><i aria-hidden="true">›</i></button>`;
   if (p) { const x = p.devant || p.derriere; return `<button class="card defil" id="djour">${dinoAvatar(x.dino, x.vip)}<span><b>${titre} · ${tx('{a} sur {b}', { a: p.r, b: p.n })}</b><small>${esc(defiMot(p).court)}</small></span><i aria-hidden="true">›</i></button>`; }
   if (invite() || localStorage.getItem(DEFINO) || Calc.joursNotes(state) < 2) return '';
-  return `<div class="card defil" id="djour"><button class="ouvre"><span class="gros" aria-hidden="true">👟</span><span><b>${titre}</b><small>${tx('Qui marche le plus cette semaine, toi ou un ami ?')}</small></span></button><button class="ferme" aria-label="${tx('Ne plus proposer')}">×</button></div>`;
+  return `<div class="card defil" id="djour"><button class="ouvre"><span class="gros" aria-hidden="true">${picto('pas')}</span><span><b>${titre}</b><small>${tx('Qui marche le plus cette semaine, toi ou un ami ?')}</small></span></button><button class="ferme" aria-label="${tx('Ne plus proposer')}">×</button></div>`;
 }
 function defiLigneBind() {
   const b = $('#djour'); if (!b) return; const va = () => { tab = 'profil'; pview = null; aview = false; fview = true; render(); };
@@ -67,13 +67,13 @@ function defiLigneBind() {
 
 /* ---------- Morceaux de l'écran du défi ---------- */
 const defiRex = p => `<div class="rexdit">${dinoSvg(myDino(), { xmas: noel })}<p>${esc(defiMot(p).rex)}</p></div>`;
-const defiRang = r => ['🥇', '🥈', '🥉'][r - 1] || `<span class="mut">${r}</span>`;
+const defiRang = r => picto(['or', 'argent', 'bronze'][r - 1]) || `<span class="mut">${r}</span>`;
 /* Le résultat de la semaine passée : podium, gagnant, revanche. */
 function defiResultat(res) {
   const tete = res.L.filter(x => x.v === res.L[0].v), titre = !res.sur ? tx('Résultat provisoire') : res.r === 1 ? tete.length > 1 ? tx('Égalité en tête !') : tx('Tu as gagné le défi !') : tete.length > 1 ? tx('Égalité en tête !') : tx('{n} gagne le défi', { n: esc(res.L[0].name) });
   const ordre = [1, 0, 2].filter(i => res.L[i]); // le premier au milieu, comme sur un vrai podium
   return `<section class="card podium" id="dres"><b>${titre}</b><p class="small mut">${periode(res.wk, Calc.addDays(res.wk, 6))}${res.sur ? '' : ` · ${tx('Tes amis n’ont pas tous ouvert l’appli depuis dimanche. Ce sera définitif demain.')}`}</p>
-    <div class="pods">${ordre.map(i => { const x = res.L[i], r = 1 + res.L.filter(y => y.v > x.v).length; return `<div class="pod p${i + 1}">${dinoSvg(dinoOf(x.toi ? myDino() : x.dino, x.toi ? premium : x.vip), { xmas: false })}<span class="marche"><i aria-hidden="true">${['🥇', '🥈', '🥉'][r - 1]}</i><b>${x.toi ? tx('Toi') : esc(x.name)}</b><small>${nf(x.v)}</small></span></div>`; }).join('')}</div>
+    <div class="pods">${ordre.map(i => { const x = res.L[i], r = 1 + res.L.filter(y => y.v > x.v).length; return `<div class="pod p${i + 1}">${dinoSvg(x.toi ? myDino() : dinoOf(x.dino), { xmas: false })}<span class="marche"><i aria-hidden="true">${picto(['or', 'argent', 'bronze'][r - 1])}</i><b>${x.toi ? tx('Toi') : esc(x.name)}</b><small>${nf(x.v)}</small></span></div>`; }).join('')}</div>
     ${res.r > 3 ? `<p class="small" style="margin-top:10px">${tx('Toi : place {a} sur {b}, {s} pas.', { a: res.r, b: res.n, s: nf(res.s) })}</p>` : ''}
     ${res.sur ? `<button class="btn" id="drev">${tx('Proposer une revanche')}</button><button class="btn ghost" id="dpar">${res.r === 1 ? tx('Partager ma victoire') : tx('Partager mon résultat')}</button><button class="btn link" id="dok" style="background:none">${tx('Ranger le résultat')}</button>` : ''}</section>`;
 }
@@ -98,7 +98,7 @@ function duelFiche(r, retire) {
   const S = (st, w) => Calc.pasSemaine(st, w).v, ent = v => Math.min(Calc.pasOk(v), 999), deux = [[tx('Cette semaine'), S(moi, wk), S(lui, wk)], [tx('Semaine dernière'), S(moi, avant), S(lui, avant)], [tx('Séances cette semaine'), moi.sessions, lui.wk === wk ? ent(lui.sessions) : 0], [tx('Trophées'), moi.nb, ent(lui.nb)]];
   const e = deux[0][1] - deux[0][2];
   d.className = 'sheet duel'; d.setAttribute('aria-label', tx('Toi et {n}', { n: r.name }));
-  d.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="duoart" aria-hidden="true">${dinoSvg(myDino(), { xmas: false })}${dinoSvg(dinoOf(lui.dino, lui.vip === true), { xmas: false, cls: 'mina' })}</div>
+  d.innerHTML = `<div class="grab" aria-hidden="true"></div><div class="duoart" aria-hidden="true">${dinoSvg(myDino(), { xmas: false })}${dinoSvg(dinoOf(lui.dino), { xmas: false, cls: 'mina' })}</div>
     <table><thead><tr><th scope="col">${tx('Toi')}</th><td></td><th scope="col">${esc(r.name)}</th></tr></thead><tbody>${deux.map(([l, a, b]) => `<tr><td class="${a > b ? 'top' : ''}">${nf(a)}</td><th scope="row">${l}</th><td class="${b > a ? 'top' : ''}">${nf(b)}</td></tr>`).join('')}</tbody></table>
     <button class="btn" data-mot>${tx('Lui envoyer un message')}</button><button class="btn ghost" data-non>${tx('Fermer')}</button><button class="btn link danger" data-retire style="background:none">${tx('Retirer de mes amis')}</button>`;
   document.body.append(d); d.showModal();

@@ -158,7 +158,7 @@ const exHead = (o, j, btns) => { const i = exoInfo(o.n), m = modeOf(o);
 const preciseFrom = (back, j, o) => { mk = { n: o.n, m: modeOf(o), p: [], s: [], fixed: true, lockM: !!(o.old || o.s?.some(filled) || lastEx(o.n, today(), 99)), back, j }; render(); };
 const musTxt = i => { if (i?.m === 'c') return tx('Cardio'); if (!i?.p?.length) return tx('Muscles non précisés'); const M = MUS(), j = L => L.map(k => M[k]).join(', ');
   return i.s.length ? tx('{p} · aussi {s}', { p: j(i.p), s: j(i.s) }) : j(i.p); };
-const PEN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>';
+const PEN = ico('crayon', 'petit');
 const filled = z => Number.isFinite(z[0]) || Number.isFinite(z[1]);
 const MODES = () => [['r', tx('Répétitions')], ['t', tx('Durée')], ['c', tx('Cardio')]];
 // Champs d'une série selon le mode : en-têtes, pas des boutons − / +, conversion du 2e champ, maximum du 1er.
@@ -276,7 +276,7 @@ function seances() {
   tplInit();
   const t = today(), L = sessions(), T = state.tpl, mine = L.filter(g => g.d === t), nx = new Set(L.flatMap(g => g.x.map(o => exKey(o.n)))).size;
   const both = `<div class="row" style="gap:10px;margin-top:12px"><button class="btn ghost" id="tnew">${tx('+ Séance type')}</button><button class="btn ghost" id="gfree">${tx('Séance libre')}</button></div>`
-    + `<button class="aib" id="progs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b>${tx('Programmes tout prêts')}${premium ? '' : ABO ? ` ${CROWN}` : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Full body, haut / bas, push / pull / legs, séances rapides…')}</small></span></button>`;
+    + `<button class="aib" id="progs">${ico('liste')}<span><b>${tx('Programmes tout prêts')}${premium ? '' : ABO ? ` ${CROWN}` : ` <i class="pbadge">${tx('Bientôt')}</i>`}</b><small>${tx('Full body, haut / bas, push / pull / legs, séances rapides…')}</small></span></button>`;
   view.innerHTML = !L.length && !T.length ? `<div class="empty">${rex('hi')}<h1>${tx('Note ta première séance')}</h1><p class="mut">${tx('Crée tes séances types (Push, Jambes…) avec leurs exercices. À chaque fois, tu les reprends en un geste et l’app te montre ce que tu as fait la dernière fois.')}</p>${both}</div>`
     : `<h2 style="margin-top:4px">${tx('Mes séances types')}</h2>
       ${T.length ? `<section class="card list">${T.map((p, i) => `<div class="mrow"><button class="frow" data-go="${i}"><span>${esc(p.n)}<small>${esc(p.ex.map(o => exLbl(o.n)).join(', '))}</small></span><b aria-hidden="true">›</b></button><button class="del" data-te="${i}" aria-label="${tx('Modifier {n}', { n: esc(p.n) })}">${PEN}</button></div>`).join('')}</section>`
@@ -516,7 +516,7 @@ function gymView() {
   const why = o => { const G = goal(o); return !G?.why ? '' : G.why === 'light' ? tx('Semaine légère : {k} pour récupérer.', { k: kgTxt(G.k) }) : G.why === 'load' ? tx('Toutes tes séries réussies la dernière fois : on monte à {k}.', { k: kgTxt(G.k) }) : G.why === 'miss' ? tx('Même charge : vise une répétition de plus sur les séries ratées.') : G.why === 'range' ? tx('Même charge : une répétition de plus par série, jusqu’à {b}. Ensuite, on montera la charge.', { b: G.r[1] }) : G.why === 'bw' ? tx('Toutes tes séries réussies : vise une répétition de plus par série.') : tx('Tiens 5 secondes de plus par série.'); };
   const hasH = n => exoData(n).some(x => x.d !== gym.d || x.i !== gym.i);
   const stepBtn = (j, i, f, dir, lab) => `<button type="button" class="st" data-st="${j}.${i}.${f}.${dir}" aria-label="${tx(dir > 0 ? 'Plus : {f}' : 'Moins : {f}', { f: lab })}">${dir > 0 ? '+' : '−'}</button>`;
-  const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 3 5-6"/></svg></button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button></div>`)}
+  const exo = (o, j) => { const m = modeOf(o), F = FD(m), w = why(o); return `<section class="card exo" data-j="${j}">${exHead(o, j, `<div class="row">${hasH(o.n) ? `<button type="button" class="del" data-xh="${j}" aria-label="${tx('Historique de {n}', { n: esc(o.n) })}">${ico('courbe', 'petit')}</button>` : ''}<button type="button" class="del" data-dx="${j}" aria-label="${tx('Retirer {n}', { n: esc(exLbl(o.n)) })}">×</button></div>`)}
     ${o.old ? `<p class="small mut exlast">${tx('Dernière fois ({d}) : {s}', { d: o.od ? dt(o.od, { day: 'numeric', month: 'short' }) : '', s: o.old.map(z => setTxt(z, m)).join(' · ') })}</p>` : ''}
     ${o.r && !gym.edit ? `<p class="small mut exlast">${o.r[0] === o.r[1] ? tx('Objectif : {k} × {a} répétitions', { k: o.s.length, a: o.r[0] }) : tx('Objectif : {k} × {a} à {b} répétitions', { k: o.s.length, a: o.r[0], b: o.r[1] })}</p>` : ''}
     ${w ? `<p class="small exwhy">💡 ${w}</p>` : ''}
@@ -607,7 +607,7 @@ function gymView() {
     if (store({ t: n, x })) {
       toast(tx('Séance enregistrée')); back(); if (n && mine) offerTpl(n, shape);
       const pr = Object.entries(best()).filter(([k, r]) => was[k] && r.e > was[k].e && r.d === gd).map(([, r]) => r);
-      if (pr.length) fete({ act: 'lift', icon: '🏆', title: tx('Nouveau record !'), text: pr.length > 1 ? tx('{c} records d’un coup, dont {n} !', { n: exLbl(pr[0].n), c: pr.length }) : tx('{n} : {r} × {k}. Ta meilleure perf à ce jour.', { n: exLbl(pr[0].n), r: pr[0].r, k: wt(pr[0].k, imperial ? 0 : pr[0].k % 1 ? 1 : 0) }), ...(gd === today() ? { plus: tx('Partager'), onPlus: () => carteOuvre('record') } : {}) });
+      if (pr.length) fete({ act: 'lift', icon: picto('coupe'), title: tx('Nouveau record !'), text: pr.length > 1 ? tx('{c} records d’un coup, dont {n} !', { n: exLbl(pr[0].n), c: pr.length }) : tx('{n} : {r} × {k}. Ta meilleure perf à ce jour.', { n: exLbl(pr[0].n), r: pr[0].r, k: wt(pr[0].k, imperial ? 0 : pr[0].k % 1 ? 1 : 0) }), ...(gd === today() ? { plus: tx('Partager'), onPlus: () => carteOuvre('record') } : {}) });
       else dinoReact(/dans|danc/i.test(n || '') ? 'dance' : 'lift');
     }
   };
@@ -629,7 +629,7 @@ function exoHist() {
     ${M.m === 'c' ? '' : `<div class="row between exmus"><p class="small mut">${musTxt(exoInfo(xh.n))}</p><button class="link small" id="xmus">${exoInfo(xh.n)?.p?.length ? tx('Modifier') : tx('Préciser')}</button></div>`}
     ${!rec ? `<p class="mut">${tx('Pas encore d’historique pour cet exercice.')}</p>` : `<section class="card sum"><div class="lab">${tx('Record')}</div><div class="val big2"><b>${setTxt(rec.b, M.m)}</b></div><p class="small mut" style="margin-top:4px">${dt(rec.d)}${M.est ? ` · ${tx('Force estimée : {v}', { v: M.unit(rec.v) })}` : ''}</p></section>
     ${P.length > 1 ? `<section class="card" style="margin-top:12px"><div class="lab" style="margin-bottom:8px">${M.label}</div>${chart()}${M.est ? `<p class="small mut" style="margin-top:8px">${tx('La force estimée, c’est la charge que tu pourrais soulever une seule fois. Elle sert à comparer des séries différentes, comme 8 répétitions légères et 5 plus lourdes.')}</p>` : ''}</section>` : ''}
-    <h2>${tx('Historique')}</h2><section class="card list">${P.slice().reverse().map(p => `<div class="frow"><span>${dt(p.d, { day: 'numeric', month: 'short', year: p.d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' })}${p === rec ? ' 🏆' : ''}<small>${esc(p.s.map(z => setTxt(z, M.m)).join(' · '))}</small></span><b>${setTxt(p.b, M.m)}</b></div>`).join('')}</section>`}`;
+    <h2>${tx('Historique')}</h2><section class="card list">${P.slice().reverse().map(p => `<div class="frow"><span>${dt(p.d, { day: 'numeric', month: 'short', year: p.d.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric' })}${p === rec ? picto('coupe', 'mini') : ''}<small>${esc(p.s.map(z => setTxt(z, M.m)).join(' · '))}</small></span><b>${setTxt(p.b, M.m)}</b></div>`).join('')}</section>`}`;
   $('#fb').onclick = () => { xh = null; render(); };
   if ($('#xmus')) $('#xmus').onclick = () => { const i = exoInfo(xh.n); mk = { n: xh.n, m: M.m, p: [...i?.p || []], s: [...i?.s || []], fixed: true, back: 'xh' }; render(); };
 }
