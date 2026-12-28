@@ -40,7 +40,7 @@ const Son = (() => {
   /* la découverte du personnage : toujours le même son, en trois tailles. Ça aspire, ça frappe, ça scintille. Le coup tombe exactement quand sa tête remplit l'écran (dans = combien de secondes avant).
      Dessous, un seul bruit de plus : la matière de son skin. [son, volume, vitesse, décalage par rapport au coup] */
   const SIGNE = [['revele1', .42], ['revele2', .42], ['revele3', .75]], FEU = [['feu', .42, 1, -.3]], EAU = [['eau', .34, 1, -.2]], VERRE = [['cristal', .3, 1.05, 0]], PIERRE = [['pierre', .44, 1, -.02]], METAL = [['metal', .24, 1, -.01]], ESPACE = [['espace', .22, .8, -.3]];
-  const MATIERES = { 'p:ocean': EAU, 'p:amethyste': VERRE, 'p:dragon': FEU, 'p:lave': FEU, 'p:robot': METAL, 'p:univers': ESPACE, 'p:ultime': PIERRE };
+  const MATIERES = { 'p:ocean': EAU, 'p:glace': VERRE, 'k:diamants': VERRE, 'p:amethyste': VERRE, 'p:disco': VERRE, 'p:vitrail': VERRE, 'p:aquarium': EAU, 'p:dragon': FEU, 'p:lave': FEU, 'p:eruption': FEU, 'p:robot': METAL, 'p:meteorite': [...PIERRE, ...FEU], 'p:alien': ESPACE, 'p:univers': ESPACE, 'p:trouNoir': ESPACE, 'p:soleil': FEU, 'p:lune': ESPACE, 'p:ultime': PIERRE };
   const revele = (n, id, dans) => { const [nom, avant] = SIGNE[n < 5 ? 0 : n < 7 ? 1 : 2]; garde(joue(nom, .5 + .045 * (n - 3), 1, dans - avant, 0, Math.max(0, avant - dans))); (MATIERES[id] || []).forEach(([m, v, r, t], i) => garde(joue('m-' + m in pret ? 'm-' + m : m, v, r, dans + t, i ? .3 : -.15))); };
   /* sur une carte qui se retourne : le même accord, tout petit */
   const decouvre = (n, dans) => garde(joue('petit', [.16, .26, .38][Math.min(n, 2)], 1, dans)), nomme = n => { garde(joue('gemme', .08 + .012 * n, CLAIR)); };

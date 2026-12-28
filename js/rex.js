@@ -4,31 +4,39 @@
    Pour refaire les images fixes : outils/rex.mjs. */
 const DINO_COL = { // nom, corps, crête et ventre (Trex.robes)
   vert: ['Vert', '#2FB98A', '#FF6A3D'], bleu: ['Bleu', '', ''], orange: ['Orange', '', ''], violet: ['Violet', '', ''], rose: ['Rose', '', ''], rouge: ['Rouge', '', ''],
-  jaune: ['Jaune', '', ''], turquoise: ['Turquoise', '', ''], chocolat: ['Chocolat', '', ''], gris: ['Gris acier', '', ''], nuit: ['Noir et or', '', ''], neige: ['Blanc neige', '', '']
+  jaune: ['Jaune', '', ''], turquoise: ['Turquoise', '', ''], chocolat: ['Chocolat', '', ''], gris: ['Gris acier', '', ''], nuit: ['Noir et or', '', ''], neige: ['Blanc neige', '', ''],
+  citron: ['Citron vert', '', ''], lavande: ['Lavande', '', ''], peche: ['Pêche', '', ''], bordeaux: ['Bordeaux', '', ''], massif: ['Or massif', '', '']
 };
 const ROBE = { gris: 'acier', nuit: 'noir' }, robeDe = c => Trex.robes[ROBE[c] || c] || Trex.robes.vert;
 for (const c in DINO_COL) { DINO_COL[c][1] = robeDe(c).corps; DINO_COL[c][2] = robeDe(c).vif; }
 /* Ce qu'on propose dans « Mon dino ». p = un skin entier, h = sur la tête, y = sur les yeux, k = au cou et au dos, m = dans la main.
-   Pour en ajouter un : sa ligne ici, sa clé à la fin de Calc.DINO et de LOOK (lien.js), son nom dans les langues. */
+   Pour en ajouter un : sa ligne ici, sa clé à la fin de Calc.DINO et de LOOK (lien.js), sa rareté ou son prix dans Calc (OEUFS, BOUTIQUE), son fond de carte (FONDS, oeuf/cartes.js) et son nom dans les langues. */
 const DINO_ACC = {
-  p: { '': 'Rien', tigre: 'Tigre', requin: 'Requin', pasteque: 'Pastèque', ocean: 'Océan', amethyste: 'Améthyste', dragon: 'Dragon', lave: 'Coulée de lave', robot: 'Méca-Rex', univers: 'Le tout premier', ultime: 'Même pas mort' },
-  h: { '': 'Rien', bandeau: 'Bandeau', casquette: 'Casquette', envers: 'Casquette à l’envers', couronne: 'Couronne', casque: 'Casque audio', aureole: 'Auréole', toque: 'Toque de chef', royale: 'Couronne royale' },
-  y: { '': 'Rien', soleil: 'Lunettes de soleil', rondes: 'Lunettes rondes', coeur: 'Lunettes cœur', pixel: 'Lunettes pixel' },
-  k: { '': 'Rien', medaille: 'Médaille d’or', chaine: 'Chaîne en or', noeud: 'Nœud papillon', echarpe: 'Écharpe', ceinture: 'Ceinture de champion', cape: 'Cape', sac: 'Sac à dos', fusee: 'Sac fusée' },
-  m: { '': 'Rien', haltere: 'Haltère', eau: 'Gourde', fleur: 'Fleur', epee: 'Épée de légende' }
+  p: { '': 'Rien', tigre: 'Tigre', requin: 'Requin', pasteque: 'Pastèque', girafe: 'Girafe', vache: 'Vache', fraise: 'Fraise', ananas: 'Ananas',
+    ocean: 'Océan', glace: 'Grand froid', couchant: 'Coucher de soleil', papa: 'Barbe à papa', arcenciel: 'Arc-en-ciel', tricot: 'Tricot', amethyste: 'Améthyste', disco: 'Disco', vitrail: 'Vitrail', origami: 'Origami', aquarium: 'Aquarium',
+    dragon: 'Dragon', lave: 'Coulée de lave', eruption: 'En éruption', robot: 'Méca-Rex', meteorite: 'Météorite', pixel: '8 bits', alien: 'Alien', univers: 'Le tout premier', trouNoir: 'Trou noir', soleil: 'Le Soleil', lune: 'La Lune', ultime: 'Même pas mort', momie: 'Même pas mal' },
+  h: { '': 'Rien', bandeau: 'Bandeau', casquette: 'Casquette', envers: 'Casquette à l’envers', couronne: 'Couronne', casque: 'Casque audio', aureole: 'Auréole', fete: 'Chapeau de fête', haut: 'Haut-de-forme', toque: 'Toque de chef', royale: 'Couronne royale' },
+  y: { '': 'Rien', soleil: 'Lunettes de soleil', rondes: 'Lunettes rondes', coeur: 'Lunettes cœur', pirate: 'Cache-œil', masque: 'Masque de héros', pixel: 'Lunettes pixel' },
+  k: { '': 'Rien', medaille: 'Médaille d’or', chaine: 'Chaîne en or', noeud: 'Nœud papillon', cravate: 'Cravate', echarpe: 'Écharpe', diamants: 'Rivière de diamants', ceinture: 'Ceinture de champion', bouee: 'Bouée canard', baudruche: 'Ballon', ailesdragon: 'Ailes de dragon', ailes: 'Ailes d’ange', cape: 'Cape', sac: 'Sac à dos', fusee: 'Sac fusée' },
+  m: { '': 'Rien', haltere: 'Haltère', eau: 'Gourde', fleur: 'Fleur', crayon: 'Crayon', glace: 'Glace', baguette: 'Baguette magique', epee: 'Épée de légende' }
 };
 const DINO_DEF = { c: 'vert', h: '', y: '', k: '', m: '', p: '' }; // comme Calc
-const PIECE = { noeud: 'papillon', eau: 'gourde', // nos clés, quand le dessin porte un autre nom ; puis les anciens accessoires (Calc.DINO_NEUF), pour les liens d'invitation déjà envoyés
+const PIECE = { noeud: 'papillon', eau: 'gourde', baudruche: 'ballon', // nos clés, quand le dessin porte un autre nom ; puis les anciens accessoires (Calc.DINO_NEUF), pour les liens d'invitation déjà envoyés
   bonnet: 'casquette', cowboy: 'casquette', feu: 'bandeau', cristal: 'royale', etoile: 'pixel', defi: 'cape', pomme: 'gourde', shaker: 'gourde', banane: 'gourde', kettle: 'haltere', ballon: 'haltere', or: 'haltere', coupe: 'epee' };
-/* Les skins : leur peau, le geste qu'ils font au repos, et l'effet qui les entoure. */
-const SKIN = { tigre: {}, requin: {}, pasteque: {}, dragon: { geste: 'crache' }, lave: { robe: Tenues.ROBES.lave, geste: 'colere', effet: 'x_feu' }, univers: { robe: Tenues.ROBES.univers, geste: 'vol', effet: 'x_univers' },
-  ocean: {}, amethyste: { geste: 'vogue' }, robot: { robe: Tenues.ROBES.robot, geste: 'robot', effet: 'x_robot' }, ultime: { robe: Tenues.ROBES.dernier, geste: 'titan', effet: 'x_os' } };
-const AU_DOS = ['cape', 'sac', 'fusee']; // se met aussi par-dessus un skin ; le reste cacherait sa peau
+/* Les skins : leur peau, le geste qu'ils font au repos, et l'effet qui les entoure. Ceux qui ne sont pas ici ont tout dans Peaux, sous leur propre nom. */
+const SKIN = { lave: { robe: Tenues.ROBES.lave, geste: 'colere', effet: 'x_feu' }, meteorite: { robe: Tenues.ROBES.roche, geste: 'vol', effet: 'x_roche' }, robot: { robe: Tenues.ROBES.robot, geste: 'robot', effet: 'x_robot' },
+  univers: { robe: Tenues.ROBES.univers, geste: 'vol', effet: 'x_univers' }, ultime: { robe: Tenues.ROBES.dernier, geste: 'titan', effet: 'x_os' } };
+for (const p in DINO_ACC.p) if (p) SKIN[p] ||= { robe: Peaux[p], geste: Peaux[p].geste };
+const AU_DOS = ['cape', 'sac', 'fusee', 'ailes', 'ailesdragon']; // se met aussi par-dessus un skin ; le reste cacherait sa peau
+/* Ce qu'on voit vraiment par-dessus ce skin. Origami et 8 bits ont leur propre dessin : rien ne se pose dessus. */
+const dessus = (p, v) => !p || AU_DOS.includes(v) && !SKIN[p]?.robe.dessin;
 /* Le look, avec un choix en plus : un accessoire qui ne va pas avec le skin l'enlève. */
-const dinoAvec = (d, s, v) => ({ ...d, [s]: v, ...(d.p && v && (s === 'c' || (s !== 'p' && !AU_DOS.includes(v))) ? { p: '' } : {}) });
+const dinoAvec = (d, s, v) => ({ ...d, [s]: v, ...(s !== 'p' && v && !dessus(d.p, v) ? { p: '' } : {}) });
+/* Est-ce qu'il le porte, là, sous nos yeux ? */
+const dinoMet = (d, s, v) => d[s] === v && (s === 'p' || !v || dessus(d.p, v));
 const NONE = '<svg class="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#9A8FA8" stroke-width="2"/><path d="M6.5 17.5l11-11" stroke="#9A8FA8" stroke-width="2" stroke-linecap="round"/></svg>';
 /* Vues rapprochées pour les vignettes : on voit Rex avec l'accessoire, à l'endroit où il se porte. */
-const DINO_VB = { p: '18 6 850 850', h: '236 -112 640 640', y: '262 26 600 600', k: '214 0 664 664', m: '290 110 612 612', dos: '-20 30 880 880', ami: '196 -8 700 700', ceinture: '70 56 800 800', epee: '330 40 640 640' };
+const DINO_VB = { p: '18 6 850 850', h: '236 -112 640 640', y: '262 26 600 600', k: '214 0 664 664', m: '290 110 612 612', dos: '-20 30 880 880', ami: '196 -8 700 700', ceinture: '70 56 800 800', bouee: '20 -30 910 910', baudruche: '-66 -30 960 960', epee: '330 40 640 640', baguette: '330 40 640 640' };
 const vueDe = (s, v) => DINO_VB[v] || (AU_DOS.includes(v) ? DINO_VB.dos : DINO_VB[s]);
 
 /* Ce qui apparaît autour de lui pendant un geste : des formes à plat, dans nos couleurs. */
@@ -48,11 +56,18 @@ function dinoPorte(d, xmas, geste) {
   const S = SKIN[d.p], P = {}, met = v => { v = PIECE[v] || v; if (Trex.accessoires[v]) P[v] = 1; };
   if (S?.effet) met(S.effet);
   if (!S) { met(d.h); met(d.y); }
-  if (xmas && !S && !AU_DOS.includes(d.k)) met('echarpe'); else if (!S || AU_DOS.includes(d.k)) met(d.k); // en décembre, son écharpe
+  if (xmas && !S && !AU_DOS.includes(d.k)) met('echarpe'); else if (dessus(d.p, d.k)) met(d.k); // en décembre, son écharpe
   if (!S || geste) met(d.m);
   return P;
 }
-const dinoRobe = d => SKIN[d.p] ? SKIN[d.p].robe || Peaux[d.p] : robeDe(d.c);
+const dinoRobe = d => SKIN[d.p]?.robe || robeDe(d.c);
+/* Le dessin d'une pose. Origami et 8 bits ne sont pas faits des mêmes morceaux, et rien ne plie chez eux : ils bougent d'un bloc, comme des figurines, d'un pied sur l'autre et par petits bonds. */
+function dinoTrace(pose, porte, robe, elle) {
+  if (!robe.dessin) return Trex.dessine(pose, porte, robe, elle);
+  const { y = 0, haut = 0, buste = 0, tete = 0, presH = 0, loinH = 0, paupiere = 0 } = pose, o = { ...pose, y: y + haut * .5 - Math.max(presH, loinH) * .5 };
+  if (robe === Peaux.pixel) return robe.dessin(paupiere > .5 ? { ...o, brille: 2.5 } : o); // il dort : l'image où il cligne
+  return `<g transform="rotate(${(buste * .5 + tete * .15 + (presH - loinH) * .09).toFixed(2)} 508 880)">${robe.dessin(o)}</g>`;
+}
 let dinoN = 0;
 /* Le dessin. act : le geste que l'appli va lui demander (le reste est dans ses classes : walk, wave, joy, hop, dance, eat, lift, avec dodo pour dormir) ;
    neuf : l'accessoire qui tombe sur lui ; joie : content, sans bouger (cartes à partager) ; vue : une vignette, cadrée de près et immobile. */
@@ -61,7 +76,7 @@ function dinoSvg(d = myDino(), { dodo = false, xmas = noel, cls = '', vb = '4 -1
   const pose = joie ? { ...Trex.poseA('saut', 0), joie: 1, gueule: 13, tete: -8, bras: -8, queue: 9 } : dodo ? Trex.poseA('dodo', 1) : geste && !vue ? Tenues.GESTES[geste](1) : Trex.poseA('repos', 0);
   const data = [d.c, d.p || '', Object.keys(porte).join('+'), dodo ? 'dodo' : '', elle ? 'elle' : '', neuf ? PIECE[neuf] || neuf : ''].join('|');
   if (typeof document !== 'undefined' && !calme) rexVeille();
-  return `<svg class="rex c-${d.c} ${cls}${calme && !/\bfixe\b/.test(cls) ? ' fixe' : ''}${dodo ? ' dodo' : ''}" viewBox="${vue || vb}" width="200" height="200" aria-hidden="true" focusable="false" data-rex="${data}"><g class="corps">${Trex.dessine({ ...pose, ...(vue ? { gueule: 0, joie: 0, cri: 0 } : {}), brille: 1.1, id }, neuf ? { ...porte, [PIECE[neuf] || neuf]: 0 } : porte, dinoRobe(d), elle)}</g>${DINO_FX[act] ? `<g class="fx">${DINO_FX[act]}</g>` : ''}</svg>`;
+  return `<svg class="rex c-${d.c} ${cls}${calme && !/\bfixe\b/.test(cls) ? ' fixe' : ''}${dodo ? ' dodo' : ''}" viewBox="${vue || vb}" width="200" height="200" aria-hidden="true" focusable="false" data-rex="${data}"><g class="corps">${dinoTrace({ ...pose, ...(vue ? { gueule: 0, joie: 0, cri: 0 } : {}), brille: 1.1, id }, neuf ? { ...porte, [PIECE[neuf] || neuf]: 0 } : porte, dinoRobe(d), elle)}</g>${DINO_FX[act] ? `<g class="fx">${DINO_FX[act]}</g>` : ''}</svg>`;
 }
 
 /* ---------- Ce qui le fait bouger ----------
@@ -106,7 +121,7 @@ function rexBouge(e, t) {
   if (rexCalme.matches && v.pose) return;
   if (!vif && v.dessine && t - v.dessine < .03) return; // au repos, une image sur deux suffit
   v.dessine = t; v.pose = { ...Trex.BASE, ...pose };
-  v.corps.innerHTML = Trex.dessine({ ...pose, temps: t - v.ne, brille: 1.1 + t - v.ne, id: v.id }, porte, v.robe, v.elle);
+  v.corps.innerHTML = dinoTrace({ ...pose, temps: t - v.ne, brille: 1.1 + t - v.ne, id: v.id }, porte, v.robe, v.elle);
 }
 /* Mina, l'amie rose de Rex (écrans du Duo). */
 const MINA = { c: 'rose', h: '', y: '', k: '', m: '', p: '', elle: true }; // elle : les cils et la joue

@@ -39,7 +39,7 @@ if (pont) {
   const TEINTES = [null, '#0E5B43', '#C66A17', '#2450B8', '#5A31B0', '#9C2618', '#1B1057', '#120A3E', '#0B0614'];
   /* combien de crans : trois coups de fissures, puis la lumière monte, deux raretés à la fois ; huit coups au plus */
   const crans = n => { const l = []; for (let i = n; i > 0; i -= 2) l.unshift(i); return l; };
-  let main = null, dernierCoup = 0, niveau = 0, chapeau = null;      // main = la carte de cet œuf ; chapeau = le haut de la coquille, quand il s'ouvre d'un bloc (Os)
+  let main = null, dernierCoup = 0, niveau = 0, chapeau = null;      // main = la carte de cet œuf ; chapeau = le haut de la coquille, quand il s'ouvre d'un bloc (Squelette)
   const enFile = [], der = () => main;      // enFile : deux tapes très rapprochées, la seconde attend son tour, elle n'est jamais perdue
   /* ce qu'on entend : d'abord la coquille qui craque, puis, plus c'est rare, plus ça craque, plus c'est long et plus c'est lourd */
   const craque = (n, L) => Son.craque(L ? { n: 4 + 2 * L, d: .1 + .055 * L, r: 1.1 - .055 * L, v: .72 + .035 * L, gros: L < 2 ? 0 : .14 + .1 * L, poids: L < 3 ? 0 : .08 + .1 * L } : { n: 1 + n, d: .025 + .03 * n, r: 1.22 - .05 * n, v: .5 + .08 * n });
@@ -131,8 +131,8 @@ if (pont) {
     brise(70, 60, q => ({ attente: borne((q.y + 236) / 236) * .12 + hasard(0, .05), g: 1900, vx: q.x * hasard(.6, 1.7), vph: hasard(-2.5, 2.5), vz: 0, devant: false, sol: S + hasard(-10, 6), reste: 30 }), true); Decor.eboulis({ y: y0, sol: S, petit: d.petit, bruit: x => { roule(x); coupCam(.03); } }); d.retard = .3;
     await attends(.22); dis(tx(NIVEAUX[0].nom), 'var(--mut)'); const c = await monteCarte(cy, e1, y0); await retourne(c);
   }
-  /* 2. Os : le haut saute d'un seul bloc, comme un chapeau, et retombe sur la carte. Le bas reste un bol, les os en sortent */
-  async function finOs() {
+  /* 2. Squelette : le haut saute d'un seul bloc, comme un chapeau, et retombe sur la carte. Le bas reste un bol, les os en sortent */
+  async function finSquelette() {
     balaie(); const [cy, e1] = place(1), d = decor(1), S = d.sol, yc = -124, y0 = oeuf.y; casse(1); const eB = Math.min(E0, borne((S - cy - 180 * e1 - 10) / 126, .5, 1)), chap = { x: 195, y: y0 + yc * E0, a: 0, e: E0, c: null }; chapeau = chap;
     for (const q of Oeuf.cases) q.la = 1; for (const q of Oeuf.cases) if (q.y < yc + 6) { const p = Oeuf.lache(q, oeuf, { vth: 0, vph: 0, devant: true, chap: 1, suit: p => { const co = Math.cos(chap.a), si = Math.sin(chap.a), X = q.x * chap.e, Y = (q.y - yc) * chap.e; p.x = chap.x + X * co - Y * si; p.y = chap.y + X * si + Y * co; p.e = chap.e; p.th = chap.a; p.ph = 0; p.z = 1; } }); p.ph = 0; }
     oeuf.bol = yc; oeuf.vs += 3; Decor.osselets({ y: y0 - 110 * E0, sol: S, bruit: p => { if (p.vy > 210) roule(p.x); } });
@@ -192,13 +192,13 @@ if (pont) {
     /* il était là depuis le début */
     g.noir = 0; e.base = der().fond; casse(8); coupCam(.5); vibre([250, 50, 250]); await geant({ y0: H / 2, g });
   }
-  const FINS = [finCaillou, finOs, finAmbre, finFossile, finCristal, finVolcan, finMeteorite, finBigBang, finExtinction];
+  const FINS = [finCaillou, finSquelette, finAmbre, finFossile, finCristal, finVolcan, finMeteorite, finBigBang, finExtinction];
 
   /* ---------- un œuf du début à la fin ---------- */
-  const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'); let etat = 'arrive';
+  let etat = 'arrive';
   const montre = () => {
-    const pret = etat == 'pret' && !oeuf.coups, n = pont.compte().dispo, a = pont.eus().length; $('invite').hidden = !pret; $('encore').hidden = $('aide').hidden = etat != 'fini'; $('voir').hidden = !(pret || etat == 'fini'); $('suite').hidden = etat != 'suite';
-    $('voir').textContent = tx('Collection'); $('voir').setAttribute('aria-label', `${tx('Collection')}, ${tx('{a} sur {b}', { a, b: ORDRE.length })}`); $('encore').textContent = n ? tx('Œuf suivant') : tx('Terminé'); $('touche').setAttribute('aria-label', etat == 'pret' ? tx('Taper sur l’œuf') : tx('Continuer')); tel.classList.toggle('joue', !pret && etat != 'fini');
+    const pret = etat == 'pret' && !oeuf.coups, double = etat == 'fini' && !!main?.double, { dispo: n, n: a } = pont.compte(); $('invite').hidden = !pret; $('encore').hidden = $('aide').hidden = etat != 'fini'; $('voir').hidden = !(pret || etat == 'fini'); $('suite').hidden = etat != 'suite';
+    $('voir').textContent = double ? tx('Boutique') : tx('Collection'); $('voir').setAttribute('aria-label', double ? tx('Boutique') : `${tx('Collection')}, ${tx('{a} sur {b}', { a, b: ORDRE.length })}`); $('encore').textContent = n ? tx('Œuf suivant') : tx('Terminé'); $('touche').setAttribute('aria-label', etat == 'pret' ? tx('Taper sur l’œuf') : tx('Continuer')); tel.classList.toggle('joue', !pret && etat != 'fini');
   };
   let debutFin = 0, presse = 1;
   async function ouvre() { etat = 'joue'; montre(); debutFin = T; $('suite').style.color = der().n ? CREME : ''; await FINS[der().n](); if (Decor.d?.encre) $('suite').style.color = Decor.d.encre; await attends(.15); etat = 'suite'; montre(); await touche(); await bilan(); }
@@ -210,13 +210,19 @@ if (pont) {
   const look = () => ({ porte: dinoPorte(dino, false), robe: dinoRobe(dino), geste: (SKIN[dino.p] || {}).geste });
   function geste() { if (rex.mode == 'saut') { const p = Trex.poseA('saut', rex.t); return { ...p, y: p.y * .6 }; } if (rex.mode == 'tombe') return { ...Trex.poseA('saut', .8), y: 0 }; if (rex.mode == 'geste') return poseDe(look(), rex.t); return Trex.poseA(rex.mode, rex.t); }
   const SOLR = () => H - 176 - M1, HAUTC = () => M0 + 22, TAILLER = () => borne((SOLR() - 268 - HAUTC()) / 880, .24, .42);
-  /* la place qu'il prend, de gauche à droite : les ailes, la cape ou l'épée le font déborder, alors on le recentre pour ne rien couper */
-  const PLACE = { dragon: [-40, 850], lave: [50, 860] }, cadre = () => { const lieux = Object.keys(look().porte).map(i => (Trex.accessoires[i] || {}).lieu); let [g, d] = PLACE[dino.p] || [74, 843]; if (lieux.includes('dos')) g = Math.min(g, 15); if (lieux.includes('main')) d = Math.max(d, 903); return { l: d - g, c: 546 - (g + d) / 2 }; };
+  /* la place qu'il prend, de gauche à droite : les ailes, la cape, l'épée ou certains skins le font déborder, alors on le recentre pour ne rien couper */
+  const PLACE = { dragon: [-40, 850], lave: [50, 860], eruption: [40, 880], meteorite: [-110, 840], trouNoir: [28, 912], soleil: [40, 960], momie: [68, 907], univers: [30, 900] }, cadre = () => { const lieux = Object.keys(look().porte).map(i => (Trex.accessoires[i] || {}).lieu); let [g, d] = PLACE[dino.p] || [74, 843]; if (lieux.includes('dos')) g = Math.min(g, 15); if (lieux.includes('main')) d = Math.max(d, 903); return { l: d - g, c: 546 - (g + d) / 2 }; };
   const vue = () => { const { fx, fy, sx, sy, o } = rex.vue, k = rex.e; return `<ellipse cx="${(sx + (510 - fx) * k).toFixed(1)}" cy="${(sy + (883 - fy) * k).toFixed(1)}" rx="${(330 * k).toFixed(1)}" ry="${(27 * k).toFixed(1)}" fill="${NUIT}" opacity="${(.16 * o).toFixed(3)}"/><g transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) scale(${k.toFixed(4)}) translate(${(-fx).toFixed(1)} ${(-fy).toFixed(1)})">${perso(look(), { ...geste(), brille: T }, 'heros')}</g>`; };
   const heros = () => rex.vu && rex.vue ? vue() : rex.vu ? `<g transform="translate(195 ${SOLR().toFixed(1)})"><ellipse cx="${((rex.dx - 36) * rex.e).toFixed(1)}" cy="3" rx="${(330 * rex.e * borne(1 - rex.y / 900, .3)).toFixed(1)}" ry="${(27 * rex.e).toFixed(1)}" fill="${NUIT}" opacity=".13"/><g transform="translate(${(rex.dx * rex.e).toFixed(1)} ${(-rex.y).toFixed(1)}) scale(${rex.e.toFixed(4)}) translate(-546 -880)">${perso(look(), { ...geste(), brille: T }, 'heros')}</g></g>` : '';
   /* il a montré ce qu'il y avait dans l'œuf ; il saute, et reprend sa tenue en l'air */
   async function reprend() { const j = ++saute; rex.mode = 'saut'; await va(.6, k => { if (j == saute) rex.t = .1 + .72 * k; }); dino = pont.dino(); Son.joue('carte', .5, 1.1); if (j != saute) return; await va(.28, k => { if (j == saute) rex.t = .82 + .34 * k; }); if (j != saute) return; Son.pose('rex', .75); await seTient(j); }
   const seTient = async j => { await va(.44, k => { if (j == saute) rex.t = 1.16 + .7 * k; }); if (j == saute) { rex.mode = look().geste ? 'geste' : 'repos'; rex.t = 0; } };
+  /* un double : sa carte tremble et éclate en os, qui retombent autour de Rex ; ce qu'il vaut s'écrit à la place */
+  async function enOs(c, gain) {
+    const { y, rz, e: e0 } = c; await attends(.3); Son.craque({ n: 7, d: .34, r: 1.05, v: .6 }); vibre([10, 40, 10, 40, 10]); await va(.4, k => { c.rz = rz + 4 * k * Math.sin(k * 44); c.e = e0 * (1 + .07 * k); });
+    Son.craque({ n: 10, d: .2, r: 1, v: .9, gros: .3 }); Son.nomme(4); coupCam(.28); vibre([30, 25, 50]); Decor.butin({ x: 195, y, n: Math.round(gain < 10 ? gain : Math.min(24, 8 + 2.2 * Math.log2(gain / 10))), sol: SOLR(), bruit: p => { if (p.vy > 240) roule(p.x); } });
+    const m = `+${pont.osDit(gain)}`; dis(m, 'var(--ink)', null, y - Math.min(62, 340 / largeur(MAJ(m)) * 100) / 2); await va(.12, k => { c.e = e0 * 1.07 * (1 - k); }, k => k * k); c.jette(); rex.mode = 'saut'; const j = ++saute; va(.7, k => { if (j == saute) rex.t = .15 + 1.01 * k; }).then(() => { if (j == saute) { Son.pose('rex', .6); seTient(j); } }); await attends(.5);
+  }
   async function bilan() {
     const g = e.gueule, la = rex.vue; let c = [...cartes].pop(); etat = 'joue'; montre(); dis(); Fx.eteins(8); if (Decor.d) { Decor.part(); va(.34, k => { Decor.range(k); }, k => k * k).then(() => Decor.vide()); } for (const p of Oeuf.vols) if (!p.libre) { p.reste = 0; p.pose = 1; } if (chapeau) { chapeau = null; for (const p of Oeuf.vols) if (p.chap) Object.assign(p, { suit: null, pose: 0, vx: (p.x - 150) * 2 - 60, vy: hasard(-420, -260), vth: hasard(-4, 4), vph: hasard(-5, 5), g: 2200, libre: H + 160 }); } if (oeuf.bol) { const y0 = oeuf.y; va(.32, k => { oeuf.y = y0 + 260 * k; oeuf.ombre = 1 - k; }, k => k * k).then(() => { if (etat != 'arrive') oeuf.vu = oeuf.bol = 0; }); }
     const p = borne((H - M0 - M1 - 540) / 160, 0, 1), E = lerp(.36, .6, p), Y = HAUTC() + lerp(6, 10, p) + 180 * E, RZ = -3, distribue = () => { c = new Carte(main, { x: 195, y: -190, e: E, rz: RZ * 5, z: 6 }); Son.joue('carte', .5, 1); va(.42, k => { c.y = lerp(-190, Y, k); c.rz = RZ * lerp(5, 1, k); }, vif); }; if (!la) Object.assign(rex, { vu: 0, y: H, mode: 'tombe', e: TAILLER() });
@@ -224,29 +230,33 @@ if (pont) {
     else { const q = e.ciel; if (q) va(.2, k => { q.k = 1 - k; }).then(() => { e.ciel = null; }); Fx.teinte(V.bg, .28); if (la) { const e0 = rex.e, { sx, sy } = la, e1 = TAILLER(); va(.5, k => { rex.e = lerp(e0, e1, k); la.sx = lerp(sx, 195 + rex.dx * e1, k); la.sy = lerp(sy, SOLR(), k); la.o = lerp(1, .8, k); }, doux).then(() => { if (rex.vue == la) rex.vue = null; }); await attends(.16); distribue(); } }
     /* sinon, la même carte remonte se ranger en haut */
     if (!la) { if (c.vie) c.montre(false); c.libre = 0; const { x, y, rz, e: e0 } = c; c.z = 6; va(.42, k => { c.x = lerp(x, 195, k); c.y = lerp(y, Y, k); c.e = lerp(e0, E, k); c.rz = lerp(rz, RZ, k); }, doux); Son.joue('carte', .5); }
-    const gain = main.double || 0, { dispo, dans } = pont.compte();
-    $('aide').innerHTML = [gain ? `<b>+${propre(txn(gain, '{n} coquille', '{n} coquilles'))}</b>` : '', propre(gain ? tx('Tu l’avais déjà. Il se change en coquilles.') : tx('C’est rangé dans ta collection. Tu le mets quand tu veux.')), dispo ? '' : propre(txn(dans, 'Prochain œuf dans {n} jour noté.', 'Prochain œuf dans {n} jours notés.'))].filter(Boolean).join('<br>');
+    const gain = main.double || 0, { dispo, dans, os } = pont.compte();
+    $('aide').innerHTML = [propre(gain ? tx('Tu l’avais déjà. Il se change en os.') : tx('C’est rangé dans ta collection. Tu le mets quand tu veux.')), gain ? `<b>${propre(tx('Tu as maintenant {n}.', { n: pont.osDit(os) }))}</b>` : '', dispo ? '' : propre(txn(dans, 'Prochain œuf dans {n} jour noté.', 'Prochain œuf dans {n} jours notés.'))].filter(Boolean).join('<br>');
     /* il tombe, avec la tenue qu'il avait */
-    if (la) { await attends(.55); await reprend(); } else { dino = pont.dino(); await attends(.14); rex.vu = 1; await va(.3, k => { rex.y = H * (1 - k); }, k => k * k); rex.y = 0; Son.pose('rex'); coupCam(.3); rex.mode = 'saut'; const j = ++saute; seTient(j); } etat = 'fini'; montre(); for (const i of ['encore', 'voir', 'aide']) va(.25, k => { $(i).style.opacity = k; });
+    if (la) { await attends(.55); await reprend(); } else { dino = pont.dino(); await attends(.14); rex.vu = 1; await va(.3, k => { rex.y = H * (1 - k); }, k => k * k); rex.y = 0; Son.pose('rex'); coupCam(.3); rex.mode = 'saut'; const j = ++saute; seTient(j); } if (gain) await enOs(c, gain); etat = 'fini'; montre(); for (const i of ['encore', 'voir', 'aide']) va(.25, k => { $(i).style.opacity = k; });
   }
   async function arrive() {
     etat = 'arrive'; montre(); for (const c of [...cartes]) c.ote(); if (rex.vu) { ++saute; rex.mode = 'tombe'; await va(.28, k => { rex.y = (H + 100) * k; }, k => k * k); rex.vu = 0; } rex.vue = null; rex.noir = false; $('suite').style.color = ''; Fx.vide(); Decor.vide(); chapeau = null; e.base = V.bg; Oeuf.vols.length = 0; mot.hidden = true; neuf(); oeuf.y = -80; oeuf.ombre = 0;
     await va(.46, k => { oeuf.y = lerp(-80, SOL, k); oeuf.ombre = k; oeuf.s = -.05 * k; }, k => k * k); oeuf.y = SOL; oeuf.s = .02; oeuf.vs = 4.6; oeuf.va = .5; Son.pose('oeuf'); coupCam(.3); vibre(20); etat = 'pret'; montre();
   }
 
-  /* ---------- l'album ---------- */
-  function album(oui) {
-    const a = $('album'); if (!oui) { a.hidden = true; a.innerHTML = ''; montre(); if (etat == 'arrive') { pont.ferme(); return; } (etat == 'fini' ? $('encore') : $('touche')).focus({ preventScroll: true }); return; }
-    const eus = pont.eus(), { coq } = pont.compte();
-    a.setAttribute('aria-label', tx('Collection')); a.innerHTML = `<header><h2>${propre(tx('Collection'))}</h2><button type="button" class="b clair" id="ferme">${propre(tx('Fermer'))}</button></header><p>${propre(tx('{a} sur {b} trouvés.', { a: eus.length, b: ORDRE.length }))} ${propre(txn(coq, '{n} coquille : à {m}, ça fait un œuf de plus.', '{n} coquilles : à {m}, ça fait un œuf de plus.', { m: pont.coq }))}</p>` + NIVEAUX.map((N, n) => { const l = ORDRE.filter(i => SKINS[i].n == n); return `<h3 style="background:${N.c};color:${N.encre}"><b>${propre(tx(N.nom))}</b>${CRANS(n)}<span>${propre(tx('{a} sur {b}', { a: l.filter(i => eus.includes(i)).length, b: l.length }))}</span></h3><div class="grille">${l.map(i => { const s = SKINS[i], R = tx(N.nom); return eus.includes(i) ? `<button type="button" data-s="${i}" aria-pressed="${porte(s)}" aria-label="${propre(s.nom + ', ' + R)}">${face(s)}</button>` : `<div role="img" aria-label="${propre((N.secret ? tx('Skin secret') : tx('Pas encore trouvé')) + ', ' + R)}">${face(s, true)}</div>`; }).join('')}</div>`; }).join('');
-    a.hidden = false; a.scrollTop = 0; $('ferme').onclick = () => album(false); $('ferme').focus({ preventScroll: true });
+  /* ---------- la collection et la boutique : deux onglets du même écran ---------- */
+  const collection = () => { const eus = pont.eus(), { n } = pont.compte(); return `<p>${propre(tx('{a} sur {b} trouvés.', { a: n, b: ORDRE.length }))}</p>` + NIVEAUX.map((N, n) => { const l = ORDRE.filter(i => SKINS[i].n == n); return `<h3 style="background:${N.c};color:${N.encre}"><b>${propre(tx(N.nom))}</b>${CRANS(n)}<span>${propre(tx('{a} sur {b}', { a: l.filter(i => eus.includes(i)).length, b: l.length }))}</span></h3><div class="grille">${l.map(i => { const s = SKINS[i], R = tx(N.nom); return eus.includes(i) ? `<button type="button" data-s="${i}" aria-pressed="${porte(s)}" aria-label="${propre(s.nom + ', ' + R)}">${face(s)}</button>` : `<div role="img" aria-label="${propre((N.secret ? tx('Skin secret') : tx('Pas encore trouvé')) + ', ' + R)}">${face(s, true)}</div>`; }).join('')}</div>`; }).join(''); };
+  function album(quoi, { haut = 0, focus = '#ferme' } = {}) {
+    const a = $('album'), quitte = () => { a.hidden = true; a.innerHTML = ''; montre(); }; if (!quoi) { quitte(); if (etat == 'arrive') { pont.ferme(); return; } (etat == 'fini' ? $('encore') : $('touche')).focus({ preventScroll: true }); return; }
+    const B = quoi == 'boutique', onglet = (q, t) => `<button type="button" data-o="${q}" aria-pressed="${q == quoi}">${propre(t)}</button>`;
+    a.setAttribute('aria-label', B ? tx('Boutique') : tx('Collection')); a.innerHTML = `<header><button type="button" class="rond" id="ferme" aria-label="${propre(tx('Fermer'))}">${$('croix').innerHTML}</button><div class="onglets">${onglet('collection', tx('Collection'))}${onglet('boutique', tx('Boutique'))}</div></header>${B ? Boutique.page() : collection()}`;
+    a.hidden = false; a.scrollTop = haut; if (focus) a.querySelector(focus)?.focus({ preventScroll: true }); $('ferme').onclick = () => album();
+    a.querySelectorAll('[data-o]').forEach(b => { b.onclick = () => { Son.ouvre(); Son.joue('carte', .4); album(b.dataset.o, { focus: `[data-o="${b.dataset.o}"]` }); }; });
     a.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => { met(SKINS[b.dataset.s]); Son.ouvre(); Son.joue('carte', .5); pont.vibre(10); a.querySelectorAll('[data-s]').forEach(q => q.setAttribute('aria-pressed', porte(SKINS[q.dataset.s]))); }; });
+    /* un œuf acheté se pose tout de suite devant nous ; s'il y en avait déjà un, on le retrouve, et celui-là vient après */
+    a.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => { Son.ouvre(); Boutique.ouvre(b.dataset.a, { met, rafraichit: () => album('boutique', { haut: a.scrollTop, focus: '' }), oeuf: () => { quitte(); $('touche').focus({ preventScroll: true }); if (etat != 'pret') arrive(); } }); }; });
   }
 
   /* ---------- l'écran ---------- */
   const toiles = [$('fond'), $('devant')].map(t => ({ t, c: t.getContext('2d') })); let net = 1;
   function taille() { const r = tel.getBoundingClientRect(); if (!r.width) return; K = r.width / W; H = r.height / K; e.H = H; const plein = r.width > innerWidth - 2, m = plein ? pont.marges() : { haut: 6, bas: 0 }; M0 = m.haut / K; M1 = Math.max(0, m.bas - 12) / K; tel.style.setProperty('--mh', m.haut + 'px'); scene.style.setProperty('--mb', M1 + 'px'); $('album').style.setProperty('--mb', m.bas + 'px'); E0 = Math.min(1.15, (H - 300) / Oeuf.HAUT); SOL = H * .5 + 12 + 118 * E0; scene.style.height = H + 'px'; scene.style.transform = `scale(${K})`; net = Math.min(3, devicePixelRatio || 1) * K; for (const { t } of toiles) { t.width = Math.round(W * net); t.height = Math.round(H * net); t.style.cssText = `width:390px;height:${H}px`; } $('dessin').setAttribute('viewBox', `0 0 390 ${H}`); $('dessin').style.cssText = `width:390px;height:${H}px`; Oeuf.peindre(net * E0); $('invite').style.top = `${SOL + 44}px`; if (etat == 'pret') Object.assign(oeuf, { y: SOL, e: E0 }); if (etat == 'fini') rex.e = TAILLER(); }
-  addEventListener('keydown', v => { if (v.key == 'Escape') $('album').hidden ? tel.classList.contains('joue') || pont.ferme() : $('ferme').click(); });
+  addEventListener('keydown', v => { if (v.key != 'Escape') return; if (Boutique.ferme()) v.preventDefault(); else if ($('album').hidden) tel.classList.contains('joue') || pont.ferme(); else $('ferme').click(); });
   const pierre = (c, m) => { c.rotate(m.r); c.scale(m.e, m.e); c.translate(0, 112); for (const q of Oeuf.cases) Oeuf.facettes(c, q, 6); c.drawImage(Oeuf.volume(6), -104, -240, 208, 244); };
   function image(dt) {
     image.n = (image.n || 0) + 1; dt = Math.min(dt, .05); const vrai = dt; if (gel > 0) { gel -= dt; dt *= .02; } if (etat != 'joue') presse = 1; dt *= vitesse * presse; T += dt; e.T = T; rex.t += rex.mode == 'saut' ? 0 : dt;
@@ -265,11 +275,11 @@ if (pont) {
   /* ---------- les doigts ---------- */
   const tape = v => { Son.ouvre(); if (etat == 'pret') { const r = tel.getBoundingClientRect(); v ? coup((v.clientX - r.left) / K, (v.clientY - r.top) / K) : coup(195 + hasard(-60, 60), SOL - hasard(70, 190)); } else if (touchee) { const f = touchee; touchee = null; f(); } else if (etat == 'joue' && T - debutFin > .8) presse = 2.6; };
   $('touche').addEventListener('pointerdown', v => { if (v.button) return; tape(v); }); $('touche').onclick = v => { if (!v || !v.detail) tape(); };
-  $('encore').onclick = () => { if (etat != 'fini') return; Son.ouvre(); if (pont.compte().dispo) arrive(); else pont.ferme(); }; $('croix').onclick = () => pont.ferme(); $('voir').onclick = () => { if (etat != 'pret' && etat != 'fini') return; Son.ouvre(); album(true); };
+  $('encore').onclick = () => { if (etat != 'fini') return; Son.ouvre(); if (pont.compte().dispo) arrive(); else pont.ferme(); }; $('croix').onclick = () => pont.ferme(); $('voir').onclick = () => { if (etat != 'pret' && etat != 'fini') return; Son.ouvre(); album(etat == 'fini' && main?.double ? 'boutique' : 'collection'); };
   tel.addEventListener('pointermove', v => { const r = tel.getBoundingClientRect(); souris.x = borne((v.clientX - r.left) / r.width * 2 - 1, -1); souris.y = borne((v.clientY - r.top) / r.height * 2 - 1, -1); });
   const haut = () => { $('son').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/>${Son.muet ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.800 9a4.200 4.200 0 0 1 0 6M18.800 6.500a8 8 0 0 1 0 11"/>'}</svg>`; $('son').setAttribute('aria-label', Son.muet ? tx('Remettre le son') : tx('Couper le son')); };
   $('son').onclick = () => { Son.coupe(!Son.muet); haut(); if (!Son.muet) { Son.ouvre(); Son.joue('carte', .5); } }; haut(); $('croix').setAttribute('aria-label', tx('Fermer'));
   $('invite').textContent = tx('Touche l’œuf'); $('suite').textContent = tx('Touche pour continuer');
   neuf(); taille(); new ResizeObserver(taille).observe(tel); const essai = pont.essai;
-  Promise.all(['400 20px Rex', '800 20px Rex', '400 20px RexT', '700 20px RexT'].map(f => document.fonts.load(f))).catch(() => { }).then(() => { if (pont.depart == 'album') { neuf(); oeuf.vu = 0; montre(); album(true); } else arrive(); if (essai) { window.JEUX = { image, tape, coup, get etat() { return etat; }, get T() { return T; }, get attend() { return !!touchee; } }; return; } let av = performance.now(); const boucle = n => { image((n - av) / 1000); av = n; requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); });
+  Promise.all(['400 20px Rex', '800 20px Rex', '400 20px RexT', '700 20px RexT'].map(f => document.fonts.load(f))).catch(() => { }).then(() => { if (pont.depart) { neuf(); oeuf.vu = 0; montre(); album(pont.depart); } else arrive(); if (essai) { window.JEUX = { image, tape, coup, get etat() { return etat; }, get T() { return T; }, get attend() { return !!touchee; } }; return; } let av = performance.now(); const boucle = n => { image((n - av) / 1000); av = n; requestAnimationFrame(boucle); }; requestAnimationFrame(boucle); });
 }

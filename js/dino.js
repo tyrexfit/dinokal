@@ -1,9 +1,9 @@
 /* ---------- Mon dino : Rex dessiné par l'app, aux couleurs et accessoires de chacun ----------
    Les animations (respiration, clignement, saut de joie) sont pour tout le monde ; Premium débloque
    les couleurs et accessoires en plus. Les clés valides sont dans Calc.DINO (contrôlées à la sauvegarde). */
-/* Le mien : sans Premium, un choix Premium redevient celui de base, sauf ce que j'ai trouvé dans les œufs. Celui d'un ami arrive déjà vérifié par son appli. */
+/* Le mien : sans Premium, un choix Premium redevient celui de base, sauf ce que j'ai trouvé dans les œufs ou acheté avec mes os. Celui d'un ami arrive déjà vérifié par son appli. */
 const dinoOf = (d, vip = true, eus) => ({ ...DINO_DEF, ...Calc.cleanDino(d, vip, eus) });
-const myDino = () => dinoOf(state?.dino || draft?.dino, premium, state?.eus); // draft : la couleur choisie dès le premier écran, avant le plan
+const myDino = () => dinoOf(state?.dino || draft?.dino, premium, state?.eus || []); // draft : la couleur choisie dès le premier écran, avant le plan
 /* Rex partout dans l'app : le dino de l'utilisateur, animé. */
 const rex = (cls = '', dodo = false) => dinoSvg(myDino(), { cls, dodo });
 /* Saut de joie (objectif atteint, nouveau look) : sur le dino visible à l'écran. */
@@ -100,8 +100,8 @@ function dinoEssai(s, v) {
   d.oncancel = e => { e.preventDefault(); close(); };
 }
 function dinoView() {
-  const d = myDino(), B = lesPrix(), prix = (s, v) => B.find(b => b.id === Calc.prixDe(s, v)), lock = (s, v) => !premium && !Calc.DINO_FREE[s].includes(v) && !prix(s, v) && !oeufA(s, v), cache = (s, v) => s === 'p' && v && !oeufA(s, v);
-  const tile = (s, v, l, pic) => { const g = prix(s, v), o = cache(s, v), p = !g && !o && !Calc.DINO_FREE[s].includes(v) && !oeufA(s, v); return `<button type="button" class="dtile${p && !premium ? ' locked' : o || g && !g.ok ? ' agagner' : ''}" data-ds="${s}" data-dv="${v}" aria-pressed="${d[s] === v && !(d.p && v && s !== 'p' && !AU_DOS.includes(v))}" aria-label="${tx(l)}${(r => r ? `, ${tx(r.nom)}` : '')(rareteDe(s, v))}${p ? `, ${tx('Premium')}` : o ? `, ${tx('dans les œufs')}` : g && !g.ok ? `, ${tx('à gagner')}` : ''}">${pic}<small>${tx(l)}</small>${rareteDit(s, v)}${p ? CROWN : o ? OEUF_ICO : g ? PRIX_ICO : ''}</button>`; };
+  const d = myDino(), B = lesPrix(), prix = (s, v) => B.find(b => b.id === Calc.prixDe(s, v)), lock = (s, v) => !premium && !Calc.DINO_FREE[s].includes(v) && !prix(s, v) && !oeufA(s, v), cache = (s, v) => s === 'p' && v && !oeufA(s, v) || !!osPrix(s, v);
+  const tile = (s, v, l, pic) => { const g = prix(s, v), o = cache(s, v), p = !g && !o && !Calc.DINO_FREE[s].includes(v) && !oeufA(s, v); return `<button type="button" class="dtile${p && !premium ? ' locked' : o && !osPrix(s, v) || g && !g.ok ? ' agagner' : ''}" data-ds="${s}" data-dv="${v}" aria-pressed="${dinoMet(d, s, v)}" aria-label="${tx(l)}${(r => r ? `, ${tx(r.nom)}` : '')(rareteDe(s, v))}${p ? `, ${tx('Premium')}` : osPrix(s, v) ? `, ${tx('Boutique')}, ${osDit(osPrix(s, v))}` : o ? `, ${tx('dans les œufs')}` : g && !g.ok ? `, ${tx('à gagner')}` : ''}">${pic}<small>${tx(l)}</small>${rareteDit(s, v)}${p ? CROWN : osPrix(s, v) ? OS_ICO : o ? OEUF_ICO : g ? PRIX_ICO : ''}</button>`; };
   const group = (s, title) => `<h2>${tx(title)}</h2><div class="dtiles" role="group" aria-label="${tx(title)}">${Object.entries(DINO_ACC[s]).filter(([v]) => !(cache(s, v) && Calc.OEUFS.slice(7).flat().includes('p:' + v))).sort(([a], [b]) => cache(s, a) - cache(s, b)).map(([v, l]) => tile(s, v, l, `<span class="dpic">${v ? dinoSvg({ ...DINO_DEF, c: d.c, h: '', m: '', [s]: v }, { xmas: false, vue: vueDe(s, v) }) : NONE}</span>`)).join('')}</div>`;
   view.innerHTML = `<div class="row day" style="margin-bottom:12px"><button id="db" aria-label="${tx('Retour')}">‹</button><h1 style="text-align:left">${tx('Mon dino')}</h1></div>
     <div class="dstage">${dinoSvg(d, { xmas: false, cls: 'big' })}</div>
@@ -111,6 +111,7 @@ function dinoView() {
     <h2>${tx('Couleur')}</h2><div class="dtiles dcols" role="group" aria-label="${tx('Couleur')}">${Object.entries(DINO_COL).map(([v, [l, b, e]]) => tile('c', v, l, `<i class="dsw" style="background:linear-gradient(${b} 66%,${e} 66%)"></i>`)).join('')}</div>
     ${group('p', 'Skins')}${group('h', 'Sur la tête')}${group('y', 'Sur les yeux')}${group('k', 'Au cou et au dos')}${group('m', 'Dans la main')}
     <p class="mut small dnote">${OEUF_ICO} ${tx('L’œuf marque les skins : ils se trouvent dans les œufs, ils ne s’achètent pas.')}</p>
+    <p class="mut small dnote">${OS_ICO} ${tx('L’os marque ce qui s’achète à la boutique, avec les os de tes doubles.')}</p>
     <p class="mut small dnote">${PRIX_ICO} ${tx('La coupe marque les récompenses : elles se gagnent, elles ne s’achètent pas.')}</p>
     ${premium ? '' : `<p class="mut small dnote">${CROWN} ${tx('La couronne marque les couleurs et accessoires Premium.')}</p>`}`;
   oeufBind(); $('#dpart').onclick = () => carteOuvre('rex');
@@ -118,7 +119,7 @@ function dinoView() {
   view.querySelectorAll('[data-ds]').forEach(b => b.onclick = () => {
     const s = b.dataset.ds, v = b.dataset.dv, g = prix(s, v);
     if (g && !g.ok) return prixFiche(g);
-    if (cache(s, v)) return oeufFiche(v);
+    if (cache(s, v)) return oeufFiche(s, v);
     if (lock(s, v)) return ABO ? dinoEssai(s, v) : toast(tx('Réservé à Premium'));
     state.dino = dinoAvec(myDino(), s, v); save(); mesure('rex');
     pushStats().catch(() => {}); // tes amis voient le nouveau look

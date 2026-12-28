@@ -86,8 +86,9 @@ const balade = (() => {
   }
   function* kangourou() { r.dir = r.x > W * .55 ? -1 : 1; for (let n = 2 + Math.floor(R(0, 3)); n-- > 0;) { yield* fait('pose', .12); yield* bond(95, R(-470, -380)); if ((r.dir < 0 && r.x < 60) || (r.dir > 0 && r.x > W - 60)) r.dir *= -1; } yield* fait('pose', .3); }
   function* salto() { r.dir = r.x > W * .6 ? -1 : 1; yield* fait('pose', .2); const c = r.carte, T = 2 * 620 / G; geste('elan'); for (let v = -620, k = 0; k < T; k += dt) { v += G * dt; r.y += v * dt; r.rot = -360 * r.dir * Trex.doux(Math.min(1, k / T)); if (r.x > 40 && r.x < W - 40) r.x += r.dir * 34 * dt; yield; } r.rot = 0; r.carte = c; if (!tient()) return yield* tombe(200); r.y = sol(); choc(620); yield* fait('pose', .35); if (Math.random() < .5) yield* fait('wave', 1.7); }
+  const raide = () => !!dinoRobe(myDino()).dessin; // Origami et 8 bits ne plient pas : ni en boule, ni assis, ni par terre
   function* roulade() {
-    yield* descend(); r.dir = r.x > W / 2 ? -1 : 1; yield* fait('pose', .22); geste('boule'); yield* attends(.2);
+    if (raide()) return yield* salto(); yield* descend(); r.dir = r.x > W / 2 ? -1 : 1; yield* fait('pose', .22); geste('boule'); yield* attends(.2);
     const x0 = r.x, n = Math.abs((r.dir > 0 ? W - 40 : 40) - x0) > TOUR * 2 && Math.random() < .35 ? 2 : 1, T = .95 * n; r.boule = 1;
     for (let k = 0; k < 1;) {
       k = Math.min(1, k + dt / T); const a = 360 * n * (.45 * k + .55 * Trex.doux(k)), q = a % 360 / 15, i = Math.floor(q); r.rot = a * r.dir; r.x = x0 + r.dir * TOUR * a / 360;
@@ -104,13 +105,13 @@ const balade = (() => {
   }
   /* Il trébuche en courant et finit à plat ventre. */
   function* gadin() {
-    yield* descend(); const d = r.x < W / 2 ? 1 : -1; yield* va(W / 2 - d * R(0, 40), 'walk'); r.dir = d; geste('flop'); const x0 = r.x; for (let k = 0; k < 1;) { k = Math.min(1, k + dt / .85); r.x = bord(x0 + d * 96 * (1 - (1 - k) ** 2)); if (k > .42 && Math.random() < dt * 22) emets('poussiere', 1, r.x + d * 10, H, 20, 10); yield; }
+    if (raide()) return yield* boum(); yield* descend(); const d = r.x < W / 2 ? 1 : -1; yield* va(W / 2 - d * R(0, 40), 'walk'); r.dir = d; geste('flop'); const x0 = r.x; for (let k = 0; k < 1;) { k = Math.min(1, k + dt / .85); r.x = bord(x0 + d * 96 * (1 - (1 - k) ** 2)); if (k > .42 && Math.random() < dt * 22) emets('poussiere', 1, r.x + d * 10, H, 20, 10); yield; }
     choc(500); yield* fait('plat', 1.3); if (Math.random() < .5) gag('boum'); yield* fait('debout', .6); yield* fait('secoue');
   }
   function* derape() { yield* descend(); const d = r.x < W / 2 ? 1 : -1; yield* va(W / 2, 'walk'); r.dir = d; geste('freine'); for (let v = 120; v > 6;) { v *= Math.max(0, 1 - dt * 3.2); r.x = bord(r.x + d * v * dt); if (v > 40 && Math.random() < dt * 24) emets('poussiere', 1, r.x + d * 16, H, 16, 12); yield; } geste(''); yield* attends(.3); r.dir = -d; yield* attends(.5); }
   function* autour() { r.dir *= -1; yield* attends(R(1.2, 2.4)); if (Math.random() < .6) { r.dir *= -1; yield* attends(R(.6, 1.4)); } } // il regarde de l'autre côté
-  function* assis() { geste('assis'); yield* attends(R(3.5, 6)); if (Math.random() < .5) { r.dir *= -1; yield* attends(R(2, 3.5)); } geste(''); yield* attends(.3); } // assis, il finit par se tourner de l'autre côté
-  function* pompes() { const n = 3 + Math.floor(R(0, 2)); geste('pompes'); for (let i = 0; i < n; i++) { yield* attends(1); if (i > 0) emets('goutte', 2, r.x + r.dir * 22, r.y - S * .55, 22, 16); } gag('pompes', true); yield* fait('plat', 1.5); yield* fait('debout', .6); }
+  function* assis() { if (raide()) return yield* autour(); geste('assis'); yield* attends(R(3.5, 6)); if (Math.random() < .5) { r.dir *= -1; yield* attends(R(2, 3.5)); } geste(''); yield* attends(.3); } // assis, il finit par se tourner de l'autre côté
+  function* pompes() { if (raide()) return yield* danse(); const n = 3 + Math.floor(R(0, 2)); geste('pompes'); for (let i = 0; i < n; i++) { yield* attends(1); if (i > 0) emets('goutte', 2, r.x + r.dir * 22, r.y - S * .55, 22, 16); } gag('pompes', true); yield* fait('plat', 1.5); yield* fait('debout', .6); }
   function* danse() { geste(Math.random() < .55 ? 'dance' : 'rock'); for (let n = 4 + Math.floor(R(0, 4)); n-- > 0;) { emets('note', 1, r.x + R(-26, 26), r.y - S * .8, 14, 34); yield* attends(.55); if (Math.random() < .25) r.dir *= -1; } geste(''); }
   function* queue() { for (let i = 0; i < 9; i++) { r.dir *= -1; yield* i % 3 === 2 ? bond(0, -240) : fait('walk', .13); } yield* etourdi(1.8); }
   function* eternue() { geste('eternue'); yield* attends(.98); gag('atchoum', true); emets('goutte', 3, r.x + r.dir * 34, r.y - S * .55, 20, 8); const x0 = r.x; for (let k = 0; k < 1;) { k = Math.min(1, k + dt / .3); r.x = bord(x0 - r.dir * 22 * (1 - (1 - k) ** 2)); if (!tient()) return yield* tombe(-100); yield; } yield* attends(.5); geste(''); }
@@ -131,7 +132,7 @@ const balade = (() => {
     r.carte = null; r.x = R(W * .35, W * .8); r.dir = Math.random() < .5 ? -1 : 1; r.rot = 180; r.y = -S - 8; geste(''); yield* pause(.3);
     yield* glisse(-S * .42, .4); yield* pause(R(1, 1.8)); yield* glisse(-S * 1.05, .25); r.rot = R(-40, 40); r.y = -10; yield* pause(R(.2, .5)); yield* duCiel(perchoir(r.x));
   }
-  function* duCiel(c) { yield* tombe(0, Math.random() < .5 ? c : null, 0); if (Math.random() < .35) { yield* fait('flop', .5); yield* fait('plat', 1); yield* fait('debout', .6); } else if (Math.random() < .3) yield* etourdi(); }
+  function* duCiel(c) { yield* tombe(0, Math.random() < .5 ? c : null, 0); if (!raide() && Math.random() < .35) { yield* fait('flop', .5); yield* fait('plat', 1); yield* fait('debout', .6); } else if (Math.random() < .3) yield* etourdi(); }
   function* duHaut() { yield* sort(); yield* plafond(); }
   /* Une carte à l'écran où il ne cacherait rien : au-dessus, il n'y a que du fond ou la fin d'un titre. */
   function perchoir(x0) {

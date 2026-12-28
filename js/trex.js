@@ -104,6 +104,14 @@ const Trex = (() => {
     acier: { nom: 'Gris acier', corps: '#7E8B9C', vif: '#4C5A78' },
     noir: { nom: 'Noir et or', corps: '#2C2540', joue: '#7A4A78', vif: '#F2AC1B', trait: '#FFC93C', cerne: '#FFC93C', bouche: '#7A1D3A', change: { J2: '#D08A12', J: '#FFDD6B', NB: '#E9A81F', ND: '#6F66CC' } },
     neige: { nom: 'Blanc neige', corps: '#D3E1F0', vif: '#5C8DEB' },
+    /* celles de la boutique */
+    citron: { nom: 'Citron vert', corps: '#A9DB3C', joue: '#FF9A7A', vif: '#EE4F9B', change: { R: '#7A4FD0', R2: '#5F3AB0' } },
+    lavande: { nom: 'Lavande', corps: '#BBA8F5', joue: '#FF8FC0', vif: '#FFD257', change: { V: '#3B86E8', V2: '#2A68BD' } },
+    peche: { nom: 'Pêche', corps: '#FFB594', joue: '#FF7F7A', vif: '#2BA59B' },
+    bordeaux: { nom: 'Bordeaux', corps: '#8C2346', joue: '#D9587A', vif: '#FFC48A', change: { R: '#3B86E8', R2: '#2A68BD' } },
+    massif: { rare: 1, ombre: [.86, .76, .6], nom: 'Or massif', corps: '#F3B62B', vif: '#B26A0C', noir: '#3A1D05', joue: '#FF9A4D', vernis: '#FFF6D0', langue: '#FF9A6B', eclats: ['#FFF6D0', '#FFE07A', '#FFFFFF'], change: { J: '#D9E4F2', J2: '#A9B9CE' },
+      peau: { v: [380, 90, 560, 890], s: [[0, '#FFF1B0'], [.16, '#FFD75A'], [.34, '#EFA71C'], [.46, '#FFE68C'], [.6, '#F6BA2C'], [.8, '#CF8210'], [1, '#F0AE26']] },
+      ventre: { v: [500, 430, 560, 770], s: [[0, '#C67C12'], [.5, '#A55F09'], [1, '#C67C12']] }, crete: { v: [480, 200, 300, 760], s: [[0, '#C67C12'], [.5, '#9A5607'], [1, '#C67C12']] } },
     /* les couleurs rares : peau, ventre et crete = des dégradés qui traversent tout le corps ; noir et blanc = le trait et le blanc de l'œil ; eclats = la couleur des étincelles */
     lave: { rare: 1, ombre: [.86, .66, .62], nom: 'Lave', corps: '#4A1524', vif: '#FFB02E', noir: '#1E0710', trait: '#FF9A2E', cerne: '#FF7A1F', bouche: '#FF5A1F', levre: '#1E0710', langue: '#FFD24A', joue: '#E0452A', vernis: '#2A0E1C', eclats: ['#FF7A1F', '#FFB52E', '#F0452A'], change: { NB: '#FFC93C', ND: '#9DB2EA', R: '#FF5A4A', R2: '#D93A30', C: '#F7DDB0' },
       peau: { v: [480, 90, 480, 890], s: [[0, '#2A0E1C'], [.45, '#4A1524'], [.66, '#8F1D24'], [.82, '#DE3B1C'], [.93, '#FF7A1F'], [1, '#FFB02E']] },

@@ -451,5 +451,9 @@
  "{n} repas noté": "{n} comida anotada",
  "{n} repas notés": "{n} comidas anotadas",
  "Prochain œuf dans {n} jour noté.": "Próximo huevo tras {n} día anotado.",
- "Prochain œuf dans {n} jours notés.": "Próximo huevo tras {n} días anotados."
+ "Prochain œuf dans {n} jours notés.": "Próximo huevo tras {n} días anotados.",
+ "Citron vert": "Verde limón",
+ "Pêche": "Durazno",
+ "Bordeaux": "Vino",
+ "Vitrail": "Vitral"
 };

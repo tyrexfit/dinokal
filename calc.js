@@ -1011,7 +1011,7 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(a.dino || b.dino ? { dino: a.dino || b.dino } : {}),
       ...(a.tdays || b.tdays ? { tdays: a.tdays || b.tdays } : {}),
       ...(a.acquis || b.acquis ? { acquis: [...a.acquis || [], ...b.acquis || []] } : {}), // un trophée gagné sur un des deux téléphones reste gagné
-      ...(a.oeufs || b.oeufs ? { oeufs: Object.fromEntries(['o', 'q', 'b'].map(k => [k, Math.max(a.oeufs?.[k] || 0, b.oeufs?.[k] || 0)])) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
+      ...(a.oeufs || b.oeufs ? { oeufs: (([x, y]) => Object.fromEntries(['o', 'q', 'b', 'a', 'd'].map(k => [k, Math.max(x?.[k] || 0, y?.[k] || 0)])))([a.oeufs, b.oeufs].map(cleanOeufs)) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
       ...(a.eus || b.eus ? { eus: [...a.eus || [], ...b.eus || []] } : {}),
       defis: uniq([...a.defis || [], ...b.defis || []], x => x.wk, 200),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
@@ -1268,36 +1268,54 @@ marmelade|confiture = 1 c. à soupe 20`;
   /* Combien de jours ont quelque chose de noté (poids, repas ou séance). */
   const joursNotes = state => Object.values(state.entries).filter(note).length;
   /* Mon dino : seules ces clés existent (le dessin vient de tables, jamais de texte reçu). */
-  const DINO = { c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige'],
-    h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal', 'royale'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile', 'pixel'], k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac', 'cape', 'fusee'],
-    m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe', 'fleur', 'epee'],
-    p: ['', 'tigre', 'requin', 'pasteque', 'dragon', 'lave', 'univers', 'ocean', 'amethyste', 'robot', 'ultime'] }; // p : un skin entier
+  const DINO = { c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige', 'citron', 'lavande', 'peche', 'bordeaux', 'massif'],
+    h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal', 'royale', 'haut', 'fete'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile', 'pixel', 'pirate', 'masque'],
+    k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac', 'cape', 'fusee', 'cravate', 'diamants', 'ailesdragon', 'ailes', 'bouee', 'baudruche'],
+    m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe', 'fleur', 'epee', 'glace', 'crayon', 'baguette'],
+    p: ['', 'tigre', 'requin', 'pasteque', 'dragon', 'lave', 'univers', 'ocean', 'amethyste', 'robot', 'ultime',
+      'girafe', 'vache', 'fraise', 'ananas', 'glace', 'couchant', 'papa', 'arcenciel', 'tricot', 'disco', 'vitrail', 'origami', 'aquarium', 'eruption', 'pixel', 'meteorite', 'alien', 'trouNoir', 'soleil', 'lune', 'momie'] }; // p : un skin entier
   /* Le nouveau dessin de Rex n'a plus ces accessoires : un look déjà enregistré ou un lien déjà envoyé reçoit le plus proche. */
   const DINO_NEUF = { h: { bonnet: 'casquette', cowboy: 'casquette', feu: 'bandeau', cristal: 'royale' }, y: { etoile: 'pixel' }, k: { defi: 'cape' }, m: { pomme: 'eau', shaker: 'eau', kettle: 'haltere', banane: 'eau', ballon: 'haltere', or: 'haltere', coupe: 'epee' } };
   const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'], p: [''] };
   const DINO_DEF = { c: 'vert', h: '', y: '', k: '', m: '', p: '' }; // Rex tout simple : chacun l'habille ensuite
   /* ---------- Les œufs ----------
-     Un œuf de bienvenue, puis un tous les 3 jours notés, et un de plus toutes les 20 coquilles. Ils se gagnent, ils ne s'achètent pas, et le poids n'y change rien.
-     OEUFS : ce qu'on peut y trouver, par rareté (0 Caillou, 1 Os, 2 Ambre, 3 Fossile, 4 Cristal, 5 Volcan, 6 Météorite, 7 Big Bang, 8 Extinction). Les skins (p) ne se trouvent que là.
-     state.oeufs = { o : œufs ouverts, q : coquilles ramassées, b : jours déjà notés qui ne comptent pas } ; state.eus = ce qu'on y a trouvé, « p:tigre ». */
+     Un œuf de bienvenue, puis un tous les 3 jours notés. Un double se change en os, et les os se dépensent à la boutique : un œuf de plus, ou ce qui ne se trouve que là.
+     Rien de tout ça ne se vend : ni les œufs ni les os ne s'achètent avec de l'argent, Premium n'en donne pas, et le poids n'y change rien.
+     OEUFS : ce qu'on peut y trouver, par rareté (0 Caillou, 1 Squelette, 2 Ambre, 3 Fossile, 4 Cristal, 5 Volcan, 6 Météorite, 7 Big Bang, 8 Extinction). Les skins (p) ne se trouvent que là. BOUTIQUE : le reste, avec son prix en os.
+     state.oeufs = { o : œufs ouverts, q : os gagnés, d : os dépensés, a : œufs achetés, b : jours déjà notés qui ne comptent pas } ; state.eus = ce qu'on a trouvé ou acheté, « p:tigre ». */
   const OEUFS = [
-    ['c:violet', 'c:rose', 'c:rouge', 'c:jaune', 'c:turquoise', 'c:chocolat', 'c:gris', 'c:nuit', 'c:neige', 'h:envers', 'y:rondes', 'k:echarpe', 'k:noeud', 'm:fleur'],
-    ['h:couronne', 'h:casque', 'y:soleil', 'y:coeur', 'k:chaine', 'k:medaille', 'k:ceinture'],
-    ['h:aureole', 'p:tigre', 'p:requin', 'p:pasteque'], ['p:ocean'], ['p:amethyste'], ['p:dragon', 'p:lave'], ['p:robot'], ['p:univers'], ['p:ultime']
-  ], OEUF_JOURS = 3, OEUF_COQ = 20, dansOeuf = OEUFS.flat();
-  /* dispo : œufs à ouvrir ; dans : jours à noter avant le prochain ; coq : coquilles en attente du prochain œuf. */
+    ['c:violet', 'c:rose', 'c:rouge', 'c:jaune', 'c:turquoise', 'c:chocolat', 'h:envers', 'h:fete', 'y:rondes', 'k:echarpe', 'k:noeud', 'k:cravate', 'm:fleur', 'm:crayon'],
+    ['c:gris', 'c:neige', 'h:couronne', 'h:casque', 'y:soleil', 'y:coeur', 'k:medaille', 'k:ceinture', 'm:glace'],
+    ['h:aureole', 'k:chaine', 'p:tigre', 'p:requin', 'p:pasteque', 'p:girafe', 'p:vache', 'p:fraise', 'p:ananas'],
+    ['c:nuit', 'p:ocean', 'p:glace', 'p:couchant', 'p:papa', 'p:arcenciel', 'p:tricot'],
+    ['k:diamants', 'p:amethyste', 'p:disco', 'p:vitrail', 'p:origami', 'p:aquarium'],
+    ['k:ailesdragon', 'p:dragon', 'p:lave', 'p:eruption'], ['p:robot', 'p:meteorite', 'p:pixel', 'p:alien'], ['p:univers', 'p:trouNoir', 'p:soleil', 'p:lune'], ['p:ultime', 'p:momie']
+  ], OEUF_JOURS = 3, OEUF_PRIX = 30, dansOeuf = OEUFS.flat();
+  const BOUTIQUE = { 'y:pirate': 25, 'c:citron': 40, 'h:haut': 40, 'k:bouee': 60, 'c:lavande': 60, 'k:baudruche': 80, 'c:peche': 80, 'y:masque': 100, 'c:bordeaux': 120, 'm:baguette': 150, 'k:ailes': 250, 'c:massif': 400 };
+  const aSoi = x => dansOeuf.includes(x) || Object.hasOwn(BOUTIQUE, x);
+  const cleanOeufs = x => {
+    const ent = v => Number.isInteger(v) && v >= 0 && v <= 1e7; if (!x || !ent(x.o) || !ent(x.q) || !ent(x.b)) return null;
+    const a = ent(x.a) ? x.a : Math.floor(x.q / 20), d = ent(x.d) ? x.d : a * 20; // avant la boutique, 20 coquilles donnaient un œuf : ceux-là restent donnés, le reste devient des os
+    return { o: x.o, q: x.q, b: x.b, a, d };
+  };
+  /* dispo : œufs à ouvrir ; dans : jours à noter avant le prochain ; os : ce qu'on peut dépenser ; n : ce qu'on a trouvé dans les œufs, sur « sur ». */
   function oeufs(state) {
-    const j = joursNotes(state), { o, q, b } = state.oeufs || { o: 0, q: 0, b: Math.max(0, j - 2 * OEUF_JOURS) }, n = Math.max(0, j - b); // suivi commencé avant les œufs : trois au plus pour commencer
-    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + Math.floor(q / OEUF_COQ) - o), dans: OEUF_JOURS - n % OEUF_JOURS, coq: q % OEUF_COQ, o, q, b };
+    const j = joursNotes(state), { o, q, b, a, d } = cleanOeufs(state.oeufs) || { o: 0, q: 0, b: Math.max(0, j - 2 * OEUF_JOURS), a: 0, d: 0 }, n = Math.max(0, j - b); // suivi commencé avant les œufs : trois au plus pour commencer
+    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + a - o), dans: OEUF_JOURS - n % OEUF_JOURS, os: Math.max(0, q - d), n: dansOeuf.filter(x => (state.eus || []).includes(x)).length, sur: dansOeuf.length, o, q, b, a, d };
   }
   /* Un œuf ouvert : ce qu'il donne est rangé tout de suite, avant la fin de l'animation. */
-  function oeufOuvre(state, eus, coq) { const { o, q, b } = oeufs(state); return { ...state, oeufs: { o: o + 1, q: q + coq, b }, eus: [...new Set([...state.eus || [], ...eus])].filter(x => dansOeuf.includes(x)) }; }
-  const cleanOeufs = x => { const ent = v => Number.isInteger(v) && v >= 0 && v <= 1e7; return x && ent(x.o) && ent(x.q) && ent(x.b) ? { o: x.o, q: x.q, b: x.b } : null; };
-  /* eus : ce qu'on a trouvé dans les œufs, à soi avec ou sans Premium. Sans Premium, un choix Premium redevient celui de base. Une récompense, elle, se porte avec ou sans Premium : l'écran « Mon dino » ne propose que celles qu'on a gagnées. */
-  function cleanDino(d, vip = true, eus = []) {
+  function oeufOuvre(state, eus, os) { const { o, q, b, a, d } = oeufs(state); return { ...state, oeufs: { o: o + 1, q: q + os, b, a, d }, eus: [...new Set([...state.eus || [], ...eus])].filter(aSoi) }; }
+  /* Acheter avec ses os : « oeuf », ou une clé de BOUTIQUE. Pas assez d'os, ou déjà à soi : null, et rien ne change. */
+  function achete(state, quoi) {
+    const { os, o, q, b, a, d } = oeufs(state), eus = state.eus || [], oeuf = quoi === 'oeuf', prix = oeuf ? OEUF_PRIX : Object.hasOwn(BOUTIQUE, quoi) && !eus.includes(quoi) ? BOUTIQUE[quoi] : Infinity;
+    return os < prix ? null : { ...state, oeufs: { o, q, b, a: a + (oeuf ? 1 : 0), d: d + prix }, ...(oeuf ? {} : { eus: [...eus, quoi] }) };
+  }
+  /* eus : ce qu'on a trouvé dans les œufs ou acheté avec ses os, à soi avec ou sans Premium. Sans Premium, un choix Premium redevient celui de base ; un skin ou un objet de la boutique, lui, n'est dans aucune offre. Une récompense se porte avec ou sans Premium : l'écran « Mon dino » ne propose que celles qu'on a gagnées.
+     eus = null : on ne vérifie que les noms (le look d'un ami, déjà vérifié par son appli, ou ce qui est enregistré). */
+  function cleanDino(d, vip = true, eus = vip ? null : []) {
     if (!d || typeof d !== 'object') return null;
     const o = {};
-    for (const s in DINO) if (DINO[s].includes(d[s])) { const v = DINO_NEUF[s]?.[d[s]] ?? d[s]; o[s] = vip || DINO_FREE[s].includes(v) || prixDe(s, v) || eus.includes(s + ':' + v) ? v : DINO_DEF[s]; }
+    for (const s in DINO) if (DINO[s].includes(d[s])) { const v = DINO_NEUF[s]?.[d[s]] ?? d[s], x = s + ':' + v; o[s] = !eus || DINO_FREE[s].includes(v) || prixDe(s, v) || eus.includes(x) || vip && s !== 'p' && !Object.hasOwn(BOUTIQUE, x) ? v : DINO_DEF[s]; }
     return Object.keys(o).length ? o : null;
   }
   function sanitize(raw) {
@@ -1337,12 +1355,12 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(cleanTdays(raw.tdays) ? { tdays: cleanTdays(raw.tdays) } : {}),
       ...(Array.isArray(raw.acquis) ? { acquis: BADGES.map(b => b.id).filter(id => raw.acquis.includes(id)) } : {}), // absent tant que rien n'a été compté
       ...(cleanOeufs(raw.oeufs) ? { oeufs: cleanOeufs(raw.oeufs) } : {}), // absent tant qu'aucun œuf n'a été ouvert
-      ...(Array.isArray(raw.eus) && raw.eus.length ? { eus: dansOeuf.filter(x => raw.eus.includes(x)) } : {}),
+      ...(Array.isArray(raw.eus) && raw.eus.length ? { eus: [...dansOeuf, ...Object.keys(BOUTIQUE)].filter(x => raw.eus.includes(x)) } : {}),
       ...(cleanDefis(raw.defis).length ? { defis: cleanDefis(raw.defis) } : {}),
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_COQ, oeufs, oeufOuvre, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, streakNow, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
+  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_PRIX, BOUTIQUE, oeufs, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, streakNow, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

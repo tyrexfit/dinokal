@@ -83,7 +83,7 @@ function aboOffer() {
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
 const CMP = [['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
-  ['Stats mois par mois et records', '–', '✓'], ['Toutes les couleurs et accessoires du dino', '–', '✓'], ['Export en tableur', '–', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
+  ['Stats mois par mois et records', '–', '✓'], ['Les couleurs et accessoires à couronne', '–', '✓'], ['Export en tableur', '–', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
 const KIND = ['ANNUAL', 'DUO', 'MONTHLY', 'LIFETIME']; // dans l'ordre d'affichage
 const kind = p => p.packageType === 'CUSTOM' && p.identifier === 'duo' ? 'DUO' : p.packageType;
 async function aboLoad() {
@@ -178,7 +178,7 @@ async function aboRestore() {
 function aboRow() {
   if (!ABO) return '';
   const o = offr(), fin = offertFin(), row = (id, t, s) => `<button class="frow" id="${id}"><span>${t}<small>${s}</small></span><b aria-hidden="true">›</b></button>`, d = duoInvite();
-  const etat = aVie() ? tx('Actif, à vie') : abonne ? tx('Actif. Gérer mon abonnement') : d ? tx('Offert par le Duo de {n}', { n: esc(d.n || '?') }) : fin > Date.now() ? tx('Offert jusqu’au {d}', { d: dt(Calc.iso(new Date(fin))) }) : tx('Stats, programmes et tout le dino');
+  const etat = aVie() ? tx('Actif, à vie') : abonne ? tx('Actif. Gérer mon abonnement') : d ? tx('Offert par le Duo de {n}', { n: esc(d.n || '?') }) : fin > Date.now() ? tx('Offert jusqu’au {d}', { d: dt(Calc.iso(new Date(fin))) }) : tx('Stats, programmes et tenues du dino');
   const duo = duoPaye ? row('pduo', tx('Mon Duo'), o?.duo?.invite ? tx('Avec {n}', { n: esc(o.duo.n || '?') }) : tx('Choisis avec qui le partager')) : abonne && !aVie() && localStorage.getItem(DUODISPO) ? row('pduo', tx('Passer au Duo'), tx('Premium pour deux, un seul abonnement')) : '';
   const parrain = parrainOn() || o?.mois ? row('ppar', tx('Un mois offert par ami'), o?.mois ? txn(o.mois, 'Un mois en réserve : à activer', '{n} mois en réserve : à activer') : tx('Invite un ami : vous gagnez chacun un mois de Premium')) : '';
   return `<section class="card list" style="margin-top:12px">${row('pabo', 'Dinokal Premium', etat)}${duo}${parrain}</section>`;

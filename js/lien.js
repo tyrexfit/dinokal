@@ -6,12 +6,14 @@
 /* Les adresses des boutiques, à remplir le jour de la sortie avec outils/liens.mjs. Vides : la page ouvre Dinokal dans le navigateur. */
 const BOUTIQUE = { ios: '', android: '' };
 /* Le look tient en 6 signes (5 dans les anciens liens) : la place de chaque valeur dans ces listes. Elles suivent Calc.DINO (vérifié par tests/lien.test.js) ;
-   le 6e n'est écrit que s'il sert, pour que les versions déjà installées lisent encore nos liens. Une nouveauté s'ajoute à la fin, sinon les liens déjà envoyés montreraient un autre dino. */
+   le 6e n'est écrit que s'il sert, pour que les versions déjà installées lisent encore nos liens. Une nouveauté s'ajoute à la fin, sinon les liens déjà envoyés montreraient un autre dino. 36 valeurs au plus par liste : un seul signe chacune. */
 const LOOK = {
-  c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige'],
-  h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal', 'royale'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile', 'pixel'],
-  k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac', 'cape', 'fusee'], m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe', 'fleur', 'epee'],
-  p: ['', 'tigre', 'requin', 'pasteque', 'dragon', 'lave', 'univers', 'ocean', 'amethyste', 'robot', 'ultime']
+  c: ['vert', 'bleu', 'orange', 'violet', 'rose', 'rouge', 'jaune', 'turquoise', 'chocolat', 'gris', 'nuit', 'neige', 'citron', 'lavande', 'peche', 'bordeaux', 'massif'],
+  h: ['', 'bandeau', 'casquette', 'envers', 'bonnet', 'couronne', 'cowboy', 'casque', 'aureole', 'toque', 'feu', 'cristal', 'royale', 'haut', 'fete'], y: ['', 'soleil', 'rondes', 'coeur', 'etoile', 'pixel', 'pirate', 'masque'],
+  k: ['', 'medaille', 'chaine', 'noeud', 'echarpe', 'ceinture', 'defi', 'sac', 'cape', 'fusee', 'cravate', 'diamants', 'ailesdragon', 'ailes', 'bouee', 'baudruche'],
+  m: ['haltere', '', 'eau', 'pomme', 'kettle', 'shaker', 'banane', 'ballon', 'or', 'coupe', 'fleur', 'epee', 'glace', 'crayon', 'baguette'],
+  p: ['', 'tigre', 'requin', 'pasteque', 'dragon', 'lave', 'univers', 'ocean', 'amethyste', 'robot', 'ultime',
+    'girafe', 'vache', 'fraise', 'ananas', 'glace', 'couchant', 'papa', 'arcenciel', 'tricot', 'disco', 'vitrail', 'origami', 'aquarium', 'eruption', 'pixel', 'meteorite', 'alien', 'trouNoir', 'soleil', 'lune', 'momie']
 };
 const lienNom = s => String(s || '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 /* { c : code, n : prénom, d : dino } → « ABCD2345.13200.L%C3%A9a » */

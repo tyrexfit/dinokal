@@ -48,13 +48,52 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 #album{position:absolute;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(32px + var(--mb))}
 #album header{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--mh) + 10px) 0 12px}
-#album h2{margin:0;font:800 28px/1 Rex,RexT,sans-serif;text-transform:uppercase}
+#album .rond{position:static;flex:none;margin-left:-6px;opacity:1;pointer-events:auto}
+.onglets{flex:1;display:flex;max-width:330px;padding:4px;border-radius:17px;background:var(--wash)}
+.onglets button{flex:1 1 auto;height:42px;padding:2px 8px 0;border-radius:13px;font:800 clamp(15px,5vw,20px)/1 Rex,RexT,sans-serif;text-transform:uppercase;white-space:nowrap}
+.onglets [aria-pressed=true]{background:var(--btn);color:var(--on)}
 #album h3{margin:26px 0 10px;padding:9px 14px 8px;border-radius:14px;font:500 16px/1.2 RexT,sans-serif;display:flex;align-items:center;gap:12px}
 #album h3 b{font:800 21px/1.1 Rex,RexT,sans-serif;text-transform:uppercase}
 #album h3 .crans{width:80px;height:9px;fill:currentColor;flex:none;margin-left:auto}
-#album h3 span{min-width:56px;text-align:right;white-space:nowrap}
+#album h3 span{min-width:56px;text-align:right;white-space:nowrap}#album h3 b+span{margin-left:auto}
 #album p{margin:0;text-wrap:balance;color:var(--mut)}
-#album .b{height:44px;padding:0 18px;font-size:16px}
+/* la boutique */
+.osi{flex:none;width:24px;height:24px}
+.bourse,.ligne{border-radius:22px;background:var(--card)}
+.bourse{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 14px;padding:12px 18px 16px}
+.bourse .osi{width:66px;height:66px}
+.bourse b{font:800 min(40px,10vw)/1 Rex,RexT,sans-serif;text-transform:uppercase}
+.bourse p{grid-column:1/-1}
+.ligne{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:14px 16px;text-align:left}
+.ligne .oeufi{flex:none;width:58px;height:58px;overflow:visible}
+.ligne>span:not(.prix){flex:1}
+.ligne b{display:block;font:800 21px/1.05 Rex,RexT,sans-serif;text-transform:uppercase;text-wrap:balance}
+.ligne small{display:block;margin-top:4px;font-size:16px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.prix{flex:none;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px 0 9px;border-radius:20px;background:var(--btn);color:var(--on);font-weight:700;font-size:18px}
+/* la fiche d'un objet, ou de l'œuf */
+.fiche{position:fixed;inset:auto 0 0;width:100%;max-width:440px;max-height:calc(100% - var(--mh) - 20px);margin:0 auto;overflow-y:auto;overscroll-behavior:contain;border:0;padding:10px 20px calc(18px + var(--mb));border-radius:26px 26px 0 0;background:var(--bg);color:var(--ink);text-align:center;animation:fiche .24s cubic-bezier(.2,.9,.3,1)}
+.fiche::backdrop{background:rgba(6,32,24,.5);animation:voile .2s}
+.nuit .fiche::backdrop{background:rgba(1,12,9,.66)}
+.fiche.out{transform:translateY(100%);transition:transform .18s ease-in}.fiche.out::backdrop{opacity:0;transition:opacity .18s}
+@keyframes fiche{from{transform:translateY(100%)}}@keyframes voile{from{opacity:0}}
+.grab{width:36px;height:4px;margin:0 auto 12px;border-radius:2px;background:var(--mut);opacity:.4}
+.montre{position:relative;display:grid;place-items:center;height:236px;border-radius:20px;overflow:hidden}
+.montre i{position:absolute;width:214px;height:214px;border-radius:50%}
+.montre .rex{position:relative;width:186px;height:186px;margin-top:22px;overflow:visible}
+.fiche h2{margin:16px 0 0;font:800 30px/1 Rex,RexT,sans-serif;text-transform:uppercase;text-wrap:balance}
+.fiche p{margin:8px 0 0;color:var(--mut);text-wrap:balance}
+.fiche .manque{font-weight:700;font-size:18px;color:var(--ink)}
+.choix{display:flex;gap:10px;margin-top:18px}
+.choix .b{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 14px}
+.choix .prix{height:auto;padding:0;background:none}
+.fiche table{width:100%;margin-top:14px;border-collapse:separate;border-spacing:0 5px;font-variant-numeric:tabular-nums}
+.fiche thead th{font-weight:500;font-size:15px;color:var(--mut)}
+.fiche tbody th{width:44%;text-align:left}
+.fiche tbody th span{display:block;padding:6px 12px;border-radius:10px;font-weight:700;white-space:nowrap}
+.fiche th:not(:first-child),.fiche td{padding-left:10px;text-align:right;white-space:nowrap}
+.fiche td .osi{width:21px;height:21px;margin-right:4px;vertical-align:-5px}
+@media(max-width:350px){.ligne{gap:10px;padding:14px 12px}.ligne .oeufi{width:48px;height:48px}}
+@media(max-height:640px){.fiche h2{margin-top:12px}.fiche table{margin-top:6px;border-spacing:0 3px}.fiche tbody th span{padding-block:3px}}
 .grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .grille button,.grille div{position:relative;aspect-ratio:256/360;border-radius:9px}
 .grille svg{width:100%;height:100%;display:block}
@@ -62,4 +101,5 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .grille .ombre{opacity:.2}.grille .ombre :not([fill=none]){fill:#000}.grille .ombre [stroke]:not([stroke=none]){stroke:#000}.nuit .grille .ombre{opacity:.4}
 .grille .pale{opacity:.36}
 .grille [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:1px}
-@media(min-width:620px){#tel{width:auto;height:min(calc(100vh - 40px),860px);aspect-ratio:390/844;border-radius:38px;box-shadow:0 0 0 100vmax rgba(8,41,31,.6)}}
+@media(prefers-reduced-motion:reduce){.fiche,.fiche::backdrop{animation:none}}
+@media(min-width:620px){.fiche{inset:0;height:fit-content;margin:auto;border-radius:26px}.fiche.out{transform:none;opacity:0}#tel{width:auto;height:min(calc(100vh - 40px),860px);aspect-ratio:390/844;border-radius:38px;box-shadow:0 0 0 100vmax rgba(8,41,31,.6)}}

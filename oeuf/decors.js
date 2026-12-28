@@ -18,8 +18,8 @@ const Decor = (() => {
   /* un galet : sa couleur, la lumière en haut à gauche, quelques points */
   const GRIS = [['#A3B5AC', '#C4D1CA', '#8A9E94'], ['#8FA39A', '#AFC0B8', '#788D83'], ['#B9C7C0', '#D8E2DD', '#9FB1A8'], ['#74897F', '#96A99F', '#60756B']];
   function galet(a, b) { const f = molle(a, b, .06, 9, .72), q = au(GRIS), pts = Array.from({ length: 3 }, () => [h(-.55, .6) * a, h(-.1, .5) * b, h(.045, .085) * a]); return c => { c.save(); c.fillStyle = q[2]; c.fill(f); c.clip(f); c.translate(-a * .08, -b * .17); c.fillStyle = q[0]; c.fill(f); ovale(c, -a * .36, -b * .46, a * .36, b * .17, q[1], -.22); for (const [x, y, r] of pts) rond(c, x, y, r, q[2]); c.restore(); }; }
-  /* un os de dessin animé */
-  function os(l, g) { const f = new Path2D(), r = g * .98, y = g * .62; f.rect(-l, -g * .5, 2 * l, g); for (const s of [-1, 1]) for (const t of [-1, 1]) { f.moveTo(s * l + r, t * y); f.arc(s * l, t * y, r, 0, PI2); } return c => { c.save(); c.fillStyle = '#DDD2BC'; c.fill(f); c.clip(f); c.translate(-g * .1, -g * .34); c.fillStyle = '#FFFBF0'; c.fill(f); c.restore(); }; }
+  /* un os de dessin animé ; trait : son contour, quand le fond est clair */
+  function os(l, g, trait = 0) { const f = new Path2D(), r = g * .98, y = g * .62; f.rect(-l, -g * .5, 2 * l, g); for (const s of [-1, 1]) for (const t of [-1, 1]) { f.moveTo(s * l + r, t * y); f.arc(s * l, t * y, r, 0, PI2); } return c => { if (trait) { c.strokeStyle = NOIR; c.lineWidth = trait; c.stroke(f); } c.save(); c.fillStyle = '#DDD2BC'; c.fill(f); c.clip(f); c.translate(-g * .1, -g * .34); c.fillStyle = '#FFFBF0'; c.fill(f); c.restore(); }; }
   /* un éclat à facettes : deux ou trois tons, comme une pierre taillée */
   function eclat(r, tons) { const n = 5 + Math.floor(h(0, 3)), t0 = h(0, 6), l = Array.from({ length: n }, (_, i) => { const t = t0 + (i + h(-.25, .25)) * PI2 / n, R = r * h(.7, 1.1); return [R * Math.cos(t), R * Math.sin(t)]; }), m = [h(-.2, .2) * r, h(-.3, .1) * r], q = l.map(() => au(tons)); return c => l.forEach((p, i) => poly(c, [m, p, l[(i + 1) % n]], q[i])); }
   const vague = (c, y, a, f, p, bas, q) => { c.fillStyle = q; c.beginPath(); c.moveTo(-M, bas); for (let x = -M; x <= W + M; x += 10) c.lineTo(x, y + a * Math.sin(x * f + p) + a * .4 * Math.sin(x * f * 2.3 + p * 1.7)); c.lineTo(W + M, bas); c.fill(); };
@@ -46,8 +46,10 @@ const Decor = (() => {
   /* des ronds qui gonflent et se vident : la poussière d'un dessin animé */
   function poussiere(c) { if (!d.bouffees) return; const q = V.nuit ? '#1F4F3E' : '#E9FAF0'; for (const b of d.bouffees) { const u = (e.T - d.t0 - d.retard - b.t) / .62; if (u <= 0 || u >= 1) continue; const s = sort(u * 1.5), x = b.x + b.dx * s, y = b.y + b.dy * s, r = b.r * s; c.fillStyle = q; c.beginPath(); c.arc(x, y, r, 0, PI2); if (u > .35) { const k = sort((u - .35) / .65); c.moveTo(x + r * k * 1.02, y); c.arc(x + r * .1 * (1 - k), y - r * .1 * (1 - k), r * k * 1.02, 0, PI2, true); } c.fill('evenodd'); } }
 
-  /* ---------- 2. Os : la moitié basse reste un bol, les os sautent ---------- */
+  /* ---------- 2. Squelette : la moitié basse reste un bol, les os sautent ---------- */
   function osselets(o) { const l = [[-1, 31, 10], [1, 28, 9.5], [-1, 21, 7.5], [1, 33, 10.5], [-1, 17, 6.5], [1, 19, 7], [-1, 26, 9], [1, 15, 6]]; l.forEach(([s, a, g], i) => { const loin = [104, 92, 72, 122, 128, 74, 138, 142][i]; lance(os(a, g), { x: 195 + s * h(4, 26), y: o.y, vx: s * loin / h(.86, .98), vy: h(-820, -600), th: h(0, 6), vth: s * h(6, 12), sol: o.sol - g * 1.1 + (i % 3) * 9 - 8, rebond: .34, plat: s * h(.06, .3), e: 1, devant: i % 2 == 0, ombre: g * 1.2, large: a * 1.25, attente: .02 * i, bruit: o.bruit }); }); }
+  /* un double : sa carte éclate en n os, qui retombent tout autour de Rex */
+  function butin(o) { for (let i = 0; i < o.n; i++) { const s = i % 2 ? 1 : -1, a = h(12, 21), g = a * h(.31, .36); lance(os(a, g, 4), { x: o.x + s * h(0, 44), y: o.y + h(-70, 50), vx: s * h(12, 140), vy: h(-560, -160), th: h(0, 6), vth: s * h(4, 12), g: 1900, sol: o.sol + h(-6, 22) - g, rebond: .38, plat: s * h(.04, .3), devant: i % 3 > 0, ombre: g * 1.3, large: a * 1.2, attente: h(0, .06), bruit: o.bruit }); } }
 
   /* ---------- 3. Ambre : la résine coule d'en haut, prend tout ce qui vole, puis casse ---------- */
   const RESINE = ['#9C4E0C', '#DB7F14', '#F7A524'];
@@ -117,7 +119,7 @@ const Decor = (() => {
 
   /* ---------- tout ce qui précède, au bon moment ---------- */
   const NEUF = [
-    () => ({ retard: .1 }), () => ({}), () => ({ k: 0, g: gouttes(), goutte: null, encre: NOIR }), () => ({ l: couches(), monte: 0, tombe: 0, pose: 0, encre: NOIR }), () => ({ k: 0, recule: 0, encre: '#FFFAF0' }),
+    () => ({ retard: .1 }), () => ({}), () => ({ k: 0, g: gouttes(), goutte: null, encre: NOIR }), () => ({ l: couches(), monte: 0, tombe: 0, pose: 0, encre: NOIR }), () => ({ k: 0, recule: 0 }),
     () => ({ mer: 0, devant: 0, roc: 0, feu: 0, b: bulles(), encre: '#FFFAF0' }),
     () => ({ m: pluie(), ciel: 0, nuit: 0, sol0: 0, trou: 0, ombre: 0, ondes: [], file: null, traits: Array.from({ length: 14 }, () => [h(-10, 400), h(0, 1.4), h(60, 190), h(2, 5)]), e: Array.from({ length: 46 }, () => [h(0, W), h(0, .8), h(.8, 2.3), h(0, 6)]), encre: '#FFFAF0' })
   ];
@@ -130,5 +132,5 @@ const Decor = (() => {
   function range(k) { if (d) d.sors = k; }
   function part() { for (const p of objets) { const v = 200 * Math.random(); Object.assign(p, { suit: null, pose: 0, sol: 1e4, ombre: 0, vy: -120 - v, vx: (p.x - 195) * .6, vth: h(-4, 4), g: 2600, attente: 0, bruit: null }); } }
   const vide = () => { d = null; objets = []; };
-  return { pose, derriere, milieu, devant, range, part, vide, eboulis, osselets, casseGoutte, choc, get d() { return d; } };
+  return { pose, derriere, milieu, devant, range, part, vide, eboulis, osselets, butin, casseGoutte, choc, get d() { return d; } };
 })();

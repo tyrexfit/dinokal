@@ -55,6 +55,14 @@ const carteTrophees = () => { const B = Calc.badges(state, today()).filter(b => 
 function carteOuvre(type, arg) { carteQ = { type, arg, retour: { tab, pview: pview === 'carte' ? null : pview, fview } }; tab = 'profil'; pview = 'carte'; abo = info = aview = fview = false; food = null; render(); }
 
 const carteImg = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+/* Rex en image, en entier : le cadre s'agrandit quand sa tenue dépasse (crête en flammes, haut-de-forme, feuilles d'ananas). On le dessine d'abord en petit, pour voir jusqu'où elle va. */
+async function carteRex(d, o) {
+  const image = (x, y, l, n) => carteImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(dinoSvg(d, { ...o, vb: `${x} ${y} ${l} ${l}` }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="200" height="200"', `width="${n}" height="${n}"`)));
+  const N = 140, c = document.createElement('canvas'), q = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = N; q.drawImage(await image(-241, -482, 1400, N), 0, 0, N, N); // un point = 10 unités du dessin, le bas du cadre reste à 918
+  const a = q.getImageData(0, 0, N, N).data; let g = N, dr = 0, h = N; for (let i = 0; i < N * N; i++) if (a[i * 4 + 3] > 24) { const x = i % N; if (x < g) g = x; if (x > dr) dr = x; h = Math.min(h, Math.floor(i / N)); }
+  const x0 = g * 10 - 251, x1 = dr * 10 - 221, l = Math.max(970, 928 - (h * 10 - 482), x1 - x0); // de quoi tout voir, jamais plus serré que d'habitude
+  return image(Math.round(Math.min(x0, Math.max(x1 - l, -26 - (l - 970) / 2))), Math.round(918 - l), Math.round(l), 1400);
+}
 async function carteDessine(c) {
   const W = 1080, H = 1920, M = W / 2, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H;
   await Promise.all(['800 80px Rex', '400 40px RexT', '700 40px RexT'].map(f => document.fonts.load(f, 'Aé5'))).catch(() => {}); // la police de Rex, pour les titres et les grands chiffres (w = 'rex')
@@ -79,8 +87,7 @@ async function carteDessine(c) {
   const bas = ecris2(c.titre, M, 466, 122, 'rex', 940, '#fffaf0', 78); if (c.sous) ecris(c.sous, M, 526 + bas, 42, 500, 900, '#bfe3d2');
   // Rex prend la place qui reste au-dessus de la réussite
   const petits = c.petits.slice(0, 3), haut = (c.sous ? 544 : 486) + bas, sol = c.seul ? 1370 : petits.length ? 985 : 1130, T = Math.min(c.seul ? 860 : 620, sol - haut);
-  const svg = dinoSvg({ ...myDino(), ...c.d }, { dodo: false, xmas: c.d && Object.keys(c.d).length ? false : noel, joie: !!c.fete, vb: '-26 -52 970 970' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace('width="200" height="200"', 'width="1400" height="1400"');
-  const rx = await carteImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  const rx = await carteRex({ ...myDino(), ...c.d }, { dodo: false, xmas: c.d && Object.keys(c.d).length ? false : noel, joie: !!c.fete });
   const dx = c.icone ? T * 0.2 : 0; // avec un badge, Rex se pousse : rien ne cache son museau
   x.fillStyle = 'rgba(0,0,0,.26)'; x.beginPath(); x.ellipse(M - dx, sol - T * 0.045, T * 0.36, T * 0.045, 0, 0, 7); x.fill();
   x.drawImage(rx, M - T / 2 + T * 0.01 - dx, sol - T, T, T);
