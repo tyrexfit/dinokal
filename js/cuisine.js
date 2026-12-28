@@ -234,7 +234,7 @@ function cuQuiz(z) {
       <div class="q"><h2>${cx('Ton niveau de flemme')}</h2><div class="opts">${CU_NIV.map(([n, d], i) => opt('n', i, q.n === i, cx(n), cx(d))).join('')}</div></div>
       <div class="q"><label class="opt"><input type="checkbox" id="deux"${q.deux ? ' checked' : ''}><span>${cx('Cuisiner une fois pour deux repas')}<small>${cx('Le dîner fait aussi le déjeuner du lendemain.')}</small></span></label></div>
       <div class="q"><h2>${cx('Dans ta cuisine, il y a')}</h2>${puces('e', CU_EQ, q.e)}</div>
-      <div class="q"><h2>${cx('Ce que tu ne manges pas')}</h2>${puces('sans', CU_SANS, q.sans)}<p class="small mut" style="margin-top:8px">${cx('Allergie ? Lis toujours les étiquettes : la recette ne connaît pas la marque que tu achètes.')}</p></div>`,
+      <div class="q"><h2>${cx('Ce que tu ne manges pas')}</h2>${puces('sans', CU_SANS, q.sans)}<div id="b12" role="status"></div><p class="small mut" style="margin-top:8px">${cx('Allergie ? Lis toujours les étiquettes : la recette ne connaît pas la marque que tu achètes.')}</p></div>`,
     () => `<h1>${cx('Où et à quel prix ?')}</h1>
       <div class="q"><h2>${cx('Où tu fais tes courses')}</h2><div class="opts">${CU_MAG.map(([k, n, d]) => opt('mag', k, q.mag === k, cx(n), d)).join('')}</div></div>
       <div class="q"><h2><label for="bud">${cx('Ton budget pour ces courses')}</label></h2><p class="mut" id="fou" role="status" style="min-height:2.9em;margin-bottom:8px">${cx('Je calcule ce qu’il faut compter…')}</p>
@@ -243,7 +243,8 @@ function cuQuiz(z) {
   ];
   view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div><div class="steps" role="img" aria-label="${cx('Étape {n} sur {m}', { n: s + 1, m: 3 })}">${[0, 1, 2].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>${page[s]()}<button class="btn" id="cs" style="margin-top:28px">${s < 2 ? cx('Continuer') : cx('Faire mon menu')}</button>`;
   const lu = n => [...view.querySelectorAll(`[name="${n}"]:checked`)].map(i => i.value);
-  view.querySelectorAll('[data-p]').forEach(g => g.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const L = q[g.dataset.p], k = b.dataset.k, on = !L.includes(k); q[g.dataset.p] = on ? [...L, k] : L.filter(x => x !== k); b.setAttribute('aria-pressed', on); });
+  const b12 = () => { const b = $('#b12'), v = q.sans.includes('vegan'); if (b && v !== !!b.firstChild) b.innerHTML = v ? `<p class="cu-info">${cx('Pense à la vitamine B12 : les plantes n’en apportent presque pas. Sans produits animaux, il faut la prendre en complément. Ton médecin ou ton pharmacien peut te conseiller.')}</p>` : ''; }; b12();
+  view.querySelectorAll('[data-p]').forEach(g => g.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const L = q[g.dataset.p], k = b.dataset.k, on = !L.includes(k); q[g.dataset.p] = on ? [...L, k] : L.filter(x => x !== k); b.setAttribute('aria-pressed', on); b12(); });
   if (s === 0) {
     const p = n => { q.pers = Math.min(6, Math.max(1, q.pers + n)); $('#pn').textContent = nf(q.pers); $('#pm').disabled = q.pers === 1; $('#pp').disabled = q.pers === 6; $('#pt').hidden = q.pers === 1; };
     $('#pm').onclick = () => p(-1); $('#pp').onclick = () => p(1); p(0);
