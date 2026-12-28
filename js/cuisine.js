@@ -16,12 +16,13 @@ const cuisineOk = () => !!CUISINE_L[lang] && !!state;
 
 /* ---------- Ce qui est gardé ----------
    { q : réponses, menu, d0 : premier jour, pris : { ingrédient: grammes achetés }, chez : déjà à la maison, stock : restes des menus d'avant,
-     cal : réglage des prix, fav, non : recettes préférées ou refusées, vus : celles du dernier menu, vue : lignes « Au menu » de Repas } */
+     cal : réglage des prix, fav, non : recettes préférées ou refusées, vus : celles du dernier menu, vue : lignes « Au menu » de Repas,
+     air : dernier choix « Au four » ou « À l'air fryer » sur une recette ; sans choix, l'air fryer s'il y en a un } */
 function cu() {
   if (CU) return CU;
   let o = null; try { o = JSON.parse(localStorage.getItem(CUISINE_K)); } catch { /* illisible : on repart de zéro */ }
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, L = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
-  o = obj(o); return CU = { ...o, pris: obj(o.pris), chez: obj(o.chez), stock: obj(o.stock), vue: obj(o.vue), fav: L(o.fav), non: L(o.non), vus: L(o.vus), cal: o.cal > 0.3 && o.cal < 3 ? o.cal : 0 };
+  o = obj(o); return CU = { ...o, pris: obj(o.pris), chez: obj(o.chez), stock: obj(o.stock), vue: obj(o.vue), fav: L(o.fav), non: L(o.non), vus: L(o.vus), cal: o.cal > 0.3 && o.cal < 3 ? o.cal : 0, air: typeof o.air === 'boolean' ? o.air : undefined };
 }
 function cuSave() {
   try { localStorage.setItem(CUISINE_K, JSON.stringify(cu())); } catch { toast(tx('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.'), 6000); return false; }
@@ -34,7 +35,7 @@ const CU_Q = { j: 7, m: [0, 1, 2, 3], pers: 1, n: 1, deux: true, e: ['p', 'f', '
 function cuRep(o) {
   o = o && typeof o === 'object' ? o : {}; const parmi = (v, L, d) => L.includes(v) ? v : d, sous = (v, L) => Array.isArray(v) ? L.filter(x => v.includes(x)) : null, m = sous(o.m, [0, 1, 2, 3]);
   return { j: parmi(o.j, [3, 5, 7], CU_Q.j), m: m?.length ? m : CU_Q.m, pers: parmi(o.pers, [1, 2, 3, 4, 5, 6], 1), n: parmi(o.n, [0, 1, 2], 1), deux: o.deux !== false,
-    e: sous(o.e, ['p', 'f', 'm', 'x']) || CU_Q.e, sans: sous(o.sans, Object.keys(Menu.SANS)) || [], mag: parmi(o.mag, Object.keys(Menu.MAG), 'grande'), bud: o.bud >= 5 && o.bud <= 3000 ? o.bud : null };
+    e: sous(o.e, ['p', 'f', 'a', 'm', 'x']) || CU_Q.e, sans: sous(o.sans, Object.keys(Menu.SANS)) || [], mag: parmi(o.mag, Object.keys(Menu.MAG), 'grande'), bud: o.bud >= 5 && o.bud <= 3000 ? o.bud : null };
 }
 const cuQ = () => { const c = cu(), dans = new Set(c.menu?.ev.map(e => e.r)); return { ...cuRep(c.q), cal: c.cal || 1, fav: c.fav, non: c.non.filter(id => !dans.has(id)) }; };
 /* L'objectif de chaque jour du menu : les jours de séance et de repos ne se ressemblent pas. */
@@ -77,7 +78,7 @@ function qte(id, g) {
   if (o.u) { const n = g / o.u[0]; return n === 0.25 || n === 0.75 ? CT.de(demi(n), t[1]).replace(/ /g, NB) : `${demi(n)}${NB}${cuMot(n, t[1], t[2])}`; } // « ¼ d'avocat », « ½ avocat »
   if (o.sp && g < o.sp[0] * 4) {
     const [S, s] = o.sp; let T = Math.floor(g / S + 0.03), r = Math.round((g - T * S) / (s / 2)); if (r < 0) r = 0; if (r * s / 2 >= S - s / 4) { T++; r = 0; }
-    if (T && r === 1) r = 0; // à côté d'une cuillère à soupe, une demi-cuillère à café ne change rien
+    if (T && r === 1) r = 0; if (T && r === 5) { T++; r = 0; } // à côté d'une cuillère à soupe, une demi-cuillère à café ne change rien
     if (T && r === 3) return `${demi(T + 0.5)}${NB}${cuil('c. à soupe')}`;
     return [T && `${T}${NB}${cuil('c. à soupe')}`, (r || !T) && `${demi(Math.max(1, r) / 2)}${NB}${cuil('c. à café')}`].filter(Boolean).join(' + ');
   }
@@ -94,7 +95,7 @@ const cuCote = P => P.map(([id, g]) => Menu.I[id].u ? CT.avec?.[id] ? CT.de(qte(
 const eur = (v, d = 0) => `${nf(d ? Math.round(v * 10) / 10 : Math.round(v), d)}${NB}€`;
 const cuMin = n => n < 60 ? `${n}${NB}min` : `${Math.floor(n / 60)}${NB}h${n % 60 ? `${NB}${n % 60}` : ''}`;
 /* Ce qu'on met dans le panier : « 1 barquette de 500 g », « 1 boîte de 6 œufs », « 3 avocats », « 600 g ». */
-const EGOUTTE = new Set(['lentilles', 'pchiche', 'hr', 'mais', 'thon']); // le poids utile d'une boîte, écrit « égoutté » sur l'étiquette
+const EGOUTTE = new Set(['lentilles', 'pchiche', 'hr', 'hb', 'mais', 'thon', 'maquereau', 'olive', 'ananas']); // le poids utile d'une boîte, écrit « égoutté » sur l'étiquette
 function achatTxt(x) {
   const o = Menu.I[x.id], t = CT.achat[x.id] || CT.ing[x.id];
   if (o.pk) return x.a.L.map(([n, f]) => cx('{n} {e} de {q}', { n: nf(n), e: cuMot(n, ...CT.em[o.em]), q: o.u ? `${nf(f / o.u[0])}${NB}${t[2]}` : poids(f, o.ml) + (EGOUTTE.has(x.id) ? ` ${cx('égoutté')}` : '') })).join(' + ');
@@ -107,7 +108,11 @@ function cuPortion(r) {
   const pl = state.plan, m = r.t === 1 ? 2 : r.t, K = pl.kcal * (r.t === 1 ? (Menu.PK[1] + Menu.PK[2]) / 2 : Menu.PK[m]), P = pl.p * Menu.PP[m], cle = `${r.id} ${Math.round(K)} ${Math.round(P)}`;
   let v = cuPort.get(cle); if (!v) { v = Menu.portion(r, K, P).i; cuPort.set(cle, v); } return v;
 }
-const cuDuree = r => cuMin(r.p + r.c);
+/* Au four ou à l'air fryer : les deux façons sont écrites (4e partie d'une recette dans recettes-xx.js : { n° d'étape: texte, c: conseil }, une étape vide disparaît). */
+const cuAir = r => r.e.includes('a') || r.e.includes('F') && (cu().air ?? cuRep(cu().q).e.includes('a'));
+const cuTemps = r => cuAir(r) && r.a || [r.p, r.c];
+function cuEtapes(r, air) { const [, E, conseil, A] = CT.rec[r.id]; return air && A ? [E.map((s, i) => A[i + 1] ?? s).filter(Boolean), A.c ?? conseil] : [E, conseil]; }
+const cuDuree = r => { const [p, c] = cuTemps(r); return cuMin(p + c); };
 const cuVeilleDe = r => r?.r >= 240; // à préparer la veille (repos au frigo ou au congélateur)
 const cuTit = id => CT.rec[id][0];
 const cuPlat = (r, grand) => Plats.svg(r, grand ? 'gd' : '');
@@ -143,6 +148,7 @@ const cuQuizGo = () => {
 /* ---------- Le menu ---------- */
 const CU_JOUR = [0, 1, 3, 2]; // ordre des repas dans la journée : petit-déj, déjeuner, collation, dîner
 const cuSlot = m => m === 3 ? cx('Collation') : tx(SLOTS[m]);
+const cuPour = (r, n) => r.lot ? cxn(n, 'pour {n} jour', 'pour {n} jours') : cxn(n, 'pour {n} repas', 'pour {n} repas'); // une fournée se mange une part par jour
 function cuRien(el, t) {
   el.innerHTML = `<section class="empty">${cuRex('')}<h1>${cx('Un menu fait pour toi')}</h1><p class="mut" style="margin:8px 0 20px">${t}</p><button class="btn" id="cgo">${cx('Faire mon menu')}</button><p class="small mut" style="margin-top:12px">${cx('Tes réponses restent sur ton téléphone.')}</p></section>`;
   $('#cgo').onclick = cuQuizGo;
@@ -153,9 +159,9 @@ function cuMenu(el) {
   const J = Array.from({ length: M.j }, (_, i) => Menu.jour(M, i)), moy = x => J.reduce((a, j) => a + j[x], 0) / J.length, pl = Calc.dayPlan(state, date), tous = [0, 1, 2, 3].every(m => q.m.includes(m));
   const repasJ = CU_JOUR.flatMap(m => M.ev.flatMap((e, x) => e.l.flatMap((s, y) => s[0] === d && s[1] === m ? [[m, e, x, s, y]] : [])));
   const ligne = ([m, e, x, s, y]) => {
-    const r = Menu.R.get(e.r), T = Menu.total([...s[2], ...s[3]]), note = cuFait(date, m, e.r), pret = e.t === 1 && y > 0;
-    const quand = pret ? cx('déjà cuisiné') : (cuVeilleDe(r) ? cx('à préparer la veille') : cuDuree(r)) + (e.t === 1 && e.l.length > 1 ? `${NB}· ${cxn(e.l.length, 'pour {n} repas', 'pour {n} repas')}` : '');
-    return `<div class="mrow cu-l"><button class="frow" data-r="${x},${y}">${cuPlat(r)}<span><small>${cuSlot(m)}</small><b>${esc(cuTit(e.r))}</b><small>${nf(T.k)}${NB}kcal · ${tx('P')}${NB}${nf(T.p)}${NB}g · ${quand}</small></span></button>${date > t ? '' : note ? `<span class="cu-ok" role="img" aria-label="${cx('Noté')}">✓</span>` : `<button class="plus" data-n="${x},${y}" aria-label="${cx('Ajouter {n} à ma journée', { n: esc(cuTit(e.r)) })}">+</button>`}</div>`;
+    const r = Menu.R.get(e.r), T = Menu.total([...s[2], ...s[3]]), note = cuFait(date, m, e.r), pret = (e.t === 1 || r.lot) && y > 0;
+    const quand = pret ? cx(r.lot ? 'déjà prêt' : 'déjà cuisiné') : (cuVeilleDe(r) ? cx('à préparer la veille') : cuDuree(r)) + ((e.t === 1 || r.lot) && e.l.length > 1 ? `${NB}· ${cuPour(r, e.l.length)}` : '');
+    return `<div class="mrow cu-l"><button class="frow" data-r="${x},${y}">${cuPlat(r)}<span><small>${cuSlot(m)}</small><b>${esc(cuTit(e.r))}</b><small>${nf(T.k)}${NB}kcal${NB}· ${tx('P')}${NB}${nf(T.p)}${NB}g${NB}· ${quand}</small></span></button>${date > t ? '' : note ? `<span class="cu-ok" role="img" aria-label="${cx('Noté')}">✓</span>` : `<button class="plus" data-n="${x},${y}" aria-label="${cx('Ajouter {n} à ma journée', { n: esc(cuTit(e.r)) })}">+</button>`}</div>`;
   };
   const demain = M.ev.filter(e => cuVeilleDe(Menu.R.get(e.r)) && e.l.some(s => s[0] === d + 1)).map(e => cuTit(e.r));
   const cible = cuCible(q, c.d0), avant = c.ck, change = avant && Math.abs(cible.base.k - avant[0]) > avant[0] * 0.03, trop = q.bud && K.total > q.bud * 1.03;
@@ -199,6 +205,7 @@ function cuFais(q, d0) {
     if (c.menu) { const L = Menu.courses(c.menu, cuQ(), cuStock()).L; if (L.length && L.filter(x => c.pris[x.id]).length >= L.length / 2) c.stock = Menu.restes(c.menu, cuQ(), c.stock); c.vus = [...new Set(c.menu.ev.map(e => e.r))]; }
     const Q = { ...q, cal: c.cal || 1, fav: c.fav, non: c.non }, C = cuCible(q, d0), M = Menu.genere(Q, C, { graine: Math.random() * 2 ** 31 | 0, vus: c.vus, stock: c.stock });
     if (!M) { if (food) render(); return toast(cx('Trop peu de recettes pour tout ça à la fois : enlève un repas, ou une case de « Ce que tu ne manges pas ».'), 7000); }
+    if (cuRep(c.q).e.join() !== q.e.join()) c.air = undefined; // la cuisine a changé
     c.q = q; c.d0 = d0; c.pris = {}; c.chez = {}; c.essai = 1; cuPose(M, C);
     setTimeout(() => { // calculé en un dixième de seconde : sans cette petite attente, l'écran d'avant ne serait qu'un éclair
       if (food?.v !== 'cuisine') return; // parti ailleurs entre-temps : le menu l'attend
@@ -210,7 +217,7 @@ function cuFais(q, d0) {
 /* ---------- Les questions ---------- */
 const CU_NIV = [['La flemme', '15 min maximum'], ['Vite fait', '25 min maximum'], ['J’aime cuisiner', 'Jusqu’à 50 min']];
 const CU_MAG = [['discount', 'Discount', 'Lidl, Aldi, Netto'], ['grande', 'Grande surface', 'Leclerc, Carrefour, Auchan, Intermarché'], ['quartier', 'Magasin de quartier', 'Monoprix, Franprix, Carrefour City'], ['bio', 'Magasin bio', 'Biocoop, Naturalia']];
-const CU_EQ = [['p', 'Plaques'], ['f', 'Four'], ['m', 'Micro-ondes'], ['x', 'Mixeur']];
+const CU_EQ = [['f', 'Four'], ['a', 'Air fryer'], ['m', 'Micro-ondes'], ['x', 'Mixeur'], ['p', 'Poêle et casserole']];
 const CU_SANS = [['vege', 'Végétarien'], ['vegan', 'Végan'], ['porc', 'Sans porc'], ['poisson', 'Sans poisson'], ['gluten', 'Sans gluten'], ['lait', 'Sans lait'], ['oeufs', 'Sans œufs'], ['coque', 'Sans fruits à coque'], ['arachide', 'Sans arachide'], ['soja', 'Sans soja'], ['sesame', 'Sans sésame'], ['moutarde', 'Sans moutarde']];
 function cuQuiz(z) {
   dinoStop();
@@ -321,26 +328,31 @@ function cuTexte() {
 
 /* ---------- Le carnet de recettes ---------- */
 const CU_T = [[1, 'Plats'], [0, 'Petits-déj'], [3, 'Collations'], ['f', '★ Préférées']];
-const CU_F = { vite: ['15 min', r => r.p + r.c <= 15], prix: ['Petit prix', (r, p) => p <= (r.t === 1 ? 2.3 : r.t ? 0.9 : 1.4)], prot: ['Riche en protéines', (r, p, t) => t.p * 4 >= t.k * 0.29], vege: ['Végétarien', r => Menu.permis(r, { sans: ['vege'] })], vegan: ['Végan', r => Menu.permis(r, { sans: ['vegan'] })], four: ['Sans four', r => !r.e.includes('f')], froid: ['Sans cuisson', r => !r.c], gele: ['Se congèle', r => r.cg] };
+const CU_F = { vite: ['15 min', r => cuTemps(r)[0] + cuTemps(r)[1] <= 15], air: ['Air fryer', r => /[aF]/.test(r.e)], prix: ['Petit prix', (r, p) => p <= (r.t === 1 ? 2.3 : r.t ? 0.9 : 1.4)], prot: ['Riche en protéines', (r, p, t) => t.p * 4 >= t.k * 0.29], vege: ['Végétarien', r => Menu.permis(r, { sans: ['vege'] })], vegan: ['Végan', r => Menu.permis(r, { sans: ['vegan'] })], aufour: ['Au four', r => /[fF]/.test(r.e)], four: ['Sans four', (r, p, t, q) => !/f/.test(r.e) && (!/[aF]/.test(r.e) || q.e.includes('a'))], froid: ['Sans cuisson', r => !r.c], gele: ['Se congèle', r => r.cg] };
 const sansAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase();
 /* Les mots où une recette se cherche : son titre, puis ses ingrédients et les autres noms qu'on leur donne (« steak », « poisson »). */
-const cuMots = r => { const s = CT.rec[r.id]; return s.mots ||= [sansAcc(s[0]), sansAcc([s[0], ...r.i.map(([id]) => `${CT.ing[id][0]} ${CT.syn?.[id] || ''}`)].join(' '))]; };
+const cuMots = r => { const s = CT.rec[r.id]; return s.mots ||= [sansAcc(s[0]), sansAcc([s[0], ...r.i.map(([id]) => `${CT.ing[id][0]} ${CT.syn?.[id] || ''}`), /[aF]/.test(r.e) ? 'air fryer airfryer' : '', /[fF]/.test(r.e) ? 'four' : ''].join(' '))]; };
 function cuCarnet(el) {
-  const c = cu(), q = cuQ(), f = food.f ??= { q: '', t: 1, on: [] };
+  const c = cu(), q = cuQ(), f = food.f ??= { q: '', t: 1, on: [], nb: 40 };
   el.innerHTML = `<div class="field cu-q"><input id="cq" type="search" autocomplete="off" placeholder="${cx('Un plat, un ingrédient…')}" aria-label="${cx('Chercher une recette')}" value="${esc(f.q)}"></div>
     <div class="chips pkg" id="ctt">${CU_T.map(([k, n]) => `<button data-k="${k}" aria-pressed="${String(f.t) === String(k)}">${cx(n)}</button>`).join('')}</div>
-    <div class="chips pkg" id="cff">${Object.entries(CU_F).map(([k, [n]]) => `<button data-k="${k}" aria-pressed="${f.on.includes(k)}">${cx(n)}</button>`).join('')}</div><p class="small mut" id="cnb" role="status" style="margin:12px 4px 8px"></p><section class="card list" id="cls"></section><p class="small mut" id="cca" style="margin:10px 4px 0"></p>`;
+    <div class="chips pkg" id="cff">${Object.entries(CU_F).map(([k, [n]]) => `<button data-k="${k}" aria-pressed="${f.on.includes(k)}">${cx(n)}</button>`).join('')}</div><p class="small mut" id="cnb" role="status" style="margin:12px 4px 8px"></p><section class="card list" id="cls"></section><i id="cfi"></i><p class="small mut" id="cca" style="margin:10px 4px 0"></p>`;
+  /* Les dessins de 200 plats d'un coup, c'est lent sur un petit téléphone : 40 lignes, puis la suite en descendant. f.nb se garde : en revenant d'une recette, on retrouve sa place. */
+  let L = [], vus = 0;
+  const ligne = x => `<button class="frow cu-r" data-r="${x.r.id}">${cuPlat(x.r)}<span><b>${esc(cuTit(x.r.id))}</b><small>${cuDuree(x.r)}${NB}· ${nf(x.t.k)}${NB}kcal${NB}· ${tx('P')}${NB}${nf(x.t.p)}${NB}g</small></span><em>≈${NB}${eur(x.e, 2)}</em></button>`;
+  const suite = n => { $('#cls').insertAdjacentHTML('beforeend', L.slice(vus, n).map(ligne).join('')); vus = n; f.nb = Math.max(f.nb, n); };
+  const bas = new IntersectionObserver(([x]) => { if (x.isIntersecting && vus < L.length) { suite(vus + 40); bas.unobserve(x.target); bas.observe(x.target); } }, { rootMargin: '900px' }); bas.observe($('#cfi'));
   const liste = () => {
     const mots = sansAcc(f.q).split(/\s+/).filter(Boolean).map(m => m.length > 4 ? m.replace(/(?:es|e|s|x)$/, '') : m), dans = s => mots.every(m => s.includes(m)); let caches = 0; // « hachée », « courgettes » : la fin du mot ne compte pas
-    const L = Menu.D.rec.filter(r => f.t === 'f' ? c.fav.includes(r.id) : r.t === f.t).map(r => { const i = cuPortion(r); return { r, t: Menu.total(i), e: Menu.cout(i, q) }; }).filter(x => f.on.every(k => CU_F[k][1](x.r, x.e, x.t)) && (!mots.length || dans(cuMots(x.r)[1])))
+    L = Menu.D.rec.filter(r => f.t === 'f' ? c.fav.includes(r.id) : r.t === f.t).map(r => { const i = cuPortion(r); return { r, t: Menu.total(i), e: Menu.cout(i, q) }; }).filter(x => f.on.every(k => CU_F[k][1](x.r, x.e, x.t, q)) && (!mots.length || dans(cuMots(x.r)[1])))
       .filter(x => { const ok = f.t === 'f' || Menu.permis(x.r, q); if (!ok) caches++; return ok; }).sort((a, b) => mots.length ? dans(cuMots(b.r)[0]) - dans(cuMots(a.r)[0]) : 0);
     $('#cnb').textContent = L.length ? `${cxn(L.length, '{n} recette', '{n} recettes')}, ${cx('avec tes quantités')}` : '';
-    $('#cls').hidden = !L.length; $('#cls').innerHTML = L.map(x => `<button class="frow cu-r" data-r="${x.r.id}">${cuPlat(x.r)}<span><b>${esc(cuTit(x.r.id))}</b><small>${cuDuree(x.r)} · ${nf(x.t.k)}${NB}kcal · ${tx('P')}${NB}${nf(x.t.p)}${NB}g</small></span><em>≈${NB}${eur(x.e, 2)}</em></button>`).join('');
+    $('#cls').hidden = !L.length; $('#cls').innerHTML = ''; vus = 0; suite(f.nb);
     $('#cca').textContent = !L.length && !caches ? f.t === 'f' && !c.fav.length ? cx('Touche l’étoile d’une recette pour la retrouver ici. Tes préférées passent aussi en premier dans tes menus.') : cx('Aucune recette ne correspond. Enlève un filtre.') : caches ? cxn(caches, '{n} recette cachée : elle contient ce que tu ne manges pas.', '{n} recettes cachées : elles contiennent ce que tu ne manges pas.') : '';
-    $('#cls').querySelectorAll('[data-r]').forEach(b => b.onclick = () => cuVa({ p: 'rec', r: b.dataset.r }));
   };
   const puces = (id, fn) => $(id).onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; fn(b.dataset.k); $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', id === '#ctt' ? x === b : f.on.includes(x.dataset.k))); liste(); };
   puces('#ctt', k => { f.t = k === 'f' ? 'f' : +k; }); puces('#cff', k => { f.on = f.on.includes(k) ? f.on.filter(x => x !== k) : [...f.on, k]; });
+  $('#cls').onclick = e => { const b = e.target.closest('[data-r]'); if (b) cuVa({ p: 'rec', r: b.dataset.r }); };
   $('#cq').oninput = () => { f.q = $('#cq').value; liste(); }; liste();
 }
 
@@ -358,33 +370,35 @@ function cuRec(z) {
   if (e) {
     const s = e.l[z.y], S = une ? e.l : [s]; A = s[2]; P = s[3];
     L = S.reduce((a, x) => cuPlus(a, x[2]), []); if (q.pers > 1) L = cuPlus(L, Menu.fois(Menu.base(r), (q.pers - 1) * S.length));
-    dit = [S.length > 1 ? cxn(S.length, 'pour {n} repas', 'pour {n} repas') : '', q.pers > 1 ? cxn(q.pers, 'pour {n} personne', 'pour {n} personnes') : ''].filter(Boolean).join(', ');
+    dit = [S.length > 1 ? cuPour(r, S.length) : '', q.pers > 1 ? cxn(q.pers, 'pour {n} personne', 'pour {n} personnes') : ''].filter(Boolean).join(', ');
   } else { z.n ??= r.lot || 1; A = cuPortion(r); L = Menu.fois(A, z.n); }
   const Q = new Map(L), al = Menu.aliment(A), t = Menu.total(A), plus = P.length ? Menu.total(P) : null, part = L.length && L.reduce((a, x) => a + x[1], 0) > A.reduce((a, x) => a + x[1], 0) * 1.02;
-  const mat = [...new Set([...r.e].flatMap(k => ({ p: ['plaques'], f: ['four'], m: ['micro-ondes'], x: ['mixeur'], b: ['bouilloire'], M: ['micro-ondes ou plaques'] })[k] || []))].map(x => cx(x)), al2 = [...Menu.contient(r)].filter(k => CT.al[k]).map(k => CT.al[k]), fav = c.fav.includes(r.id), non = c.non.includes(r.id);
+  const air = cuAir(r), deux = r.e.includes('F'), [pre, cuit] = cuTemps(r), [E, conseil] = cuEtapes(r, air);
+  const mat = [...r.e].map(k => ({ p: 'poêle', c: 'casserole', f: 'four', a: 'air fryer', F: air ? 'air fryer' : 'four', m: 'micro-ondes', M: 'micro-ondes ou casserole', N: 'micro-ondes ou poêle', x: 'mixeur', b: 'bouilloire' })[k]).map(x => cx(x)), al2 = [...Menu.contient(r)].filter(k => CT.al[k]).map(k => CT.al[k]), fav = c.fav.includes(r.id), non = c.non.includes(r.id);
   const date = e ? Calc.addDays(c.d0, e.l[z.y][0]) : day, quand = date > today() ? today() : date, slot = e ? e.l[z.y][1] : r.t === 1 ? (h => h === 0 || h === 3 ? (new Date().getHours() < 16 ? 1 : 2) : h)(slotNow()) : r.t, note = cuFait(quand, slot, r.id);
   // Un plat pour deux repas : le premier jour on garde une part, le second on la réchauffe
-  const reste = e?.t === 1 && z.y > 0, s2 = e?.t === 1 && !z.y ? e.l[1] : null, suite = s2 && `${dt(Calc.addDays(c.d0, s2[0]), { weekday: 'long' })} (${minus(cuSlot(s2[1]))})`;
-  const fait = (n, s) => `<div><b>${n}</b><small>${s}</small></div>`, tps = T[1].some(s => s.search(CT.min) >= 0);
-  const aide = [mat.length && cx('Il te faut : {l}.', { l: mat.join(', ') }), tps && cx('Touche un temps pour lancer le minuteur.'), tps && OS !== 'ios' && cx('Garde l’appli ouverte : c’est elle qui sonne.')].filter(Boolean).join(' ');
+  const reste = e && une && z.y > 0, long = e && r.lot && e.l.at(-1)[0] - e.l[0][0] > r.g, s2 = e?.t === 1 && !z.y ? e.l[1] : null, suite = s2 && `${dt(Calc.addDays(c.d0, s2[0]), { weekday: 'long' })} (${minus(cuSlot(s2[1]))})`;
+  const fait = (n, s) => `<div><b>${n}</b><small>${s}</small></div>`, tps = E.some(s => s.search(CT.min) >= 0);
+  const aide = [mat.length && cx('Il te faut : {l}.', { l: mat.join(', ') }), air && cx('Une seule couche dans le panier : s’il est trop petit, cuis en deux fois.'), tps && cx('Touche un temps pour lancer le minuteur.'), tps && OS !== 'ios' && cx('Garde l’appli ouverte : c’est elle qui sonne.')].filter(Boolean).join(' ');
   view.innerHTML = `<article class="cu-rec"><div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><button id="cf" class="cu-f" aria-pressed="${fav}" aria-label="${cx('Recette préférée')}">${fav ? '★' : '☆'}</button></div>
     ${cuPlat(r, true)}<h1>${esc(T[0])}</h1>
-    <div class="cu-t">${fait(cuDuree(r), r.c ? cx('dont {n} de cuisson', { n: cuMin(r.c) }) : cx('sans cuisson'))}${fait(nf(t.k), 'kcal')}${fait(`${nf(t.p)}${NB}g`, cx('protéines'))}${fait(`≈${NB}${eur(Menu.cout(A, q), 2)}`, cx('ta part'))}</div>
-    <p class="small mut" style="text-align:center">${cx('Pour toi : {c} g de glucides, {f} g de lipides', { c: nf(t.c), f: nf(t.f) })}${al.mi.fi != null ? cx(', {n} g de fibres', { n: nf(al.mi.fi * al.g / 100) }) : ''}.${cuVeilleDe(r) ? ` ${cx('À préparer la veille.')}` : r.r ? ` ${cx('Prévois {n} de repos au frigo.', { n: cuMin(r.r) })}` : ''}</p>
+    <div class="cu-t">${fait(cuMin(pre + cuit), r.c ? cx('dont\u00a0{n} de\u00a0cuisson', { n: cuMin(cuit) }) : cx('sans cuisson'))}${fait(nf(t.k), 'kcal')}${fait(`${nf(t.p)}${NB}g`, cx('protéines'))}${fait(`≈${NB}${eur(Menu.cout(A, q), 2)}`, cx('ta part'))}</div>
+    <p class="small mut" style="text-align:center">${cx('Pour toi : {c} g de glucides, {f} g de lipides', { c: nf(t.c), f: nf(t.f) })}${al.mi.fi != null ? cx(', {n} g de fibres', { n: nf(al.mi.fi * al.g / 100) }) : ''}.${cuVeilleDe(r) ? ` ${cx('À préparer la veille.')}` : r.r ? ` ${cx('Prévois aussi {n} de repos.', { n: cuMin(r.r) })}` : ''}</p>
     <div class="row between cu-h"><h2>${cx('Ingrédients')}</h2>${e ? `<span class="mut small">${dit}</span>` : `<div class="row cu-st s"><button class="btn ghost" id="nm" aria-label="${cx('Une portion de moins')}"${z.n < 2 ? ' disabled' : ''}>−</button><output aria-live="polite">${cxn(z.n, '{n} portion', '{n} portions')}</output><button class="btn ghost" id="np" aria-label="${cx('Une portion de plus')}"${z.n > 11 ? ' disabled' : ''}>+</button></div>`}</div>
     <section class="card list"><ul class="cu-i">${L.map(([id, g]) => { const a = qteAide(id, g); return `<li><span>${esc(CT.ing[id][0])}</span><b>${qte(id, g)}${a ? `<small>${a}</small>` : ''}</b></li>`; }).join('')}</ul></section>
     ${P.length ? `<p class="cu-info">${cx('À côté, pour toi : {l}.', { l: esc(cuCote(P)) })} <span class="mut">${cx('+ {k} kcal', { k: nf(plus.k) })}</span></p>` : ''}
-    ${reste ? `<p class="cu-info">${cx('C’est déjà cuisiné : ta part t’attend au frigo.')}${r.c ? ` ${cx('Si ça se mange chaud, réchauffe-la jusqu’à ce qu’elle fume.')}` : ''}</p>` : ''}
-    <h2>${cx('Préparation')}</h2>${aide ? `<p class="small mut" style="margin:-4px 0 8px">${aide}</p>` : ''}
-    <ol class="cu-e">${T[1].map((s, i) => `<li><div>${cuEtape(s, Q, i + 1)}</div></li>`).join('')}</ol>
-    ${part ? `<p class="cu-info">${cx('Ta part : environ {g} une fois prêt.', { g: poids(Math.round(al.g / 10) * 10) })}${suite ? ` ${cx('Mets le reste au frigo dans les 2 h, pour {d}.', { d: suite })}` : ''}</p>` : ''}
-    <section class="card tipc"><h2>${cx('Le conseil')}</h2><p>${cuEtape(T[2], Q, 0)}</p></section>
+    ${reste ? `<p class="cu-info">${r.lot ? cx('C’est déjà prêt : sors ta part du frigo ou du congélateur.') : cx('C’est déjà cuisiné : ta part t’attend au frigo.')}${r.c && !r.lot ? ` ${cx('Si ça se mange chaud, réchauffe-la jusqu’à ce qu’elle fume.')}` : ''}</p>` : ''}
+    <h2>${cx('Préparation')}</h2>${deux ? `<div class="seg cu-af" role="group" aria-label="${cx('Façon de cuire')}"><button data-air="0" aria-pressed="${!air}">${cx('Au four')}</button><button data-air="1" aria-pressed="${air}">${cx('À l’air fryer')}</button></div>` : ''}${aide ? `<p class="small mut" style="margin:-4px 0 8px">${aide}</p>` : ''}
+    <ol class="cu-e">${E.map((s, i) => `<li><div>${cuEtape(s, Q, i + 1)}</div></li>`).join('')}</ol>
+    ${part ? `<p class="cu-info">${cx('Ta part : environ {g} une fois prêt.', { g: poids(Math.round(al.g / 10) * 10) })}${suite ? ` ${cx('Mets le reste au frigo dans les 2 h, pour {d}.', { d: suite })}` : ''}${long ? ` ${cxn(r.g, 'Congèle ce que tu manges après {n} jour.', 'Congèle ce que tu manges après {n} jours.')}` : ''}</p>` : ''}
+    <section class="card tipc"><h2>${cx('Le conseil')}</h2><p>${cuEtape(conseil, Q, 0)}</p></section>
     <p class="small mut" style="margin:12px 4px 0">${r.g ? cxn(r.g, 'Se garde {n} jour au frigo.', 'Se garde {n} jours au frigo.') : cx('À manger tout de suite.')}${r.cg ? ` ${cx('Se congèle.')}` : ''}${al2.length ? ` ${cx('Contient : {l}. Allergie ? Lis aussi les étiquettes.', { l: al2.join(', ') })}` : ''}</p>
     <button class="btn" id="cj" style="margin-top:20px"${note ? ' disabled' : ''}>${note ? cx('Noté dans ta journée') : cx('J’ai mangé ça')}</button>
     ${e ? `<button class="btn ghost" id="ca">${cx('Changer ce plat')}</button>` : ''}
     <button class="btn link" id="cx" style="background:none">${non ? cx('Me la proposer à nouveau') : cx('Ne plus me la proposer')}</button></article>`;
   cuVeille(); view.querySelector('.cu-rec').onpointerdown = () => { cuVT = Date.now(); };
   $('#cf').onclick = () => { c.fav = fav ? c.fav.filter(x => x !== r.id) : [...c.fav, r.id]; if (!fav) c.non = c.non.filter(x => x !== r.id); cuSave(); render(false); };
+  view.querySelectorAll('[data-air]').forEach(b => b.onclick = () => { c.air = b.dataset.air === '1'; cuSave(); render(false); view.querySelector('[data-air][aria-pressed="true"]')?.focus({ preventScroll: true }); });
   if (!e) for (const [id, n] of [['#nm', -1], ['#np', 1]]) $(id).onclick = () => { z.n += n; render(false); $(id)?.focus(); };
   view.querySelectorAll('.cu-m').forEach(b => b.onclick = () => minutGo(+b.dataset.s, +b.dataset.e ? cx('Étape {n}', { n: b.dataset.e }) : T[0], T[0]));
   $('#cj').onclick = () => { if (!putFoods(quand, [...Calc.dayFoods(state.entries[quand]), ...cuItems(r.id, A, P, slot)])) return; render(false); toast(quand === today() ? cx('Ajouté à ta journée : {m}', { m: minus(cuSlot(slot)) }) : cx('Ajouté au {d} : {m}', { d: dt(quand), m: minus(cuSlot(slot)) })); };

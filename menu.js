@@ -1,7 +1,7 @@
 /* Menu et liste de courses : la portion de la personne, le choix des plats, ce qu'il faut acheter. Aucun accès à l'écran ni au stockage.
    Chargé à la demande après recettes.js (voir js/cuisine.js). Tests : tests/menu.test.js.
    Réponses (q) : { j: jours, m: repas prévus (0 petit-déj, 1 déjeuner, 2 dîner, 3 collation), pers, n: 0 flemme, 1 vite fait, 2 on cuisine,
-     deux: cuisiner une fois pour deux repas, e: ['m','p','f','x'], sans: clés de SANS, mag: clé de MAG, bud: € ou null, non: recettes refusées, fav: préférées, cal: réglage des prix }
+     deux: cuisiner une fois pour deux repas, e: ce qu'il y a dans la cuisine ['f' four, 'a' air fryer, 'm' micro-ondes, 'x' mixeur, 'p' poêle et casserole], sans: clés de SANS, mag: clé de MAG, bud: € ou null, non: recettes refusées, fav: préférées, cal: réglage des prix }
    Objectif : { base: { k, p }, jours: [{ k, p }…] }, un par jour (jours de séance et de repos). */
 self.Menu = (() => {
   const D = self.CUISINE, I = D.ing, ID = Object.keys(I), NUM = Object.fromEntries(ID.map((k, i) => [k, i])), R = new Map(D.rec.map(r => [r.id, r]));
@@ -9,9 +9,9 @@ self.Menu = (() => {
   const PK = [0.24, 0.33, 0.31, 0.12], PP = [0.22, 0.32, 0.32, 0.14];
   const SANS = { vege: 'vi pc po cr', vegan: 'vi pc po cr la oe mi', porc: 'pc', poisson: 'po cr', gluten: 'gl', lait: 'la', oeufs: 'oe', coque: 'co', arachide: 'ar', soja: 'so', sesame: 'se', moutarde: 'mo' };
   const MAG = { discount: 0.94, grande: 1, quartier: 1.16, bio: 1.6 }; // écart moyen avec une grande surface : outils/recettes/prix.md
-  const LEGUM = new Set(['pchiche', 'hr', 'corail', 'lentilles', 'tofu', 'tofuf', 'pst']), ROUGE = new Set(['boeuf', 'porc']);
-  const LONG = { poulet: 'volaille', cuisse: 'volaille', dinde: 'volaille', boeuf: 'boeuf', porc: 'porc', jambon: 'porc', saumon: 'poisson', colin: 'poisson', thon: 'poisson', sardine: 'poisson', crevette: 'poisson', tofu: 'tofu', tofuf: 'tofu', pst: 'tofu', oeuf: 'oeuf', corail: 'legum', lentilles: 'legum', pchiche: 'legum', hr: 'legum' };
-  const FEC = { riz: 'riz', rizmin: 'riz', pates: 'pates', gnocchi: 'pates', nouilles: 'nouilles', painc: 'pain', tortilla: 'pain', burger: 'pain', pdt: 'pdt', patdouce: 'pdt', semoule: 'semoule', quinoa: 'semoule' };
+  const LEGUM = new Set(['pchiche', 'hr', 'hb', 'corail', 'lentilles', 'tofu', 'tofuf', 'pst', 'farpc']), ROUGE = new Set(['boeuf', 'steak', 'porc']), CHARC = new Set(['jambon', 'bacon']);
+  const LONG = { poulet: 'volaille', cuisse: 'volaille', pilon: 'volaille', dinde: 'volaille', boeuf: 'boeuf', steak: 'boeuf', porc: 'porc', jambon: 'porc', bacon: 'porc', saumon: 'poisson', saumonf: 'poisson', colin: 'poisson', thon: 'poisson', sardine: 'poisson', maquereau: 'poisson', crevette: 'poisson', tofu: 'tofu', tofuf: 'tofu', pst: 'tofu', oeuf: 'oeuf', corail: 'legum', lentilles: 'legum', pchiche: 'legum', hr: 'legum', hb: 'legum' };
+  const FEC = { riz: 'riz', rizmin: 'riz', rizr: 'riz', pates: 'pates', gnocchi: 'pates', lasagne: 'pates', raviolis: 'pates', nouilles: 'nouilles', nouillesb: 'nouilles', painc: 'pain', tortilla: 'pain', burger: 'pain', pita: 'pain', mie: 'pain', galette: 'pain', brick: 'pain', patepizza: 'pain', pdt: 'pdt', patdouce: 'pdt', semoule: 'semoule', boulgour: 'semoule', polenta: 'semoule', quinoa: 'semoule' };
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n)), propre = n => +n.toFixed(2);
 
   /* ---------- Quantités ---------- */
@@ -66,7 +66,12 @@ self.Menu = (() => {
   const contient = r => new Set(r.i.flatMap(x => (I[x[0]].x || '').split(' ')).filter(Boolean));
   const interdits = q => new Set((q.sans || []).flatMap(s => (SANS[s] || '').split(' ')));
   const permis = (r, q) => { const non = interdits(q); return ![...contient(r)].some(x => non.has(x)); };
-  const faisable = (r, q) => [...r.e].every(c => c === 'b' || (c === 'M' ? q.e.includes('m') || q.e.includes('p') : q.e.includes(c)));
+  /* Ce que chaque lettre de r.e demande : une de ces cases suffit. b, de l'eau bouillante, tout le monde en a. */
+  const BESOIN = { p: 'p', c: 'p', m: 'm', M: 'mp', N: 'mp', f: 'f', F: 'fa', a: 'a', x: 'x' };
+  const faisable = (r, q) => [...r.e].every(c => !BESOIN[c] || [...BESOIN[c]].some(k => q.e.includes(k)));
+  /* À l'air fryer dès qu'il y en a un : plus rapide que le four. Les temps (r.a) et le niveau de flemme suivent. */
+  const air = (r, q) => r.e.includes('a') || r.e.includes('F') && q.e.includes('a');
+  const niveau = (r, q) => { if (!r.a || !air(r, q)) return r.n; const m = r.a[0] + r.a[1]; return Math.min(r.n, m <= 15 ? 0 : m <= 25 ? 1 : 2); };
   const nbPlats = q => structure(q).filter(e => e.t === 1).length;
   /* Recettes possibles par type de repas. Trop peu de choix avec « la flemme » : on prend aussi des plats un peu plus longs, et on le dit (plus = niveau atteint).
      Jamais d'écart sur ce que la personne ne mange pas. */
@@ -74,7 +79,7 @@ self.Menu = (() => {
     const non = new Set(q.non || []), ok = D.rec.filter(r => permis(r, q) && faisable(r, q) && !non.has(r.id)), o = { niveau: q.n };
     for (const t of [0, 1, 3]) {
       const min = t === 1 ? Math.min(5, Math.max(2, nbPlats(q))) : 2; let n = q.n, L;
-      do L = ok.filter(r => r.t === t && r.n <= n); while (L.length < min && n++ < 2);
+      do L = ok.filter(r => r.t === t && niveau(r, q) <= n); while (L.length < min && n++ < 2);
       o[t] = L; if (t === 1) o.niveau = Math.min(2, n);
     }
     const nx = interdits(q); o.plus = D.plus.filter(([id]) => !(I[id].x || '').split(' ').some(x => nx.has(x)) && (id !== 'oeuf' || q.e.includes('p')));
@@ -116,27 +121,30 @@ self.Menu = (() => {
     // Portion visée : la moyenne de la semaine quand un petit-déj ou une collation rattrape l'écart du jour, sinon les calories du jour même
     const vise = e => { const f = (P, x) => moy(e.l.map(([d, m]) => P[m] * (libre ? C.base : C.jours[d])[x])); return [f(PK, 'k'), f(PP, 'p') * sp]; };
     const memo = new Map(), port = (r, K, P) => { const c = `${r.id} ${Math.round(K)} ${Math.round(P)}`; let v = memo.get(c); if (!v) { v = portion(r, K, P); v.pl = r.t === 1 ? complete(r, v.t, K, P, X.plus, 0.12) : complete(r, v.t, K, P, X.plus); memo.set(c, v); } return v; };
-    const cand = ev.map(e => { let L = X[e.t]; if (e.t === 1 && e.l.length > 1) { const G = L.filter(r => r.g > 0); if (G.length) L = G; } return L; });
-    const vus = new Set(o.vus || []), fav = new Set(q.fav || []), stock = o.stock || {};
+    // Un plat pour deux repas doit se garder ; une fournée (lot : banana bread, cookies) demande assez de matins ou de monde pour la finir
+    const cand = ev.map(e => { const L = X[e.t], G = L.filter(e.t === 1 ? r => e.l.length < 2 || r.g > 0 : r => !r.lot || e.l.length * q.pers >= r.lot - 1); return G.length ? G : L; });
+    const vus = new Set(o.vus || []), fav = new Set(q.fav || []), stock = o.stock || {}, poids = (v, f) => [...v.i, ...v.pl].reduce((a, [id, g]) => a + (f(id) ? g : 0), 0);
     // Tout ce qui ne dépend que du plat choisi pour une fois : besoins, taille de la portion, conseils de santé
     const fiche = ev.map((e, i) => { const [K, P] = vise(e); return new Map(cand[i].map(r => {
       const v = port(r, K, P), n = e.l.length, B = []; for (const [id, g] of v.i) B.push([NUM[id], g * n]); for (const [id, g] of v.pl) B.push([NUM[id], g * n]); if (q.pers > 1) for (const [id, g] of base(r)) B.push([NUM[id], g * n * (q.pers - 1)]);
       const cle = r.i.find(x => LONG[x[0]] && (x[2] === 'p' || LEGUM.has(x[0])))?.[0] || r.i.find(x => LONG[x[0]])?.[0];
-      let fixe = n * Math.min(12, v.note) * 0.3 + v.pl.length * 0.25 * n;
-      if (e.t === 1) { for (const [id] of r.i) if (I[id].j !== undefined && I[id].r === 'via' && e.l[0][0] > I[id].j) fixe += 0.9; if (e.l[0][1] === 1) fixe += 0.35 * r.n; if (q.n === 2 && r.n === 2 && e.l[0][1] === 2) fixe -= 0.4; }
+      const nv = niveau(r, q); let fixe = n * Math.min(12, v.note) * 0.3 + v.pl.length * 0.25 * n;
+      if (e.t === 1) { for (const [id] of r.i) if (I[id].j !== undefined && I[id].r === 'via' && e.l[0][0] > I[id].j) fixe += 0.9; if (e.l[0][1] === 1) fixe += 0.35 * nv; if (q.n === 2 && r.n === 2 && e.l[0][1] === 2) fixe -= 0.4; }
       if (fav.has(r.id)) fixe -= 1.2; if (vus.has(r.id)) fixe += 1.6;
       const ex = k => r.i.some(x => (I[x[0]].x || '').split(' ').includes(k));
-      return [r.id, { B, fixe, cle: LONG[cle], fec: FEC[r.i.find(x => x[2] === 'c')?.[0]] || r.id, n, po: ex('po') ? n : 0, le: r.i.some(x => LEGUM.has(x[0])) ? n : 0, ro: v.i.reduce((a, [id, g]) => a + (ROUGE.has(id) ? g * n : 0), 0), ja: v.i.reduce((a, [id, g]) => a + (id === 'jambon' ? g * n : 0), 0), oe: [...v.i, ...v.pl].reduce((a, [id, g]) => a + (id === 'oeuf' ? g * n : 0), 0) }];
+      return [r.id, { B, fixe, cle: LONG[cle], fec: FEC[r.i.find(x => x[2] === 'c')?.[0]] || r.id, n, po: ex('po') ? n : 0, ai: air(r, q) ? n : 0, le: r.i.some(x => LEGUM.has(x[0])) ? n : 0, ro: poids(v, id => ROUGE.has(id)) * n, ja: poids(v, id => CHARC.has(id)) * n, oe: poids(v, id => id === 'oeuf') * n }];
     })); });
     const need = new Float64Array(ID.length), kg = ID.map(id => I[id].r === 'pla' ? 0 : prixKg(q, id)), dispo = ID.map(id => stock[id] || 0);
     const caisse = S => { need.fill(0); S.forEach((id, i) => { for (const [n, g] of fiche[i].get(id).B) need[n] += g; }); let t = 0; for (let n = 0; n < need.length; n++) if (need[n] && kg[n] && need[n] * 0.95 > dispo[n]) t += achat(ID[n], need[n]).g * kg[n]; return t; };
-    const peuPo = !interdits(q).has('po') && X[1].some(r => contient(r).has('po')), peuLe = X[1].some(r => r.i.some(x => LEGUM.has(x[0])));
+    const peuPo = !interdits(q).has('po') && X[1].some(r => contient(r).has('po')), peuLe = X[1].some(r => r.i.some(x => LEGUM.has(x[0]))), peuAir = X[1].some(r => air(r, q));
     const juge = S => {
-      let n = 0, po = 0, le = 0, ro = 0, ja = 0, oe = 0, av = null; const vu = new Map();
-      S.forEach((id, i) => { const f = fiche[i].get(id); n += f.fixe; oe += f.oe; if (ev[i].t === 1) { po += f.po; le += f.le; ro += f.ro; ja += f.ja; if (av) { if (av.cle && av.cle === f.cle) n += 1.1; if (av.fec === f.fec) n += 1.2; } av = f; } vu.set(id, (vu.get(id) || 0) + 1); });
+      let n = 0, po = 0, le = 0, ai = 0, ro = 0, ja = 0, oe = 0, av = null; const vu = new Map(), par = new Map();
+      S.forEach((id, i) => { const f = fiche[i].get(id); n += f.fixe; oe += f.oe; ro += f.ro; ja += f.ja; if (ev[i].t === 1) { po += f.po; le += f.le; ai += f.ai; if (f.cle) par.set(f.cle, (par.get(f.cle) || 0) + f.n); if (av) { if (av.cle && av.cle === f.cle) n += 1.1; if (av.fec === f.fec) n += 1.2; } av = f; } vu.set(id, (vu.get(id) || 0) + 1); });
       for (const [id, x] of vu) if (x > 1) n += (R.get(id).t === 1 ? 5 : 2.5) * (x - 1) ** 1.5;
-      if (nPlats) { if (peuPo) n += 1.3 * Math.max(0, Math.round(2 * s) - po); if (peuLe) n += Math.max(0, Math.round(2 * s) - le); n += 3 * Math.max(0, ro / 650 - s) + 8 * Math.max(0, ja / 150 - s); }
-      n += 6 * Math.max(0, oe / 660 - s); // une douzaine d'œufs par semaine, pas beaucoup plus
+      if (nPlats) { if (peuPo) n += 1.3 * Math.max(0, Math.round(2 * s) - po); if (peuLe) n += Math.max(0, Math.round(2 * s) - le); if (peuAir) n += Math.max(0, Math.round(4 * s) - ai); // qui a un air fryer aime s'en servir
+        for (const x of par.values()) n += 0.6 * Math.max(0, x - 4 * s); } // pas du poisson ou du poulet tous les jours
+      // Par semaine, tous repas compris : viande rouge 500 g cuite, charcuterie 150 g, une douzaine d'œufs et pas beaucoup plus
+      const e = Math.max(0, oe / 660 - s); n += 3 * Math.max(0, ro / 650 - s) + 8 * Math.max(0, ja / 150 - s) + 6 * e + 12 * e * e;
       const c = caisse(S);
       return n + (o.vise === 'mini' ? c * 3 / q.pers : o.vise === 'libre' || !q.bud ? c * 0.03 / q.pers : 130 * Math.max(0, c / q.bud - 0.98) + 2 * c / q.bud);
     };
@@ -153,7 +161,7 @@ self.Menu = (() => {
       return b.m;
     }
     const Z = prepare(q, C, o); if (!Z) return null;
-    const { ev, cand, juge } = Z, h = hasard(o.graine ?? 1), un = L => L[Math.floor(h() * L.length)].id, tours = o.tours || 3500; let top = null;
+    const { ev, cand, juge } = Z, h = hasard(o.graine ?? 1), un = L => L[Math.floor(h() * L.length)].id, tours = o.tours || 5000; let top = null;
     for (let essai = 0; essai < 2; essai++) {
       let S = ev.map((_, i) => un(cand[i])), n = juge(S), M = S, m = n;
       for (let t = 0; t < tours; t++) {
@@ -227,5 +235,5 @@ self.Menu = (() => {
   function jour(menu, d) { return total(menu.ev.flatMap(e => e.l.filter(x => x[0] === d).flatMap(x => [...x[2], ...x[3]]))); }
   const cout = (L, q) => L.reduce((a, [id, g]) => a + (I[id].r === 'pla' ? 0 : g * (I[id].w || 1) * prixKg(q, id)), 0); // ce que valent les ingrédients utilisés, sans les restes
 
-  return { D, I, R, PK, PP, SANS, MAG, RAYONS, pas, rond, plafond, fois, total, base, portion, complete, contient, permis, faisable, choix, achat, structure, genere, autres, change, besoins, courses, restes, fourchette, aliment, cote, jour, cout };
+  return { D, I, R, PK, PP, SANS, MAG, RAYONS, pas, rond, plafond, fois, total, base, portion, complete, contient, permis, faisable, air, niveau, choix, achat, structure, genere, autres, change, besoins, courses, restes, fourchette, aliment, cote, jour, cout };
 })();
