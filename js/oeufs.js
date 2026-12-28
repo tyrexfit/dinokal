@@ -23,7 +23,7 @@ function oeufOuvrir(depart = '') {
     depart, contenu: Calc.OEUFS, raretes: RARETES, boutique: Calc.BOUTIQUE, enseigne: BOUTIQUE_NOM, oeufPrix: Calc.OEUF_PRIX, tx, txn, nf, osDit, os: OS_ICO, oeuf: OEUF_ICO, langue: () => lang, force: () => window.oeufEssai ?? -1, essai: !!window.oeufLent, // les deux derniers : pour les contrôles (une rareté, 0 à 8, ou une carte, « p:ocean »)
     couleurs: () => ({ nuit, ...Object.fromEntries(['bg', 'card', 'ink', 'mut', 'btn', 'on', 'wash'].map(k => [k, css.getPropertyValue('--' + k).trim()])) }),
     marges: () => { const s = document.createElement('div'); s.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)'; document.body.append(s); const c = getComputedStyle(s), m = { haut: parseFloat(c.paddingTop) || 0, bas: parseFloat(c.paddingBottom) || 0 }; s.remove(); return m; },
-    compte: () => Calc.oeufs(state), eus: () => state.eus || [], dino: () => myDino(),
+    compte: () => Calc.oeufs(state), eus: () => state.eus || [], dino: () => myDino(), doigt: w => suitDoigt(w, document.documentElement.classList.contains('doigt')),
     ouvert(eus, os) { const o = state; state = Calc.oeufOuvre(state, eus, os); if (save()) return true; state = o; return false; },
     achete(quoi) { const o = state, n = Calc.achete(state, quoi); if (!n) return false; state = n; if (save()) return true; state = o; return false; },
     porte: (s, v) => dinoMet(myDino(), s, v),

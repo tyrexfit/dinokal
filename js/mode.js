@@ -11,3 +11,12 @@ function modeApply() {
   const C = window.Capacitor; if (C?.isNativePlatform?.() && C.isPluginAvailable?.('StatusBar')) C.nativePromise('StatusBar', 'setStyle', { style: c === 'auto' ? 'DEFAULT' : m === 'nuit' ? 'DARK' : 'LIGHT' }).catch(() => {});
 }
 modeApply(); modeNuit.addEventListener?.('change', modeApply);
+
+/* Le cadre autour du bouton choisi ne sert qu'au clavier. Sur iPhone, Safari l'affiche aussi quand une fiche s'ouvre après un simple toucher : la classe « doigt » le retire (style.css, oeuf/oeuf.css).
+   w : la page à suivre, l'appli ou celle de l'œuf ; oui : on touche l'écran (ou la souris), jusqu'à la première touche du clavier. */
+function suitDoigt(w, oui) {
+  const met = x => w.document.documentElement.classList.toggle('doigt', x); met(oui);
+  w.addEventListener('pointerdown', () => met(true), true);
+  w.addEventListener('keydown', e => { if (e.key === 'Tab' || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) met(false); }, true); // écrire dans un champ n'est pas se déplacer au clavier
+}
+suitDoigt(window, matchMedia('(pointer: coarse)').matches);

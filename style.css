@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font:400 1rem/1.42 RexT,system-ui,-ap
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;touch-action:manipulation}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.doigt :is(a,button,summary,dialog,[tabindex]):focus-visible{outline:0}
 main{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(104px + var(--haut,0px) + env(safe-area-inset-bottom));min-height:100dvh}
 /* --haut : la hauteur des minuteurs ou du temps de repos, posés au-dessus des onglets */
 body.minuts{--haut:calc(var(--minut)*62px)}body:has(#repos:not([hidden])){--haut:64px}

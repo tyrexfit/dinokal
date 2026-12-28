@@ -1,7 +1,7 @@
 /* Les cartes de l'œuf : le lien avec l'appli, les 9 raretés, ce qu'on peut trouver ou acheter avec ses os, le tirage et le dessin.
    Cette page s'ouvre dans l'appli, en plein écran (js/oeufs.js). Tout ce qui est gagné, porté ou traduit passe par « pont ». */
 const pont = parent !== window && parent.oeufPont;
-if (!pont) location.replace('../');
+if (pont) pont.doigt(window); else location.replace('../');
 const tx = pont ? pont.tx : s => s, txn = pont ? pont.txn : (n, a, b) => b, MAJ = s => s.toLocaleUpperCase(document.documentElement.lang);
 /* les couleurs de l'appli, de jour comme de nuit */
 const V = pont ? pont.couleurs() : { bg: '#c6efd8' };

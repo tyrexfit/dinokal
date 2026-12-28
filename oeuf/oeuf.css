@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;background:transparent}
 body{color:var(--ink);font:400 16px/1.25 RexT,sans-serif;overflow:hidden;overscroll-behavior:none;display:flex;align-items:center;justify-content:center}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.doigt button:focus-visible{outline:0}
 [hidden]{display:none!important}
 #tel{position:relative;width:100vw;height:100%;overflow:hidden;background:var(--bg);user-select:none;-webkit-user-select:none;isolation:isolate}
 #scene{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}
