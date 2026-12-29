@@ -12,6 +12,8 @@ const CUISINE_L = { fr: ['Menu et courses', 'Des repas à ton budget, et la list
   '<b>Menu et courses</b> : ton budget, ton magasin et ce que tu ne manges pas restent sur ton téléphone. Le menu est calculé dessus, rien n’est envoyé.',
   'Prix du menu : moyennes tirées de l’<b>Insee</b> et d’<b>Open Prices</b> (licence ODbL), où des bénévoles relèvent les prix en magasin.'],
   en: ['Menu and groceries', 'Meals for your calories, and the list', 'Loading the recipes…', 'The recipes couldn’t load. Check your connection.', 'On the menu', 'Add {n} to my day', '<b>Menu and groceries</b>: your kitchen and what you don’t eat stay on your phone. The menu is worked out there, nothing is sent.'],
+  es: ['Menú y compra', 'Comidas a tus calorías, y la lista', 'Cargando las recetas…', 'No se han podido cargar las recetas. Revisa tu conexión.', 'En el menú', 'Añadir {n} a mi día', '<b>Menú y compra</b>: tu cocina y lo que no comes se quedan en tu teléfono. El menú se calcula ahí, no se envía nada.'],
+  'es-MX': ['Menú y compras', 'Comidas a tus calorías, y la lista', 'Cargando las recetas…', 'No se pudieron cargar las recetas. Revisa tu conexión.', 'En el menú', 'Agregar {n} a mi día', '<b>Menú y compras</b>: tu cocina y lo que no comes se quedan en tu celular. El menú se calcula ahí, no se envía nada.'],
 };
 const MENU_PREMIUM = false; // vrai : après un premier menu offert, les suivants sont réservés à Premium. Les recettes restent ouvertes à tous.
 let CU = null, CT = null, cuisineP = null, cuPort = new Map();
