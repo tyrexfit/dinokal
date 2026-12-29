@@ -1012,6 +1012,7 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(a.tdays || b.tdays ? { tdays: a.tdays || b.tdays } : {}),
       ...(a.acquis || b.acquis ? { acquis: [...a.acquis || [], ...b.acquis || []] } : {}), // un trophée gagné sur un des deux téléphones reste gagné
       ...(a.oeufs || b.oeufs ? { oeufs: (([x, y]) => Object.fromEntries(['o', 'q', 'b', 'a', 'd'].map(k => [k, Math.max(x?.[k] || 0, y?.[k] || 0)])))([a.oeufs, b.oeufs].map(cleanOeufs)) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
+      ...(a.flamme || b.flamme ? { flamme: Math.max(a.flamme || 0, b.flamme || 0) } : {}),
       ...(a.eus || b.eus ? { eus: [...a.eus || [], ...b.eus || []] } : {}),
       defis: uniq([...a.defis || [], ...b.defis || []], x => x.wk, 200),
       backupAt: [a.backupAt, b.backupAt].filter(Boolean).sort().at(-1) || null });
@@ -1111,7 +1112,7 @@ marmelade|confiture = 1 c. à soupe 20`;
   const e1rm = ([r, k]) => k * (1 + r / 30); // force estimée (Epley), pour comparer 8 × 60 et 5 × 70
   function counts(state, t) {
     const en = state.entries, days = Object.keys(en).filter(d => d <= t).sort(), pl = state.plan;
-    const c = { weigh: 0, streak: 0, streakNow: 0, meals: 0, prot: 0, stepsDay: 0, stepsWeek: 0, stepsAll: 0, days: 0, defis: state.defis?.length || 0, sleep: 0, sessions: 0, records: 0, kg: 0, xmas: 0 };
+    const c = { weigh: 0, streak: 0, meals: 0, prot: 0, stepsDay: 0, stepsWeek: 0, stepsAll: 0, days: 0, defis: state.defis?.length || 0, sleep: 0, sessions: 0, records: 0, kg: 0, xmas: 0 };
     let run = 0, prev = null; const weeks = {}, best = {};
     for (const d of days) {
       const e = en[d];
@@ -1124,7 +1125,6 @@ marmelade|confiture = 1 c. à soupe 20`;
       if (e.z >= 7 && e.z <= 9) c.sleep++;
       for (const g of daySessions(e)) { c.sessions++; for (const o of g.x.filter(o => !o.m)) { /* records : exercices en répétitions seulement */ const k = norm(o.n), v = Math.max(...o.s.map(e1rm)); if (best[k] !== undefined && v > best[k] + 1e-9) c.records++; best[k] = Math.max(best[k] ?? 0, v); } }
     }
-    c.streakNow = prev && (prev === t || prev === addDays(t, -1)) ? run : 0;
     c.stepsWeek = Math.max(0, ...Object.values(weeks));
     const ws = days.filter(d => Number.isFinite(en[d].w)), dir = state.profile.goal === 'prise' ? 1 : state.profile.goal === 'perte' ? -1 : 0;
     if (dir && ws.length >= 3) { const first = mean(ws.slice(0, 3).map(d => en[d].w)), now = avg7(en, t); if (now !== null) c.kg = r1(Math.max(0, (now - first) * dir)); }
@@ -1214,6 +1214,25 @@ marmelade|confiture = 1 c. à soupe 20`;
   const note = e => !!e && (Number.isFinite(e.w) || e.f?.length > 0 || Number.isFinite(e.k) || daySessions(e).length > 0);
   /* Jours notés d'affilée. Aujourd'hui pas encore noté : la série d'hier tient toujours. */
   function serie(state, t) { const en = state.entries; let n = 0; for (let d = note(en[t]) ? t : addDays(t, -1); note(en[d]); d = addDays(d, -1)) n++; return n; }
+  /* ---------- La flamme de Rex ----------
+     Elle grandit d'un jour chaque fois que quelque chose est noté. Un jour oublié n'éteint rien tant qu'il reste une bûche : Rex la met au feu, le jour ne compte pas mais la flamme continue.
+     Une bûche au départ, une de plus tous les 7 jours notés, 2 au plus. Tout se lit dans le suivi : noter hier après coup répare la flamme.
+     Seul le record est gardé (state.flamme), pour ne jamais reprendre ce qui est gagné : à chaque palier passé pour la première fois, un œuf. Rien ne dépend du poids ni des calories. */
+  const PALIERS = [7, 14, 30, 50, 100, 200, 365], BUCHES = 2;
+  function flamme(state, t) {
+    const L = Object.keys(state.entries).filter(d => d <= t && note(state.entries[d])).sort(), gel = [];
+    let n = 0, b = 0, best = 0, prev = null, debut = null;
+    const manque = d => prev ? diffDays(prev, d) - 1 : 0, feu = k => { for (let i = 1; i <= k; i++) gel.push(addDays(prev, i)); b -= k; };
+    for (const d of L) {
+      const k = manque(d);
+      if (!prev || k > b) { n = 0; b = 1; debut = d; } else feu(k);
+      n++; prev = d; if (n % 7 === 0) b = Math.min(BUCHES, b + 1); best = Math.max(best, n);
+    }
+    const jour = prev === t;
+    if (prev && !jour) { const k = manque(t); if (k > b) { n = 0; b = 0; debut = null; } else feu(k); } // aujourd'hui n'est pas fini : il ne compte pas encore comme oublié
+    const record = Math.max(best, state.flamme || 0);
+    return { n, b, jour, gel, debut, dernier: prev, record, forme: [1, 7, 30, 100, 365].filter(x => n >= x).length, prochain: PALIERS.find(x => x > record) || null };
+  }
   /* Carte de la semaine à partager : les 7 mêmes jours que le bilan (jusqu'à hier). Jamais le poids lui-même, seulement son évolution. */
   function weekCard(state, t) {
     const b = weekly(state, t), en = state.entries, L = Array.from({ length: 7 }, (_, i) => en[addDays(b.from, i)] || {}), end = b.end;
@@ -1264,7 +1283,7 @@ marmelade|confiture = 1 c. à soupe 20`;
   }
   /* Résultats gardés avec le suivi : la semaine, ma place, combien on était, mes pas. Aucun prénom d'ami. */
   const cleanDefis = L => { const vu = new Set(), ent = (v, a, b) => Number.isInteger(v) && v >= a && v <= b; return (Array.isArray(L) ? L : []).filter(x => x && isDate(x.wk) && ent(x.n, 2, 51) && ent(x.r, 1, x.n) && ent(x.s, 1, 1e7) && !vu.has(x.wk) && vu.add(x.wk)).map(({ wk, r, n, s }) => ({ wk, r, n, s })).sort((a, b) => a.wk < b.wk ? 1 : -1).slice(0, 200); };
-  const streakNow = (state, t) => counts(state, t).streakNow; // jours de pesée d'affilée, pour la montre et les widgets
+  const noteJour = (state, d) => note(state.entries[d]);
   /* Combien de jours ont quelque chose de noté (poids, repas ou séance). */
   const joursNotes = state => Object.values(state.entries).filter(note).length;
   /* Mon dino : seules ces clés existent (le dessin vient de tables, jamais de texte reçu). */
@@ -1279,7 +1298,7 @@ marmelade|confiture = 1 c. à soupe 20`;
   const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'], p: [''] };
   const DINO_DEF = { c: 'vert', h: '', y: '', k: '', m: '', p: '' }; // Rex tout simple : chacun l'habille ensuite
   /* ---------- Les œufs ----------
-     Un œuf de bienvenue, puis un tous les 3 jours notés. Un double se change en os, et les os se dépensent à la boutique : un œuf de plus, ou ce qui ne se trouve que là.
+     Un œuf de bienvenue, puis un tous les 3 jours notés, et un à chaque palier de la flamme. Un double se change en os, et les os se dépensent à la boutique : un œuf de plus, ou ce qui ne se trouve que là.
      Rien de tout ça ne se vend : ni les œufs ni les os ne s'achètent avec de l'argent, Premium n'en donne pas, et le poids n'y change rien.
      OEUFS : ce qu'on peut y trouver, par rareté (0 Caillou, 1 Squelette, 2 Ambre, 3 Fossile, 4 Cristal, 5 Volcan, 6 Météorite, 7 Big Bang, 8 Extinction). Les skins (p) ne se trouvent que là. BOUTIQUE : le reste, avec son prix en os.
      state.oeufs = { o : œufs ouverts, q : os gagnés, d : os dépensés, a : œufs achetés, b : jours déjà notés qui ne comptent pas } ; state.eus = ce qu'on a trouvé ou acheté, « p:tigre ». */
@@ -1301,7 +1320,7 @@ marmelade|confiture = 1 c. à soupe 20`;
   /* dispo : œufs à ouvrir ; dans : jours à noter avant le prochain ; os : ce qu'on peut dépenser ; n : ce qu'on a trouvé dans les œufs, sur « sur ». */
   function oeufs(state) {
     const j = joursNotes(state), { o, q, b, a, d } = cleanOeufs(state.oeufs) || { o: 0, q: 0, b: Math.max(0, j - 2 * OEUF_JOURS), a: 0, d: 0 }, n = Math.max(0, j - b); // suivi commencé avant les œufs : trois au plus pour commencer
-    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + a - o), dans: OEUF_JOURS - n % OEUF_JOURS, os: Math.max(0, q - d), n: dansOeuf.filter(x => (state.eus || []).includes(x)).length, sur: dansOeuf.length, o, q, b, a, d };
+    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + a + PALIERS.filter(x => x <= (state.flamme || 0)).length - o), dans: OEUF_JOURS - n % OEUF_JOURS, os: Math.max(0, q - d), n: dansOeuf.filter(x => (state.eus || []).includes(x)).length, sur: dansOeuf.length, o, q, b, a, d };
   }
   /* Un œuf ouvert : ce qu'il donne est rangé tout de suite, avant la fin de l'animation. */
   function oeufOuvre(state, eus, os) { const { o, q, b, a, d } = oeufs(state); return { ...state, oeufs: { o: o + 1, q: q + os, b, a, d }, eus: [...new Set([...state.eus || [], ...eus])].filter(aSoi) }; }
@@ -1355,12 +1374,13 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(cleanTdays(raw.tdays) ? { tdays: cleanTdays(raw.tdays) } : {}),
       ...(Array.isArray(raw.acquis) ? { acquis: BADGES.map(b => b.id).filter(id => raw.acquis.includes(id)) } : {}), // absent tant que rien n'a été compté
       ...(cleanOeufs(raw.oeufs) ? { oeufs: cleanOeufs(raw.oeufs) } : {}), // absent tant qu'aucun œuf n'a été ouvert
+      ...(num(raw.flamme, 1, 20000) ? { flamme: Math.floor(raw.flamme) } : {}), // le record de la flamme
       ...(Array.isArray(raw.eus) && raw.eus.length ? { eus: [...dansOeuf, ...Object.keys(BOUTIQUE)].filter(x => raw.eus.includes(x)) } : {}),
       ...(cleanDefis(raw.defis).length ? { defis: cleanDefis(raw.defis) } : {}),
       backupAt: isDate(raw.backupAt) ? raw.backupAt : null
     };
   }
 
-  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_PRIX, BOUTIQUE, oeufs, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, streakNow, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
+  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_PRIX, BOUTIQUE, PALIERS, flamme, noteJour, oeufs, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

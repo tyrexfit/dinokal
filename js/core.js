@@ -1,6 +1,6 @@
 /* Dinokal — socle commun : état, outils, affichage des onglets. Les fichiers de js/ se chargent dans l'ordre de index.html
    et partagent leurs variables (scripts classiques, pas de modules) : start.js lance l'app une fois tout chargé. */
-const VERSION = 57; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
+const VERSION = 58; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
 /* La dernière erreur de la page, en mémoire seulement : elle s'ajoute au message si la personne nous écrit (ecrireView, js/compte.js). */
 let panne = '';
 const notePanne = (m, ou) => { panne = String(m || '').replace(/"[^"]*"/g, '"…"').slice(0, 160) + (ou ? ` (${ou})` : ''); }; // entre guillemets : parfois un bout de donnée, jamais gardé
@@ -72,11 +72,11 @@ function nom(n) {
   return noms.get(n) || n;
 }
 function save() {
-  const gagne = acquisMaj(); // trophées et récompenses (js/prix.js) : gagnés avant d'enregistrer, fêtés après
+  const gagne = acquisMaj(), feu = flammeMaj(); // trophées et récompenses (js/prix.js) : gagnés avant d'enregistrer, fêtés après
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { toast(tx('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.'), 6000); return false; }
   if (Cloud.session()) { Cloud.setMeta({ ...Cloud.meta(), dirty: Date.now() }); queueSync(); }
-  acquisFete(gagne); parrainJour(); oeufArrive();
+  acquisFete(gagne); flammeFete(feu, gagne.neufs.length > 0); parrainJour(); oeufArrive();
   if (typeof montre === 'function') montre(); // l'Apple Watch suit
   if (typeof secours === 'function') secours(); // et la copie de secours aussi
   return true;

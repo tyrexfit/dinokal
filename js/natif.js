@@ -24,7 +24,7 @@ const pasAuto = () => !!localStorage.getItem(NATIF ? SANTE : APAS);
    Dans la copie : le suivi et les réglages. Jamais la connexion (on note seulement qu'il y avait un compte, pour proposer de se reconnecter),
    ni ce que le serveur renvoie de toute façon. */
 const SECOURS_K = ['v1', 'gym', 'lang', 'units', 'mode', 'balade', 'noel', 'macmode', 'badges', 'tour', 'debut', 'avis', 'cible', 'bilan', 'moisvu', 'actask', 'saveask', 'aboask', 'rapask', 'rappel', 'matin',
-  'sante', 'santeplus', 'santeids', 'santeask', 'demande', 'invite', 'invitevu', 'mesure', 'mesurenon', 'iafait', 'progf', 'repos', 'consent', 'iaok', 'iaoffert', 'essaiia', 'vie', 'offresvu', 'defino', 'rapdefi', 'cuisine'].map(k => 'palier.' + k), SECOURS_C = 'palier.sync';
+  'sante', 'santeplus', 'santeids', 'santeask', 'demande', 'invite', 'invitevu', 'mesure', 'mesurenon', 'iafait', 'progf', 'repos', 'consent', 'iaok', 'iaoffert', 'essaiia', 'vie', 'offresvu', 'defino', 'rapdefi', 'cuisine', 'flamme'].map(k => 'palier.' + k), SECOURS_C = 'palier.sync';
 const secoursOk = () => NATIF && !!Capacitor.isPluginAvailable?.('Secours');
 let secoursT, secoursVu = null, secoursBloque = false;
 function secours() { if (secoursOk()) { clearTimeout(secoursT); secoursT = setTimeout(secoursEcrit, 1500); } }
@@ -138,15 +138,23 @@ const MATIN = 'palier.matin', MATIN_H = 8, RAPASK = 'palier.rapask', DEFI = 'pal
 const SOIR_L = ['Tu as noté ta journée ? Rex t’attend 🦖', 'Deux minutes pour noter ta journée ? Rex garde le carnet ouvert 📒', 'Petit point du soir avec Rex ? Ta journée compte, même imparfaite.',
   'Rex fait les comptes de la journée… il ne manque que toi 🦖', 'Avant de te poser, un petit tour sur Dinokal ?', 'Ta courbe aime la régularité. On note la journée ?'];
 const MATIN_L = ['Bonjour ! Une petite pesée à jeun avant le petit-déj ? 🦖', 'Debout ! La balance t’attend avant le café ☕', 'Pesée du matin ? Rex s’occupe de la moyenne, toi juste de monter dessus.', 'Nouveau jour, nouvelle pesée. Rex est prêt 🦖'];
+/* Quand la flamme brûle depuis 3 jours ou plus (js/flamme.js) : on parle d'elle, jamais de ce qui serait perdu. */
+const FEU_L = ['Ta flamme de {n} jours brûle encore. Un mot sur ta journée et elle grandit 🔥', 'Rex veille sur ta flamme de {n} jours. Il ne manque que ta journée 🔥', 'Un repas ou une pesée à noter, et ta flamme de {n} jours en gagne un de plus 🔥'];
 /* Le rappel de ce soir, d'après ce qui est déjà noté aujourd'hui. Rien à dire : pas de rappel. */
 function soirDuJour(e, t, pick) {
-  if (!Object.keys(e).length) return pick(SOIR_L, 0);
+  if (!Calc.noteJour(state, t)) { const f = Calc.flamme(state, t); return f.n >= 3 ? feuSoir(f.n, t) : pick(SOIR_L, 0); } // des pas arrivés tout seuls ne font pas une journée notée
   if (!e.f?.length) return e.w != null ? tx('Ta pesée est notée, il ne manque que tes repas 🦖') : null;
   const gap = Calc.dayPlan(state, t).p - (e.p || 0);
   if (gap > 60) return pick(SOIR_L, 0); // trop loin pour un soir : on ne culpabilise pas
   if (gap >= 20) return tx('Encore {g} g de protéines pour finir la journée en beauté 💪', { g: nf(Math.round(gap / 5) * 5) });
   const b = e.w != null && Calc.badges(state, t).find(x => !x.ok && ['weigh', 'streak'].includes(x.k) && x.of - x.n === 1);
   return b ? tx('Demain matin, une pesée et tu décroches le trophée « {b} » 🏆', { b: bName(b) }) : null;
+}
+const feuSoir = (n, t) => { const s = FEU_L[Calc.diffDays('2026-01-01', t) % FEU_L.length]; return txn(n, s, s); };
+/* Demain soir, si la personne n'est pas revenue d'ici là : la flamme tient encore si aujourd'hui est noté, ou s'il reste une bûche pour aujourd'hui. */
+function soirDemain(t, pick) {
+  const f = Calc.flamme(state, t); if (f.n < 3 || !f.jour && !f.b) return pick(SOIR_L, 1);
+  return f.jour ? feuSoir(f.n, Calc.addDays(t, 1)) : txn(f.n, 'Rex a mis une bûche : ta flamme de {n} jours tient toujours. Une note et elle repart 🔥', 'Rex a mis une bûche : ta flamme de {n} jours tient toujours. Une note et elle repart 🔥');
 }
 /* Au plus un message par rappel activé et par jour, pour les 3 prochains jours. Le matin : la pesée, ou le lundi « ton bilan est prêt ».
    Le soir : le rappel adapté à ce qui manque, la fin du défi de pas le dimanche, ou le bilan le lundi si le rappel du matin est coupé.
@@ -167,7 +175,7 @@ async function rappelPlan() {
     if (matin && (d > 0 || e.w == null)) add(11 + d, at(d, MATIN_H), pret || pick(MATIN_L, d));
     if (!soir) continue;
     if (wd === 6 && defi?.wk === Calc.monday(Calc.addDays(t, d))) add(1 + d, at(d, 18), defi.lead ? tx('{n} est devant toi au défi de pas. Dernier jour pour reprendre la tête 👀', { n: defi.lead }) : tx('Tu mènes le défi de pas ! Dernier jour pour garder la tête 👑'));
-    else add(1 + d, at(d, RAPPEL_H), pret && !matin ? pret : d === 0 ? soirDuJour(e, t, pick) : pick(SOIR_L, d));
+    else add(1 + d, at(d, RAPPEL_H), pret && !matin ? pret : d === 0 ? soirDuJour(e, t, pick) : d === 1 ? soirDemain(t, pick) : pick(SOIR_L, d));
   }
   if (duel) for (let d = 0; d < 7; d++) { // les rappels du défi : le dimanche (sauf si celui du soir en parle déjà) et le lundi midi
     const wd = (at(d, 12).getDay() + 6) % 7;
@@ -251,9 +259,9 @@ function montre() {
   clearTimeout(montreT);
   montreT = setTimeout(() => {
     const t = today(), en = state.entries, e = en[t] || {}, pl = Calc.dayPlan(state, t), pn = Calc.dayPlan(state, Calc.addDays(t, 1));
-    const wd = Object.keys(en).filter(d => d <= t && Number.isFinite(en[d].w)).sort().pop() || null, st = Calc.streakNow(state, t);
+    const wd = Object.keys(en).filter(d => d <= t && Number.isFinite(en[d].w)).sort().pop() || null, st = Calc.flamme(state, t).n;
     const data = { v: 1, d: t, lc: document.documentElement.lang || 'fr', u: imperial ? 'lb' : 'kg', k: Math.round(e.k || 0), kg: pl.kcal, p: Math.round(e.p || 0), pg: pl.p, s: e.s || 0, sg: pl.steps || 0,
-      kn: pn.kcal, pn: pn.p, w: wd ? en[wd].w : null, wd, a: Calc.avg7(en, t), st: st >= 2 ? txn(st, '{n} jour de suite', '{n} jours de suite') : null, zt: Number.isFinite(e.z) && e.z > 0 ? hours(e.z) : null,
+      kn: pn.kcal, pn: pn.p, w: wd ? en[wd].w : null, wd, a: Calc.avg7(en, t), st: st >= 2 ? txn(st, '{n} jour', '{n} jours') : null, zt: Number.isFinite(e.z) && e.z > 0 ? hours(e.z) : null,
       L: { today: tx('Aujourd’hui'), kcal: tx('kcal restantes'), over: tx('kcal au-dessus de l’objectif'), prot: tx('Protéines'), steps: tx('Pas'), sleep: tx('Sommeil'), wt: tx('Poids'),
         weigh: tx('Pesée'), save: tx('Enregistrer le poids'), saved: tx('Poids enregistré'), edit: tx('Modifier le poids'), avg: tx('Moyenne 7 jours'),
         rest: tx('Temps de repos'), go: tx('Série suivante !'), stop: tx('Stop'), restDone: tx('Repos terminé, place à la série suivante 💪') } };

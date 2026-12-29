@@ -455,5 +455,17 @@
  "Citron vert": "Verde limón",
  "Pêche": "Durazno",
  "Bordeaux": "Vino",
- "Vitrail": "Vitral"
+ "Vitrail": "Vitral",
+  "Note ta journée et elle se rallume": "Anota tu día y se vuelve a encender",
+  "Elle dort. Une note et elle repart.": "Está dormida. Anota algo y despierta.",
+  "Un repas, une pesée ou une séance suffit": "Basta con una comida, un pesaje o un entrenamiento",
+  "Note un repas, une pesée ou une séance, et elle grandit d’un jour.": "Anota una comida, un pesaje o un entrenamiento y crece un día.",
+  "Rien n’est perdu : ton record reste à toi. Une note et elle repart.": "No perdiste nada: tu récord sigue siendo tuyo. Anota algo y vuelve a arder.",
+  "Note un repas, une pesée ou une séance, et elle s’allume.": "Anota una comida, un pesaje o un entrenamiento y se enciende.",
+  "Tu oublies un jour ? Rex met une bûche et ta flamme continue. Tu en gagnes une tous les 7 jours notés, 2 au plus.": "¿Se te olvida un día? Rex echa un leño y tu llama sigue. Ganas uno cada 7 días anotados, 2 como máximo.",
+  "Ta flamme change de couleur, et Rex t’a trouvé un œuf.": "Tu llama cambió de color y Rex te encontró un huevo.",
+  "Ta flamme grandit, et Rex t’a trouvé un œuf.": "Tu llama crece y Rex te encontró un huevo.",
+  "Ta flamme est repartie !": "¡Tu llama volvió!",
+  "Un repas ou une pesée à noter, et ta flamme de {n} jours en gagne un de plus 🔥": "Anota una comida o un pesaje y tu llama de {n} días gana uno más 🔥",
+  "Rex a mis une bûche : ta flamme de {n} jours tient toujours. Une note et elle repart 🔥": "Rex echó un leño: tu llama de {n} días aguanta. Anota algo y sigue 🔥"
 };

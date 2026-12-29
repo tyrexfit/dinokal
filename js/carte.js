@@ -45,9 +45,9 @@ const CARTES = {
     const L = carteTrophees(), b = L.find(x => x.id === carteQ.arg) || L[0];
     return { titre: b.prix ? tx('Récompense débloquée !') : tx('Trophée débloqué !'), sous: '', grand: { mot: b.prix ? prixNom(b) : bName(b), t: b.prix ? bName(b) : '' }, petits: [], icone: b.prix ? '' : b.id, d: b.prix ? { [b.prix[0]]: b.prix[1] } : {}, fete: true, b, tous: L };
   } },
-  serie: { nom: 'Ma série', ok: () => Calc.serie(state, today()) >= 7, fait() {
-    const n = Calc.serie(state, today()), t = today(), fin = Calc.serie({ entries: { ...state.entries, [t]: undefined } }, t) === n ? Calc.addDays(t, -1) : t;
-    return { titre: tx('Ma série avec Rex'), sous: tx('Depuis le {d}', { d: dt(Calc.addDays(fin, 1 - n)) }), grand: { n: nf(n), t: tx('jours de suite') }, petits: [], fete: true, fin };
+  serie: { nom: 'Ma flamme', ok: () => Calc.flamme(state, today()).n >= 7, fait() {
+    const f = Calc.flamme(state, today());
+    return { titre: tx('Ma flamme avec Rex'), sous: tx('Depuis le {d}', { d: f.debut.slice(0, 4) === today().slice(0, 4) ? dt(f.debut) : dLong(f.debut) }), grand: { n: nf(f.n), t: tx('jours de flamme') }, petits: [], fete: true, fin: f.dernier };
   } },
   rex: { nom: 'Mon Rex', ok: () => true, fait: () => ({ titre: tx('Voici mon Rex'), sous: '', grand: null, petits: [], seul: true, appel: tx('Et le tien, il ressemble à quoi ?') }) }
 };

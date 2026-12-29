@@ -119,13 +119,13 @@ function jour() {
   let val = e.w ?? Calc.lastWeight(state.entries, day) ?? Calc.lastWeight(state.entries, t) ?? 75;
   const lo = Math.ceil(toW(35)), hi = Math.floor(toW(300)); // bornes dans l'unité affichée
   const toKg = u => imperial ? Math.round(fromW(u) * 100) / 100 : u; // en livres, 2 décimales pour retrouver le même nombre
-  view.innerHTML = `${dayNav()}
+  view.innerHTML = `${dayNav()}${day === t ? feuBande() : ''}
     <section class="weigh"><label for="w" class="mut" id="hint"></label><div class="big"><input id="w" inputmode="decimal" autocomplete="off" maxlength="5"><span>${wU()}</span></div>
     <div class="ruler"><div class="track" tabindex="0" role="slider" aria-label="${tx('Régler le poids')}" aria-valuemin="${lo}" aria-valuemax="${hi}"><div class="ticks"></div></div></div>
     <button class="btn" id="ok"></button></section><p class="trend">${trendText(day)}${projText(day)}</p>
     <h2>${tx('Objectifs du jour')}</h2><section class="card goals">${goals(e, pl)}</section>
     <p class="small mut legend" aria-hidden="true">${['bad', 'ok', 'top'].map(k => `<span data-st="${k}"><i></i>${tx(ST[k])}</span>`).join('')}</p>${day === t ? defiLigne() : ''}`;
-  if (day === t) { defiLigneBind(); defiMaj(); }
+  if (day === t) { feuBind(); defiLigneBind(); defiMaj(); }
   if (!state.profile.daily && !localStorage.getItem(ACTASK)) actCard(); else if (pl.cv !== Calc.CALC_VERSION && !pl.own) updateCard(); else if (day === today() && moisPret()) moisAnnonce(moisPret()); else if (day === today() && bilanDue()) bilanCard(bilanDue()); else if (day === today() && saveDue()) saveCard(saveDue());
   if (day === today() && oeufCarte(true)) { $('.day').insertAdjacentHTML('afterend', oeufCarte(true)); oeufBind(); } // un œuf à ouvrir : tout en haut, on ne peut pas le rater
   if (day === today() && invite()) inviteCard(invite()); // l'ami qui attend passe avant les autres cartes
