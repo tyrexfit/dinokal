@@ -258,7 +258,7 @@ ui: {
   "Touche un temps pour lancer le minuteur.": "Toque em um tempo para iniciar o timer.",
   "Garde l’appli ouverte : c’est elle qui sonne.": "Deixe o app aberto: é ele que toca.",
   "Recette préférée": "Receita favorita",
-  "dont {n} de cuisson": "com~{n} de~cozimento",
+  "dont {n} de cuisson": "com {n} de cozimento",
   "sans cuisson": "sem cozimento",
   "protéines": "proteínas",
   "Pour toi : {c} g de glucides, {f} g de lipides": "Para você: {c} g de carboidratos, {f} g de gorduras",

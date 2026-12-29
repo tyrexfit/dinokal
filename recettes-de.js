@@ -258,7 +258,7 @@ ui: {
   "Touche un temps pour lancer le minuteur.": "Tippe auf eine Zeit, um den Timer zu starten.",
   "Garde l’appli ouverte : c’est elle qui sonne.": "Lass die App offen: Sie klingelt.",
   "Recette préférée": "Lieblingsrezept",
-  "dont {n} de cuisson": "davon~{n} Garzeit",
+  "dont {n} de cuisson": "davon {n} Garzeit",
   "sans cuisson": "ohne Garen",
   "protéines": "Eiweiß",
   "Pour toi : {c} g de glucides, {f} g de lipides": "Für dich: {c} g Kohlenhydrate, {f} g Fett",
