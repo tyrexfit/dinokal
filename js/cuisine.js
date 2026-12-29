@@ -14,6 +14,7 @@ const CUISINE_L = { fr: ['Menu et courses', 'Des repas à ton budget, et la list
   en: ['Menu and groceries', 'Meals for your calories, and the list', 'Loading the recipes…', 'The recipes couldn’t load. Check your connection.', 'On the menu', 'Add {n} to my day', '<b>Menu and groceries</b>: your kitchen and what you don’t eat stay on your phone. The menu is worked out there, nothing is sent.'],
   es: ['Menú y compra', 'Comidas a tus calorías, y la lista', 'Cargando las recetas…', 'No se han podido cargar las recetas. Revisa tu conexión.', 'En el menú', 'Añadir {n} a mi día', '<b>Menú y compra</b>: tu cocina y lo que no comes se quedan en tu teléfono. El menú se calcula ahí, no se envía nada.'],
   'es-MX': ['Menú y compras', 'Comidas a tus calorías, y la lista', 'Cargando las recetas…', 'No se pudieron cargar las recetas. Revisa tu conexión.', 'En el menú', 'Agregar {n} a mi día', '<b>Menú y compras</b>: tu cocina y lo que no comes se quedan en tu celular. El menú se calcula ahí, no se envía nada.'],
+  pt: ['Cardápio e compras', 'Refeições nas suas calorias, e a lista', 'Carregando as receitas…', 'Não foi possível carregar as receitas. Confira sua conexão.', 'No cardápio', 'Adicionar {n} ao meu dia', '<b>Cardápio e compras</b>: sua cozinha e o que você não come ficam no seu celular. O cardápio é calculado nele, nada é enviado.'],
 };
 const MENU_PREMIUM = false; // vrai : après un premier menu offert, les suivants sont réservés à Premium. Les recettes restent ouvertes à tous.
 let CU = null, CT = null, cuisineP = null, cuPort = new Map();
