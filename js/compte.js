@@ -296,7 +296,7 @@ function infoView() {
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
     ${sec('Sources', [isFr() ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',
-      ...(CUISINE_L[lang] ? [CUISINE_L[lang][7]] : []), 'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
+      ...(CUISINE_L[lang]?.[7] ? [CUISINE_L[lang][7]] : []), 'Lecture des codes-barres : ZXing (licence Apache 2.0).'])}
     <section class="card list" style="margin-top:12px"><button type="button" class="frow infol" data-info="calcul"><span>${tx('Comment c’est calculé')}</span><b aria-hidden="true">›</b></button></section>
     ${sec('Qui publie Dinokal', ['Dinokal est édité par une micro-entreprise française. Contact : {c}.',
       'Hébergement : l’app chez GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, États-Unis) ; les comptes et sauvegardes chez Supabase (serveurs dans l’Union européenne).'])}

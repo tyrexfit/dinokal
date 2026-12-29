@@ -3,16 +3,20 @@
    la liste de ce qu'il faut acheter, et chaque recette avec ses quantités à elle.
    Tout se calcule sur le téléphone (menu.js). Les recettes (recettes.js, recettes-xx.js) et leurs dessins (plats.js) se chargent à l'ouverture de la page.
    Les réponses (budget, régime, allergies) restent sur le téléphone : ni compte, ni serveur.
-   Les prix sont des moyennes : toujours affichés avec « ≈ », et la personne peut les corriger avec son ticket. */
+   Les prix sont des moyennes : toujours affichés avec « ≈ », et la personne peut les corriger avec son ticket.
+   Ils ne valent que pour la France : dans les autres langues, ni prix, ni budget, ni magasin (cuPrix), et la liste dit ce qu'il faut, pas des emballages français. */
 const CUISINE_K = 'palier.cuisine';
 /* Langues où les recettes sont écrites : bouton de Repas (nom, détail), chargement, panne, ligne de Repas (nom, bouton +), puis deux lignes de « Vie privée et infos » (js/compte.js). Ailleurs, rien ne s'affiche.
    Les autres textes de ces écrans sont en français dans le code (cx) et traduits dans recettes-xx.js (ui). */
 const CUISINE_L = { fr: ['Menu et courses', 'Des repas à ton budget, et la liste', 'Chargement des recettes…', 'Les recettes n’ont pas pu se charger. Vérifie ta connexion.', 'Au menu', 'Ajouter {n} à ma journée',
   '<b>Menu et courses</b> : ton budget, ton magasin et ce que tu ne manges pas restent sur ton téléphone. Le menu est calculé dessus, rien n’est envoyé.',
-  'Prix du menu : moyennes tirées de l’<b>Insee</b> et d’<b>Open Prices</b> (licence ODbL), où des bénévoles relèvent les prix en magasin.'] };
+  'Prix du menu : moyennes tirées de l’<b>Insee</b> et d’<b>Open Prices</b> (licence ODbL), où des bénévoles relèvent les prix en magasin.'],
+  en: ['Menu and groceries', 'Meals for your calories, and the list', 'Loading the recipes…', 'The recipes couldn’t load. Check your connection.', 'On the menu', 'Add {n} to my day', '<b>Menu and groceries</b>: your kitchen and what you don’t eat stay on your phone. The menu is worked out there, nothing is sent.'],
+};
 const MENU_PREMIUM = false; // vrai : après un premier menu offert, les suivants sont réservés à Premium. Les recettes restent ouvertes à tous.
 let CU = null, CT = null, cuisineP = null, cuPort = new Map();
 const cuisineOk = () => !!CUISINE_L[lang] && !!state;
+const cuPrix = () => lang === 'fr';
 
 /* ---------- Ce qui est gardé ----------
    { q : réponses, menu, d0 : premier jour, pris : { ingrédient: grammes achetés }, chez : déjà à la maison, stock : restes des menus d'avant,
@@ -35,7 +39,7 @@ const CU_Q = { j: 7, m: [0, 1, 2, 3], pers: 1, n: 1, deux: true, e: ['p', 'f', '
 function cuRep(o) {
   o = o && typeof o === 'object' ? o : {}; const parmi = (v, L, d) => L.includes(v) ? v : d, sous = (v, L) => Array.isArray(v) ? L.filter(x => v.includes(x)) : null, m = sous(o.m, [0, 1, 2, 3]);
   return { j: parmi(o.j, [3, 5, 7], CU_Q.j), m: m?.length ? m : CU_Q.m, pers: parmi(o.pers, [1, 2, 3, 4, 5, 6], 1), n: parmi(o.n, [0, 1, 2], 1), deux: o.deux !== false,
-    e: sous(o.e, ['p', 'f', 'a', 'm', 'x']) || CU_Q.e, sans: sous(o.sans, Object.keys(Menu.SANS)) || [], mag: parmi(o.mag, Object.keys(Menu.MAG), 'grande'), bud: o.bud >= 5 && o.bud <= 3000 ? o.bud : null };
+    e: sous(o.e, ['p', 'f', 'a', 'm', 'x']) || CU_Q.e, sans: sous(o.sans, Object.keys(Menu.SANS)) || [], mag: parmi(o.mag, Object.keys(Menu.MAG), 'grande'), bud: cuPrix() && o.bud >= 5 && o.bud <= 3000 ? o.bud : null };
 }
 const cuQ = () => { const c = cu(), dans = new Set(c.menu?.ev.map(e => e.r)); return { ...cuRep(c.q), cal: c.cal || 1, fav: c.fav, non: c.non.filter(id => !dans.has(id)) }; };
 /* L'objectif de chaque jour du menu : les jours de séance et de repos ne se ressemblent pas. */
@@ -43,7 +47,7 @@ function cuCible(q, d0) {
   const J = Array.from({ length: q.j }, (_, i) => { const p = Calc.dayPlan(state, Calc.addDays(d0, i)); return { k: p.kcal, p: p.p }; }), moy = x => J.reduce((a, j) => a + j[x], 0) / J.length;
   return { base: { k: moy('k'), p: moy('p') }, jours: J };
 }
-const cuStock = () => ({ ...cu().stock, ...Object.fromEntries(Object.keys(cu().chez).map(id => [id, 1e7])) });
+const cuStock = () => ({ ...(cuPrix() ? cu().stock : {}), ...Object.fromEntries(Object.keys(cu().chez).map(id => [id, 1e7])) });
 
 /* ---------- Chargement ---------- */
 const cuScript = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); }; document.head.append(s); });
@@ -53,6 +57,7 @@ function loadCuisine() {
     // Une recette retirée par une mise à jour : le menu qui la contient ne peut plus s'afficher
     const c = cu(), M = c.menu; if (M && !(M.v === 1 && /^\d{4}-\d\d-\d\d$/.test(c.d0) && Array.isArray(M.ev) && M.ev.every(e => Menu.R.has(e.r) && e.l.every(s => [...s[2], ...s[3]].every(x => Menu.I[x[0]]))))) { c.menu = null; c.vue = {}; }
     c.non = c.non.filter(id => Menu.R.has(id)); c.fav = c.fav.filter(id => Menu.R.has(id));
+    if (c.menu && (c.vl || 'fr') !== lang) { cuVue(c); cuSave(); } // la langue a changé : les plats prévus changent de nom dans Repas
   }).catch(e => { cuisineP = null; throw e; });
 }
 /* En français, « : » et « ? » ne partent pas seuls à la ligne, et « mets-le » n'est pas coupé. */
@@ -71,11 +76,12 @@ const NB = '\u00a0', FRAC = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
 const demi = n => { const e = Math.floor(n + 1e-6), r = FRAC[+(n - e).toFixed(2)]; return r ? (e ? `${nf(e)}${NB}${r}` : r) : nf(n, n % 1 > 0.05 && n % 1 < 0.95 ? 1 : 0); };
 const poids = (g, ml) => g < 1000 ? `${nf(g)}${NB}${ml ? 'ml' : 'g'}` : `${nf(g / 1000, g % 1000 ? (g % 100 ? 2 : 1) : 0)}${NB}${ml ? 'L' : 'kg'}`;
 const cuil = k => cx(k).replace(/ /g, NB); // « 1 c. à soupe » ne se coupe pas en fin de ligne
-const cuMot = (n, a, b) => (isFr() ? n < 2 : n <= 1) ? a : b;
+/* Le mot après un nombre : [un, plusieurs], et en polonais [un, 2 à 4, 5 et plus, une partie]. */
+const cuMot = (n, a, b, c, d) => c ? ({ one: a, few: b, many: c })[new Intl.PluralRules('pl').select(n)] ?? d : (isFr() ? n < 2 : n <= 1) ? a : b;
 /* « 150 g », « 3 œufs », « 1 ½ c. à soupe », « 2 pincées » : ce qu'on sait mesurer dans une cuisine. */
-function qte(id, g) {
-  const o = Menu.I[id], t = CT.ing[id];
-  if (o.u) { const n = g / o.u[0]; return n === 0.25 || n === 0.75 ? CT.de(demi(n), t[1]).replace(/ /g, NB) : `${demi(n)}${NB}${cuMot(n, t[1], t[2])}`; } // « ¼ d'avocat », « ½ avocat »
+function qte(id, g, etape) {
+  const o = Menu.I[id], t = etape && CT.etape?.[id] || CT.ing[id].slice(1); // etape : la forme du mot dans une phrase, là où elle change
+  if (o.u) { const n = g / o.u[0]; return isFr() && (n === 0.25 || n === 0.75) ? CT.de(demi(n), t[0]).replace(/ /g, NB) : `${demi(n)}${NB}${cuMot(n, ...t)}`; } // « ¼ d'avocat », « ½ avocat »
   if (o.sp && g < o.sp[0] * 4) {
     const [S, s] = o.sp; let T = Math.floor(g / S + 0.03), r = Math.round((g - T * S) / (s / 2)); if (r < 0) r = 0; if (r * s / 2 >= S - s / 4) { T++; r = 0; }
     if (T && r === 1) r = 0; if (T && r === 5) { T++; r = 0; } // à côté d'une cuillère à soupe, une demi-cuillère à café ne change rien
@@ -87,20 +93,26 @@ function qte(id, g) {
 /* Pour se repérer : « ≈ 2 carottes » à côté de 200 g, « 12 g » à côté d'une cuillère. */
 function qteAide(id, g) {
   const o = Menu.I[id], t = CT.ing[id];
-  if (o.env && t[1]) { const n = Math.max(0.5, Math.round(g / o.env * 2) / 2); return `≈${NB}${demi(n)}${NB}${cuMot(n, t[1], t[2])}`; }
+  if (o.env && t[1]) { const n = Math.max(0.5, Math.round(g / o.env * 2) / 2); return `≈${NB}${demi(n)}${NB}${cuMot(n, ...t.slice(1))}`; }
   return o.sp && g < o.sp[0] * 4 && g >= 4 ? poids(g) : '';
 }
-const minus = s => s[0].toLocaleLowerCase(LOC()) + s.slice(1);
+const minus = s => lang === 'de' ? s : s[0].toLocaleLowerCase(LOC()) + s.slice(1); // en allemand, un nom garde sa majuscule
 const cuCote = P => P.map(([id, g]) => Menu.I[id].u ? CT.avec?.[id] ? CT.de(qte(id, g), CT.avec[id]) : qte(id, g) : CT.de(qte(id, g), minus(CT.ing[id][0]))).join(', '); // « 1 banane, 60 g de pain complet »
 const eur = (v, d = 0) => `${nf(d ? Math.round(v * 10) / 10 : Math.round(v), d)}${NB}€`;
-const cuMin = n => n < 60 ? `${n}${NB}min` : `${Math.floor(n / 60)}${NB}h${n % 60 ? `${NB}${n % 60}` : ''}`;
+const cuMin = n => n < 60 ? `${n}${NB}${cx('min')}` : `${Math.floor(n / 60)}${NB}${cx('h')}${n % 60 ? `${NB}${n % 60}` : ''}`;
+const cuDeg = c => imperial ? `${nf(Math.round((c * 9 / 5 + 32) / 5) * 5)}${NB}°F` : `${nf(c)}${NB}°C`;
 /* Ce qu'on met dans le panier : « 1 barquette de 500 g », « 1 boîte de 6 œufs », « 3 avocats », « 600 g ». */
 const EGOUTTE = new Set(['lentilles', 'pchiche', 'hr', 'hb', 'mais', 'thon', 'maquereau', 'olive', 'ananas']); // le poids utile d'une boîte, écrit « égoutté » sur l'étiquette
 function achatTxt(x) {
   const o = Menu.I[x.id], t = CT.achat[x.id] || CT.ing[x.id];
+  if (!cuPrix() && !(o.pc && t[1])) { // ce qu'il faut : les emballages d'ici ne sont pas ceux d'ailleurs
+    const g = x.g * (o.w || 1), f = CT.ing[x.id].slice(1), n = o.u ? Math.ceil(x.g / o.u[0] - 0.05) : o.env && o.r !== 'pain' ? Math.max(1, Math.round(g / o.env)) : 0;
+    if (o.u) return `${nf(n)}${NB}${cuMot(n, ...f)}`;
+    return poids(Math.max(5, Math.round(g / 5) * 5), o.ml) + (EGOUTTE.has(x.id) ? ` ${cx('égoutté')}` : '') + (n ? ` (≈${NB}${nf(n)}${NB}${cuMot(n, ...f)})` : '');
+  }
   if (o.pk) return x.a.L.map(([n, f]) => cx('{n} {e} de {q}', { n: nf(n), e: cuMot(n, ...CT.em[o.em]), q: o.u ? `${nf(f / o.u[0])}${NB}${t[2]}` : poids(f, o.ml) + (EGOUTTE.has(x.id) ? ` ${cx('égoutté')}` : '') })).join(' + ');
-  if (o.pc) return `${nf(x.a.L[0][0])}${NB}${cuMot(x.a.L[0][0], t[1], t[2])}`;
-  const n = o.env && Math.max(1, Math.round(x.a.g / o.env)); return poids(x.a.g) + (n ? ` (≈${NB}${nf(n)}${NB}${cuMot(n, CT.ing[x.id][1], CT.ing[x.id][2])})` : ''); // au magasin, on n'achète pas une demi-tomate
+  if (o.pc) return `${nf(x.a.L[0][0])}${NB}${cuMot(x.a.L[0][0], ...t.slice(1))}`;
+  const n = o.env && Math.max(1, Math.round(x.a.g / o.env)); return poids(x.a.g) + (n ? ` (≈${NB}${nf(n)}${NB}${cuMot(n, ...CT.ing[x.id].slice(1))})` : ''); // au magasin, on n'achète pas une demi-tomate
 }
 const achatNom = id => (CT.achat[id] || CT.ing[id])[0];
 /* La portion de la personne, hors menu : sa part de calories et de protéines pour ce type de repas. */
@@ -154,7 +166,7 @@ function cuRien(el, t) {
   $('#cgo').onclick = cuQuizGo;
 }
 function cuMenu(el) {
-  const c = cu(), M = c.menu; if (!M) return cuRien(el, cx('Ton budget, ton magasin, ton niveau de flemme : Rex compose tes repas à tes calories, et la liste de courses qui va avec.'));
+  const c = cu(), M = c.menu; if (!M) return cuRien(el, cuPrix() ? cx('Ton budget, ton magasin, ton niveau de flemme : Rex compose tes repas à tes calories, et la liste de courses qui va avec.') : cx('Ton matériel, ton niveau de flemme : Rex compose tes repas à tes calories, et la liste de courses qui va avec.'));
   const q = cuQ(), K = Menu.courses(M, q, cuStock()), t = today(), passe = Calc.diffDays(c.d0, t), fini = passe >= M.j, d = food.d ??= Math.min(M.j - 1, Math.max(0, passe)), date = Calc.addDays(c.d0, d);
   const J = Array.from({ length: M.j }, (_, i) => Menu.jour(M, i)), moy = x => J.reduce((a, j) => a + j[x], 0) / J.length, pl = Calc.dayPlan(state, date), tous = [0, 1, 2, 3].every(m => q.m.includes(m));
   const repasJ = CU_JOUR.flatMap(m => M.ev.flatMap((e, x) => e.l.flatMap((s, y) => s[0] === d && s[1] === m ? [[m, e, x, s, y]] : [])));
@@ -165,8 +177,8 @@ function cuMenu(el) {
   };
   const demain = M.ev.filter(e => cuVeilleDe(Menu.R.get(e.r)) && e.l.some(s => s[0] === d + 1)).map(e => cuTit(e.r));
   const cible = cuCible(q, c.d0), avant = c.ck, change = avant && Math.abs(cible.base.k - avant[0]) > avant[0] * 0.03, trop = q.bud && K.total > q.bud * 1.03;
-  el.innerHTML = `${fini ? `<section class="card" style="margin-bottom:12px"><p><b>${cx('Ton menu est fini')}</b></p><p class="mut" style="margin:4px 0 12px">${cx('On en refait un ? Ce qui se garde dans tes placards ne sera pas racheté.')}</p><button class="btn" id="cn2">${cx('Refaire un menu')}</button></section>` : ''}
-    <section class="card sum"><p class="lab">${cxn(M.j, '{n} jour, à partir du {d}', '{n} jours, à partir du {d}', { d: dt(c.d0, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p><p class="val big2"><b>≈ ${eur(K.total)}</b>${q.bud ? ` <span>/ ${eur(q.bud)}</span>` : ''}</p>${q.bud ? `<div class="meter${trop ? ' over' : ''}"><i style="width:${Math.min(100, K.total / q.bud * 100)}%"></i></div>` : ''}
+  el.innerHTML = `${fini ? `<section class="card" style="margin-bottom:12px"><p><b>${cx('Ton menu est fini')}</b></p><p class="mut" style="margin:4px 0 12px">${cuPrix() ? cx('On en refait un ? Ce qui se garde dans tes placards ne sera pas racheté.') : cx('On en refait un ?')}</p><button class="btn" id="cn2">${cx('Refaire un menu')}</button></section>` : ''}
+    <section class="card sum"><p class="lab">${cxn(M.j, '{n} jour, à partir du {d}', '{n} jours, à partir du {d}', { d: dt(c.d0, { weekday: 'long', day: 'numeric', month: 'long' }) })}</p>${cuPrix() ? `<p class="val big2"><b>≈ ${eur(K.total)}</b>${q.bud ? ` <span>/ ${eur(q.bud)}</span>` : ''}</p>` : ''}${q.bud ? `<div class="meter${trop ? ' over' : ''}"><i style="width:${Math.min(100, K.total / q.bud * 100)}%"></i></div>` : ''}
       <p class="small mut" style="margin-top:8px">${cx('En moyenne par jour : {k} kcal et {p} g de protéines.', { k: nf(moy('k')), p: nf(moy('p')) })}</p></section>
     ${trop ? `<p class="cu-info">${cx('Je n’arrive pas à tenir dans {b} sans te faire manger moins, et ça, non. Pour baisser le prix : cuisine un peu plus, prends moins de jours, ou change de magasin.', { b: eur(q.bud) })}</p>` : ''}
     ${M.niveau > q.n ? `<p class="cu-info">${cx('Avec ce que tu ne manges pas, il y avait trop peu de plats rapides : certains sont un peu plus longs.')}</p>` : ''}
@@ -186,23 +198,26 @@ function cuMenu(el) {
 /* Le plat est-il déjà noté ce jour-là, à ce repas ? */
 const cuFait = (date, m, id) => Calc.dayFoods(state.entries[date]).some(it => it.m === m && it.n === cuTit(id));
 /* Un plat et ce qu'on mange à côté, notés dans la journée : le plat en une ligne, le reste avec les noms de la table. */
-const cuItems = (id, A, P, m) => [{ n: cuTit(id), ...Menu.aliment(A), m }, ...P.map(x => ({ ...Menu.cote(x), m }))];
+const cuItems = (id, A, P, m) => [{ n: cuTit(id), ...Menu.aliment(A), m }, ...P.map(x => ({ ...Menu.cote(x), ...(isFr() ? {} : { n: CT.ing[x[0]][0] }), m }))]; // la table officielle est en français : ailleurs, le nom de la liste
 function cuNote(date, x, y) {
   const e = cu().menu.ev[x], [, m, A, P] = e.l[y]; if (!putFoods(date, [...Calc.dayFoods(state.entries[date]), ...cuItems(e.r, A, P, m)])) return false;
   toast(tx('{n} ajouté', { n: cuTit(e.r) })); return true;
 }
 /* Garde le menu, l'objectif qui a servi à le faire, et les lignes que Repas affiche sans charger les recettes. */
 function cuPose(M, C) {
-  const c = cu(); c.menu = M; c.ck = [Math.round(C.base.k), Math.round(C.base.p)]; c.vue = {};
-  M.ev.forEach((e, x) => e.l.forEach(([d, m, i, pl], y) => { (c.vue[Calc.addDays(c.d0, d)] ||= []).push([m, cuTit(e.r), Math.round(Menu.total([...i, ...pl]).k), x, y]); }));
+  const c = cu(); c.menu = M; c.ck = [Math.round(C.base.k), Math.round(C.base.p)]; cuVue(c);
   return cuSave();
+}
+function cuVue(c) {
+  c.vue = {}; c.vl = lang;
+  c.menu.ev.forEach((e, x) => e.l.forEach(([d, m, i, pl], y) => { (c.vue[Calc.addDays(c.d0, d)] ||= []).push([m, cuTit(e.r), Math.round(Menu.total([...i, ...pl]).k), x, y]); }));
 }
 function cuFais(q, d0) {
   const c = cu(), t0 = Date.now();
   view.innerHTML = `<section class="empty" style="padding-top:22vh" role="status">${cuRex('')}<h1>${cx('Rex compose ton menu…')}</h1></section>`; scrollTo(0, 0);
   setTimeout(() => {
     // Les courses du dernier menu ont été faites : ce qui se garde n'est pas racheté
-    if (c.menu) { const L = Menu.courses(c.menu, cuQ(), cuStock()).L; if (L.length && L.filter(x => c.pris[x.id]).length >= L.length / 2) c.stock = Menu.restes(c.menu, cuQ(), c.stock); c.vus = [...new Set(c.menu.ev.map(e => e.r))]; }
+    if (c.menu) { const L = Menu.courses(c.menu, cuQ(), cuStock()).L; if (L.length && L.filter(x => c.pris[x.id]).length >= L.length / 2) c.stock = cuPrix() ? Menu.restes(c.menu, cuQ(), c.stock) : {}; c.vus = [...new Set(c.menu.ev.map(e => e.r))]; }
     const Q = { ...q, cal: c.cal || 1, fav: c.fav, non: c.non }, C = cuCible(q, d0), M = Menu.genere(Q, C, { graine: Math.random() * 2 ** 31 | 0, vus: c.vus, stock: c.stock });
     if (!M) { if (food) render(); return toast(cx('Trop peu de recettes pour tout ça à la fois : enlève un repas, ou une case de « Ce que tu ne manges pas ».'), 7000); }
     if (cuRep(c.q).e.join() !== q.e.join()) c.air = undefined; // la cuisine a changé
@@ -221,7 +236,7 @@ const CU_EQ = [['f', 'Four'], ['a', 'Air fryer'], ['m', 'Micro-ondes'], ['x', 'M
 const CU_SANS = [['vege', 'Végétarien'], ['vegan', 'Végan'], ['porc', 'Sans porc'], ['poisson', 'Sans poisson'], ['gluten', 'Sans gluten'], ['lait', 'Sans lait'], ['oeufs', 'Sans œufs'], ['coque', 'Sans fruits à coque'], ['arachide', 'Sans arachide'], ['soja', 'Sans soja'], ['sesame', 'Sans sésame'], ['moutarde', 'Sans moutarde']];
 function cuQuiz(z) {
   dinoStop();
-  const q = z.q, s = z.s, opt = (n, v, on, t, small, type = 'radio') => `<label class="opt"><input type="${type}" name="${n}" value="${v}"${on ? ' checked' : ''}><span>${t}${small ? `<small>${small}</small>` : ''}</span></label>`;
+  const q = z.q, s = z.s, der = cuPrix() ? 2 : 1, opt = (n, v, on, t, small, type = 'radio') => `<label class="opt"><input type="${type}" name="${n}" value="${v}"${on ? ' checked' : ''}><span>${t}${small ? `<small>${small}</small>` : ''}</span></label>`;
   const puces = (n, L, V) => `<div class="chips" data-p="${n}">${L.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${V.includes(k)}">${cx(t)}</button>`).join('')}</div>`;
   const t = today(), jours = [[t, cx('Aujourd’hui')], [Calc.addDays(t, 1), cx('Demain')]];
   const page = [
@@ -241,7 +256,7 @@ function cuQuiz(z) {
       <div class="field cu-b"><input id="bud" inputmode="numeric" autocomplete="off" value="${q.bud ?? ''}" placeholder="–"><span>€</span></div><div class="cu-bs" id="buc"></div><p class="err" id="be" role="alert"></p></div>
       <p class="small mut" style="margin-top:14px">${cx('Les prix sont des moyennes relevées en France : ton ticket sera un peu différent.')}</p>`
   ];
-  view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div><div class="steps" role="img" aria-label="${cx('Étape {n} sur {m}', { n: s + 1, m: 3 })}">${[0, 1, 2].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>${page[s]()}<button class="btn" id="cs" style="margin-top:28px">${s < 2 ? cx('Continuer') : cx('Faire mon menu')}</button>`;
+  view.innerHTML = `<div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div><div class="steps" role="img" aria-label="${cx('Étape {n} sur {m}', { n: s + 1, m: der + 1 })}">${[0, 1, 2].slice(0, der + 1).map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>${page[s]()}<button class="btn" id="cs" style="margin-top:28px">${s < der ? cx('Continuer') : cx('Faire mon menu')}</button>`;
   const lu = n => [...view.querySelectorAll(`[name="${n}"]:checked`)].map(i => i.value);
   const b12 = () => { const b = $('#b12'), v = q.sans.includes('vegan'); if (b && v !== !!b.firstChild) b.innerHTML = v ? `<p class="cu-info">${cx('Pense à la vitamine B12 : les plantes n’en apportent presque pas. Sans produits animaux, il faut la prendre en complément. Ton médecin ou ton pharmacien peut te conseiller.')}</p>` : ''; }; b12();
   view.querySelectorAll('[data-p]').forEach(g => g.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; const L = q[g.dataset.p], k = b.dataset.k, on = !L.includes(k); q[g.dataset.p] = on ? [...L, k] : L.filter(x => x !== k); b.setAttribute('aria-pressed', on); b12(); });
@@ -272,7 +287,7 @@ function cuQuiz(z) {
   $('#cs').onclick = () => {
     garde();
     if (s === 0 && !q.m.length) { q.m = [...CU_Q.m]; return toast(cx('Choisis au moins un repas.')); }
-    if (s < 2) { z.s++; return render(); }
+    if (s < der) { z.s++; return render(); }
     if (q.bud !== null && !(q.bud >= 5 && q.bud <= 3000)) { $('#be').textContent = cx('Entre un budget en euros, ou laisse vide.'); return $('#bud').focus(); }
     cuFais(cuRep(q), z.d0);
   };
@@ -283,8 +298,8 @@ function cuQuiz(z) {
 function cuAutres(z) {
   const c = cu(), M = c.menu, q = cuQ(), C = cuCible(q, c.d0), L = Menu.autres(M, q, C, z.x).slice(0, 25);
   const ec = v => v == null ? '' : Math.abs(v) < 0.25 ? cx('même prix') : `${v > 0 ? '+' : '−'}${NB}${eur(Math.abs(v), 2)}`;
-  view.innerHTML = `${subHead(cx('Changer ce plat'), 'fb')}<p class="mut" style="margin-bottom:12px">${cx('À la place de « {n} ». Le prix, c’est la différence sur toute la liste.', { n: esc(cuTit(M.ev[z.x].r)) })}</p>
-    ${L.length ? `<section class="card list">${L.map(a => { const r = Menu.R.get(a.r); return `<button class="frow cu-r" data-a="${a.r}">${cuPlat(r)}<span><b>${esc(cuTit(a.r))}</b><small>${cuDuree(r)}</small></span><em>${ec(a.ecart)}</em></button>`; }).join('')}</section>` : `<p class="mut">${cx('Pas d’autre recette avec tes réponses. Tu peux les changer en refaisant un menu.')}</p>`}`;
+  view.innerHTML = `${subHead(cx('Changer ce plat'), 'fb')}<p class="mut" style="margin-bottom:12px">${cx(cuPrix() ? 'À la place de « {n} ». Le prix, c’est la différence sur toute la liste.' : 'À la place de « {n} ».', { n: esc(cuTit(M.ev[z.x].r)) })}</p>
+    ${L.length ? `<section class="card list">${L.map(a => { const r = Menu.R.get(a.r); return `<button class="frow cu-r" data-a="${a.r}">${cuPlat(r)}<span><b>${esc(cuTit(a.r))}</b><small>${cuDuree(r)}</small></span>${cuPrix() ? `<em>${ec(a.ecart)}</em>` : ''}</button>`; }).join('')}</section>` : `<p class="mut">${cx('Pas d’autre recette avec tes réponses. Tu peux les changer en refaisant un menu.')}</p>`}`;
   view.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
     const n = Menu.change(M, q, C, z.x, b.dataset.a); if (!n) return toast(cx('Impossible avec ce menu : refais-en un.'));
     cuPose(n, C); food.z = null; render(); toast(cx('Plat changé, la liste est à jour'));
@@ -297,22 +312,22 @@ function cuListe() { const c = cu(), K = Menu.courses(c.menu, cuQ(), cuStock());
 function cuCourses(el) {
   const c = cu(), M = c.menu; if (!M) return cuRien(el, cx('Fais d’abord ton menu : la liste se remplit toute seule, rayon par rayon.'));
   const q = cuQ(), { K, pris } = cuListe(), n = K.L.filter(pris).length, tout = n === K.L.length && n > 0, trop = q.bud && K.total > q.bud * 1.03;
-  const ligne = x => { const o = Menu.I[x.id], besoin = x.g * (o.w || 1), extra = o.pk && x.reste > x.a.g * 0.12 ? ` · ${cx('il t’en faut {q}', { q: o.u ? nf(Math.ceil(x.g / o.u[0] - 0.05)) : poids(Math.round(besoin / 5) * 5, o.ml) })}` : '';
-    return `<div class="mrow cu-c"><label class="check"><input type="checkbox" data-c="${x.id}"${pris(x) ? ' checked' : ''}><span><b>${esc(achatNom(x.id))}</b><small>${achatTxt(x)}${extra}</small>${x.gele ? `<small class="cu-g">${cx('Congèle-le en rentrant, sors-le la veille au frigo')}</small>` : ''}</span></label><em>≈${NB}${eur(x.prix, 2)}</em><button class="cu-ma" data-h="${x.id}" aria-label="${cx('J’ai déjà : {n}', { n: esc(achatNom(x.id)) })}">${MAISON}</button></div>`; };
-  el.innerHTML = `<section class="card sum"><p class="lab">${cx('Total estimé')}</p><p class="val big2"><b>≈ ${eur(K.total)}</b>${q.bud ? ` <span>/ ${eur(q.bud)}</span>` : ''}</p>${q.bud ? `<div class="meter${trop ? ' over' : ''}"><i style="width:${Math.min(100, K.total / q.bud * 100)}%"></i></div>` : ''}
-      <p class="small mut" style="margin-top:8px">${K.garde >= 1 ? `${cx('Dont environ {q} de réserves qui serviront encore après (riz, surgelés…).', { q: eur(K.garde) })} ` : ''}${cx('Prix moyens en France, ton ticket peut changer.')}</p></section>
+  const ligne = x => { const o = Menu.I[x.id], besoin = x.g * (o.w || 1), extra = cuPrix() && o.pk && x.reste > x.a.g * 0.12 ? ` · ${cx('il t’en faut {q}', { q: o.u ? nf(Math.ceil(x.g / o.u[0] - 0.05)) : poids(Math.round(besoin / 5) * 5, o.ml) })}` : '';
+    return `<div class="mrow cu-c"><label class="check"><input type="checkbox" data-c="${x.id}"${pris(x) ? ' checked' : ''}><span><b>${esc(achatNom(x.id))}</b><small>${achatTxt(x)}${extra}</small>${x.gele ? `<small class="cu-g">${cx('Congèle-le en rentrant, sors-le la veille au frigo')}</small>` : ''}</span></label>${cuPrix() ? `<em>≈${NB}${eur(x.prix, 2)}</em>` : ''}<button class="cu-ma" data-h="${x.id}" aria-label="${cx('J’ai déjà : {n}', { n: esc(achatNom(x.id)) })}">${MAISON}</button></div>`; };
+  el.innerHTML = `${cuPrix() ? `<section class="card sum"><p class="lab">${cx('Total estimé')}</p><p class="val big2"><b>≈ ${eur(K.total)}</b>${q.bud ? ` <span>/ ${eur(q.bud)}</span>` : ''}</p>${q.bud ? `<div class="meter${trop ? ' over' : ''}"><i style="width:${Math.min(100, K.total / q.bud * 100)}%"></i></div>` : ''}
+      <p class="small mut" style="margin-top:8px">${K.garde >= 1 ? `${cx('Dont environ {q} de réserves qui serviront encore après (riz, surgelés…).', { q: eur(K.garde) })} ` : ''}${cx('Prix moyens en France, ton ticket peut changer.')}</p></section>` : ''}
     <div class="row between cu-n"><p class="mut small" id="cn3" role="status">${cx('{a} sur {b} dans le panier', { a: nf(n), b: nf(K.L.length) })}</p><button class="link" id="cp">${cx('Envoyer la liste')}</button></div>
-    ${tout ? cuTicket() : ''}
+    ${tout && cuPrix() ? cuTicket() : ''}
     ${Menu.RAYONS.map(ra => { const L = K.L.filter(x => x.r === ra); return L.length ? `<h2>${CT.ray[ra]}</h2><section class="card list">${L.map(ligne).join('')}</section>` : ''; }).join('')}
-    <p class="small mut" style="margin:12px 4px 0">${cx('Touche la maison si tu en as déjà : le prix se met à jour.')}</p>
+    <p class="small mut" style="margin:12px 4px 0">${cx(cuPrix() ? 'Touche la maison si tu en as déjà : le prix se met à jour.' : 'Touche la maison si tu en as déjà.')}</p>
     ${K.chez.length ? `<h2>${cx('Tu en as déjà')}</h2><section class="card list">${K.chez.map(([id]) => `<div class="mrow cu-c"><p>${esc(achatNom(id))}</p><button class="link" data-u="${id}">${cx('Remettre')}</button></div>`).join('')}</section>` : ''}
-    ${K.placard.length ? `<h2>${cx('À vérifier dans tes placards')}</h2><section class="card"><p>${K.placard.map(([id]) => esc(CT.ing[id][0])).join(', ')}.</p><p class="small mut" style="margin-top:6px">${cx('On en a souvent chez soi : ce n’est pas compté dans le prix.')}</p></section>` : ''}
-    ${tout ? '' : cuTicket()}`;
+    ${K.placard.length ? `<h2>${cx('À vérifier dans tes placards')}</h2><section class="card"><p>${K.placard.map(([id]) => esc(CT.ing[id][0])).join(', ')}.</p><p class="small mut" style="margin-top:6px">${cx(cuPrix() ? 'On en a souvent chez soi : ce n’est pas compté dans le prix.' : 'On en a souvent chez soi.')}</p></section>` : ''}
+    ${tout || !cuPrix() ? '' : cuTicket()}`;
   el.querySelectorAll('[data-c]').forEach(i => i.onchange = () => { const x = K.L.find(y => y.id === i.dataset.c); if (i.checked) c.pris[x.id] = x.a.g; else delete c.pris[x.id]; cuSave(); buzz(); const a = K.L.filter(pris).length; if (a === K.L.length || a === K.L.length - 1 && !i.checked) return render(false); $('#cn3').textContent = cx('{a} sur {b} dans le panier', { a: nf(a), b: nf(K.L.length) }); });
   el.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const id = b.dataset.h; c.chez[id] = 1; cuSave(); render(false); toast(cx('{n} : retiré de la liste', { n: achatNom(id) }), 5000, [tx('Annuler'), () => { delete c.chez[id]; cuSave(); render(false); }]); });
   el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { delete c.chez[b.dataset.u]; delete c.stock[b.dataset.u]; cuSave(); render(false); });
   $('#cp').onclick = () => giveText(cuTexte()).catch(() => {}); // partage annulé : rien à dire
-  $('#ct').onsubmit = e => {
+  if ($('#ct')) $('#ct').onsubmit = e => {
     e.preventDefault(); const v = parse($('#cpa').value), L = K.L.filter(pris), est = (L.length ? L : K.L).reduce((a, x) => a + x.prix, 0);
     if (!(v > 0 && v < 5000)) { $('#cpe').textContent = cx('Entre le total du ticket, en euros.'); return $('#cpa').focus(); }
     const neuf = (c.cal || 1) * v / est; if (neuf < 0.45 || neuf > 2.2) { $('#cpe').textContent = cx('C’est très loin de l’estimation ({q}). Entre seulement ce qui est coché dans la liste.', { q: eur(est) }); return $('#cpa').focus(); }
@@ -324,27 +339,28 @@ const cuTicket = () => `<h2>${cx('Tu as payé combien ?')}</h2><form class="card
 /* La liste en texte, pour l'envoyer ou la coller ailleurs : seulement ce qui reste à prendre. */
 function cuTexte() {
   const { K, pris } = cuListe(), L = K.L.filter(x => !pris(x)), G = L.length ? L : K.L;
-  return [cx('Liste de courses (≈ {q})', { q: eur(K.total) }), ...Menu.RAYONS.flatMap(ra => { const R = G.filter(x => x.r === ra); return R.length ? ['', CT.ray[ra].toLocaleUpperCase(LOC()), ...R.map(x => `- ${achatNom(x.id)} : ${achatTxt(x)}`)] : []; }), ...(K.placard.length ? ['', `${cx('À vérifier dans les placards')} : ${K.placard.map(([id]) => minus(CT.ing[id][0])).join(', ')}`] : [])].join('\n').replace(/\u00a0/g, ' ');
+  const dp = isFr() ? ' : ' : ': ';
+  return [cuPrix() ? cx('Liste de courses (≈ {q})', { q: eur(K.total) }) : cx('Liste de courses'), ...Menu.RAYONS.flatMap(ra => { const R = G.filter(x => x.r === ra); return R.length ? ['', CT.ray[ra].toLocaleUpperCase(LOC()), ...R.map(x => `- ${achatNom(x.id)}${dp}${achatTxt(x)}`)] : []; }), ...(K.placard.length ? ['', `${cx('À vérifier dans les placards')}${dp}${K.placard.map(([id]) => minus(CT.ing[id][0])).join(', ')}`] : [])].join('\n').replace(/\u00a0/g, ' ');
 }
 
 /* ---------- Le carnet de recettes ---------- */
 const CU_T = [[1, 'Plats'], [0, 'Petits-déj'], [3, 'Collations'], ['f', '★ Préférées']];
 const CU_F = { vite: ['15 min', r => cuTemps(r)[0] + cuTemps(r)[1] <= 15], air: ['Air fryer', r => /[aF]/.test(r.e)], prix: ['Petit prix', (r, p) => p <= (r.t === 1 ? 2.3 : r.t ? 0.9 : 1.4)], prot: ['Riche en protéines', (r, p, t) => t.p * 4 >= t.k * 0.29], vege: ['Végétarien', r => Menu.permis(r, { sans: ['vege'] })], vegan: ['Végan', r => Menu.permis(r, { sans: ['vegan'] })], aufour: ['Au four', r => /[fF]/.test(r.e)], four: ['Sans four', (r, p, t, q) => !/f/.test(r.e) && (!/[aF]/.test(r.e) || q.e.includes('a'))], froid: ['Sans cuisson', r => !r.c], gele: ['Se congèle', r => r.cg] };
-const sansAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toLowerCase();
+const sansAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').replace(/ł/gi, 'l').replace(/ı/g, 'i').replace(/ß/g, 'ss').toLowerCase();
 /* Les mots où une recette se cherche : son titre, puis ses ingrédients et les autres noms qu'on leur donne (« steak », « poisson »). */
-const cuMots = r => { const s = CT.rec[r.id]; return s.mots ||= [sansAcc(s[0]), sansAcc([s[0], ...r.i.map(([id]) => `${CT.ing[id][0]} ${CT.syn?.[id] || ''}`), /[aF]/.test(r.e) ? 'air fryer airfryer' : '', /[fF]/.test(r.e) ? 'four' : ''].join(' '))]; };
+const cuMots = r => { const s = CT.rec[r.id]; return s.mots ||= [sansAcc(s[0]), sansAcc([s[0], ...r.i.map(([id]) => `${CT.ing[id][0]} ${CT.syn?.[id] || ''}`), /[aF]/.test(r.e) ? CT.mots?.[0] || 'air fryer airfryer' : '', /[fF]/.test(r.e) ? CT.mots?.[1] || 'four' : ''].join(' '))]; };
 function cuCarnet(el) {
   const c = cu(), q = cuQ(), f = food.f ??= { q: '', t: 1, on: [], nb: 40 };
   el.innerHTML = `<div class="field cu-q"><input id="cq" type="search" autocomplete="off" placeholder="${cx('Un plat, un ingrédient…')}" aria-label="${cx('Chercher une recette')}" value="${esc(f.q)}"></div>
     <div class="chips pkg" id="ctt">${CU_T.map(([k, n]) => `<button data-k="${k}" aria-pressed="${String(f.t) === String(k)}">${cx(n)}</button>`).join('')}</div>
-    <div class="chips pkg" id="cff">${Object.entries(CU_F).map(([k, [n]]) => `<button data-k="${k}" aria-pressed="${f.on.includes(k)}">${cx(n)}</button>`).join('')}</div><p class="small mut" id="cnb" role="status" style="margin:12px 4px 8px"></p><section class="card list" id="cls"></section><i id="cfi"></i><p class="small mut" id="cca" style="margin:10px 4px 0"></p>`;
+    <div class="chips pkg" id="cff">${Object.entries(CU_F).filter(([k]) => k !== 'prix' || cuPrix()).map(([k, [n]]) => `<button data-k="${k}" aria-pressed="${f.on.includes(k)}">${cx(n)}</button>`).join('')}</div><p class="small mut" id="cnb" role="status" style="margin:12px 4px 8px"></p><section class="card list" id="cls"></section><i id="cfi"></i><p class="small mut" id="cca" style="margin:10px 4px 0"></p>`;
   /* Les dessins de 200 plats d'un coup, c'est lent sur un petit téléphone : 40 lignes, puis la suite en descendant. f.nb se garde : en revenant d'une recette, on retrouve sa place. */
   let L = [], vus = 0;
-  const ligne = x => `<button class="frow cu-r" data-r="${x.r.id}">${cuPlat(x.r)}<span><b>${esc(cuTit(x.r.id))}</b><small>${cuDuree(x.r)}${NB}· ${nf(x.t.k)}${NB}kcal${NB}· ${tx('P')}${NB}${nf(x.t.p)}${NB}g</small></span><em>≈${NB}${eur(x.e, 2)}</em></button>`;
+  const ligne = x => `<button class="frow cu-r" data-r="${x.r.id}">${cuPlat(x.r)}<span><b>${esc(cuTit(x.r.id))}</b><small>${cuDuree(x.r)}${NB}· ${nf(x.t.k)}${NB}kcal${NB}· ${tx('P')}${NB}${nf(x.t.p)}${NB}g</small></span>${cuPrix() ? `<em>≈${NB}${eur(x.e, 2)}</em>` : ''}</button>`;
   const suite = n => { $('#cls').insertAdjacentHTML('beforeend', L.slice(vus, n).map(ligne).join('')); vus = n; f.nb = Math.max(f.nb, n); };
   const bas = new IntersectionObserver(([x]) => { if (x.isIntersecting && vus < L.length) { suite(vus + 40); bas.unobserve(x.target); bas.observe(x.target); } }, { rootMargin: '900px' }); bas.observe($('#cfi'));
   const liste = () => {
-    const mots = sansAcc(f.q).split(/\s+/).filter(Boolean).map(m => m.length > 4 ? m.replace(/(?:es|e|s|x)$/, '') : m), dans = s => mots.every(m => s.includes(m)); let caches = 0; // « hachée », « courgettes » : la fin du mot ne compte pas
+    const mots = sansAcc(f.q).split(/\s+/).filter(Boolean).map(m => m.length > 4 ? m.replace(isFr() ? /(?:es|e|s|x)$/ : /(?:es|en|er|[aeiouysnx])$/, '') : m), dans = s => mots.every(m => s.includes(m)); let caches = 0; // « hachée », « courgettes » : la fin du mot ne compte pas
     L = Menu.D.rec.filter(r => f.t === 'f' ? c.fav.includes(r.id) : r.t === f.t).map(r => { const i = cuPortion(r); return { r, t: Menu.total(i), e: Menu.cout(i, q) }; }).filter(x => f.on.every(k => CU_F[k][1](x.r, x.e, x.t, q)) && (!mots.length || dans(cuMots(x.r)[1])))
       .filter(x => { const ok = f.t === 'f' || Menu.permis(x.r, q); if (!ok) caches++; return ok; }).sort((a, b) => mots.length ? dans(cuMots(b.r)[0]) - dans(cuMots(a.r)[0]) : 0);
     $('#cnb').textContent = L.length ? `${cxn(L.length, '{n} recette', '{n} recettes')}, ${cx('avec tes quantités')}` : '';
@@ -363,7 +379,7 @@ const cuPlus = (A, B) => { const m = new Map(A); for (const [id, g] of B) m.set(
 /* Une étape : les quantités en gras, les températures, et les durées qu'on touche pour lancer le minuteur. */
 function cuEtape(s, Q, n) {
   return typo(esc(s).replace(CT.min, (m, a, b, sec) => `<button type="button" class="cu-m" data-s="${(+a) * 60 + (sec ? +sec : 0)}" data-e="${n}" aria-label="${cx('Lancer le minuteur : {t}', { t: m })}">${m.replace(/ /g, NB)}</button>`))
-    .replace(/\{(\d+)C\}/g, (m, c) => `<b>${nf(+c)}${NB}°C</b>`).replace(/\{(\w+)\}/g, (m, id) => Q.has(id) ? `<b>${qte(id, Q.get(id))}</b>` : m);
+    .replace(/\{(\d+)C\}/g, (m, c) => `<b>${cuDeg(+c)}</b>`).replace(/\{(\w+)\}/g, (m, id) => Q.has(id) ? `<b>${qte(id, Q.get(id), true)}</b>` : m);
 }
 function cuRec(z) {
   const c = cu(), r = Menu.R.get(z.r), T = CT.rec[r.id], e = z.x != null ? c.menu?.ev[z.x] : null, q = cuQ(), une = r.t === 1 || r.lot;
@@ -383,7 +399,7 @@ function cuRec(z) {
   const aide = [mat.length && cx('Il te faut : {l}.', { l: mat.join(', ') }), air && cx('Une seule couche dans le panier : s’il est trop petit, cuis en deux fois.'), tps && cx('Touche un temps pour lancer le minuteur.'), tps && OS !== 'ios' && cx('Garde l’appli ouverte : c’est elle qui sonne.')].filter(Boolean).join(' ');
   view.innerHTML = `<article class="cu-rec"><div class="row day" style="margin-bottom:8px"><button id="fb" aria-label="${tx('Retour')}">‹</button><button id="cf" class="cu-f" aria-pressed="${fav}" aria-label="${cx('Recette préférée')}">${fav ? '★' : '☆'}</button></div>
     ${cuPlat(r, true)}<h1>${esc(T[0])}</h1>
-    <div class="cu-t">${fait(cuMin(pre + cuit), r.c ? cx('dont\u00a0{n} de\u00a0cuisson', { n: cuMin(cuit) }) : cx('sans cuisson'))}${fait(nf(t.k), 'kcal')}${fait(`${nf(t.p)}${NB}g`, cx('protéines'))}${fait(`≈${NB}${eur(Menu.cout(A, q), 2)}`, cx('ta part'))}</div>
+    <div class="cu-t">${fait(cuMin(pre + cuit), r.c ? cx('dont\u00a0{n} de\u00a0cuisson', { n: cuMin(cuit) }) : cx('sans cuisson'))}${fait(nf(t.k), 'kcal')}${fait(`${nf(t.p)}${NB}g`, cx('protéines'))}${cuPrix() ? fait(`≈${NB}${eur(Menu.cout(A, q), 2)}`, cx('ta part')) : ''}</div>
     <p class="small mut" style="text-align:center">${cx('Pour toi : {c} g de glucides, {f} g de lipides', { c: nf(t.c), f: nf(t.f) })}${al.mi.fi != null ? cx(', {n} g de fibres', { n: nf(al.mi.fi * al.g / 100) }) : ''}.${cuVeilleDe(r) ? ` ${cx('À préparer la veille.')}` : r.r ? ` ${cx('Prévois aussi {n} de repos.', { n: cuMin(r.r) })}` : ''}</p>
     <div class="row between cu-h"><h2>${cx('Ingrédients')}</h2>${e ? `<span class="mut small">${dit}</span>` : `<div class="row cu-st s"><button class="btn ghost" id="nm" aria-label="${cx('Une portion de moins')}"${z.n < 2 ? ' disabled' : ''}>−</button><output aria-live="polite">${cxn(z.n, '{n} portion', '{n} portions')}</output><button class="btn ghost" id="np" aria-label="${cx('Une portion de plus')}"${z.n > 11 ? ' disabled' : ''}>+</button></div>`}</div>
     <section class="card list"><ul class="cu-i">${L.map(([id, g]) => { const a = qteAide(id, g); return `<li><span>${esc(CT.ing[id][0])}</span><b>${qte(id, g)}${a ? `<small>${a}</small>` : ''}</b></li>`; }).join('')}</ul></section>
