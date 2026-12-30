@@ -108,6 +108,7 @@ async function entre() {
   Cloud.setMeta({ uid: Cloud.session().uid, dirty: state ? Date.now() : 0 }); // tout est fusionné, rien n'est écrasé
   const had = !!state;
   await runSync();
+  if (!state && siteFerme() && sync.st === 'ok') { Cloud.signOut(); render(); return toast(tx('Pas encore de suivi sur ce compte.'), 3500); } // site fermé : on ne commence pas ici
   if (!had && state) { draft = null; step = 0; tab = 'jour'; day = today(); if (invite()) { tab = 'profil'; fview = true; } }
   render(); if (!(had && fview && invite())) toast(!had && state ? tx('Données récupérées') : had ? tx('Sauvegarde automatique activée') : tx('Connecté. Remplis ton profil, il sera sauvegardé.'), 3500);
 }

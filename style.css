@@ -29,6 +29,7 @@ h2{font-size:1.2rem;margin:28px 0 8px}
 .card{background:var(--card);border-radius:16px;padding:16px}
 .btn{display:block;width:100%;min-height:52px;padding:0 20px;border-radius:14px;background:var(--btn);color:var(--on);font-weight:650}
 .btn.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink)}
+.btn{text-wrap:balance;padding-block:8px;line-height:1.25}
 .btn:disabled{background:var(--wash);color:var(--ink);cursor:default}
 .btn:active:not(:disabled){transform:scale(.985)}
 .btn+.btn{margin-top:10px}.row>.btn+.btn{margin-top:0}
@@ -302,7 +303,7 @@ form.card label.check{display:flex;gap:10px;align-items:flex-start;font-size:.87
 .aib{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--wash);text-align:left}
 .aib .ico{--trou:var(--wash);width:28px;height:28px}
 .aib b{display:block;color:var(--acc)}.aib small{display:block;color:var(--mut);font-size:.875rem}
-.field.area{padding:10px 12px}.field.area textarea{flex:1;width:100%;min-height:5.5em;border:0;background:none;outline:0;resize:vertical;font:inherit;font-size:1.0625rem;line-height:1.4;color:inherit}
+.field.area{padding:10px 12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}.field.area textarea{flex:1;width:100%;min-height:5.5em;border:0;background:none;outline:0;resize:vertical;font:inherit;font-size:1.0625rem;line-height:1.4;color:inherit}
 .airow{padding:12px 0;border-bottom:1px solid var(--line)}.airow:last-child{border-bottom:0}.airow>small{display:block;margin-bottom:6px;overflow-wrap:anywhere}
 .airow select{width:100%;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:var(--bg);color:inherit;font:inherit;font-weight:600;text-overflow:ellipsis}
 .airow-q{display:flex;align-items:center;gap:10px;margin-top:8px}.airow-q .field{min-height:44px}.airow-q .field input{min-height:44px}.airow-q b{flex:1;text-align:right;font-weight:650}
@@ -470,6 +471,9 @@ body:has(.achat) #toast{bottom:calc(224px + env(safe-area-inset-bottom))}
 .pal{display:flex;justify-content:center;gap:4px;margin:4px 0 8px}.pal button{width:48px;height:48px;padding:0;border:0;background:none;display:grid;place-items:center}.pal i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 2px var(--line)}.pal [aria-pressed=true] i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--acc)}
 .hello{text-align:center}.hello h1{margin:10px 0;font-size:2.4rem}.hello ul{list-style:none;margin:20px 0;padding:6px 16px;text-align:left}.hello li{display:flex;align-items:center;gap:14px;padding:12px 0}.hello li+li{border-top:1px solid var(--line)}
 .hello li .ico{width:28px;height:28px}.hello .btn+p{margin:10px 0 16px}.hello .link{display:block;width:100%}
+/* page d'attente du site : tout au milieu, les liens légaux en bas */
+main:has(.attente){display:flex;flex-direction:column;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.attente{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}.attente::before{content:"";flex:1}.attente .hi{width:min(56vw,230px);height:auto;margin:0 auto}.attente h1{text-wrap:balance}.attente .link{margin-top:14px}.attente footer{margin-top:auto;padding-top:28px;flex:1;display:flex;flex-direction:column;justify-content:flex-end}.attente footer p{margin:4px 0;text-wrap:balance}
 .duorow{justify-content:flex-start}.duorow .who{flex:1}
 /* Duo (js/offres.js) : Rex et Mina face à face ; carte de la semaine (js/carte.js) */
 .duoart{display:flex;justify-content:center;align-items:flex-end}.duoart .rex{width:132px;height:132px;flex:none}.duoart .rex+.rex{margin-left:4px}.duoart .mina{transform:scaleX(-1)}
@@ -523,7 +527,7 @@ a.btn{display:flex;align-items:center;justify-content:center;text-align:center;t
 .feu.vif .fa{animation:feua 1.5s ease-in-out infinite}.feu.vif .fb{animation:feua 1.5s ease-in-out -.55s infinite}.feu.vif .fy{animation:feuy 4.6s linear infinite;transform-origin:16px 21.6px}
 @keyframes feua{0%,100%{transform:none}25%{transform:scale(.97,1.045) skewX(2deg)}50%{transform:scale(1.025,.965)}75%{transform:scale(.98,1.035) skewX(-2deg)}}
 @keyframes feuy{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
-.feub{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin:4px 0 14px;padding:8px 14px 8px 10px;border-radius:18px;background:var(--card);color:var(--ink);text-align:left}.feub:active{transform:scale(.985)}
+.feub{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin:12px 0 14px;padding:8px 14px 8px 10px;border-radius:18px;background:var(--card);color:var(--ink);text-align:left}.feub:active{transform:scale(.985)}
 .feub .feu{width:42px;height:42px}.feub .feu.saute{animation:feus .6s cubic-bezier(.3,1.5,.5,1)}@keyframes feus{0%,100%{transform:none}35%{transform:translateY(-7px) scale(1.18)}70%{transform:scale(.95,1.04)}}
 .fbt{flex:1;min-width:0}.fbt b{display:block;font-size:1.0625rem;line-height:1.2}.fbt small{display:block;margin-top:2px;font-size:.8125rem;line-height:1.25;color:var(--mut);text-wrap:balance}
 .fbj{display:flex;gap:4px;flex:none}.fbj i,.feug i{position:relative;display:grid;place-items:center;border-radius:50%;background:var(--wash)}.fbj i{width:13px;height:13px}

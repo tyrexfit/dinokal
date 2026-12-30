@@ -81,7 +81,19 @@ function brouillonReprend() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && !state && draft && $('#back')) { quizLit?.(); brouillonGarde(); } });
 
+/* dinokal.com tant que le site est fermé (SITE_OUVERT, js/lien.js) : l'appli arrive dans les boutiques. Rien à remplir ici. L'adresse e-mail et les pages légales restent là :
+   Apple et Google les demandent. Le jour de la sortie, l'adresse de l'App Store (BOUTIQUE.ios) change le titre et ajoute le bouton. */
+function attente() {
+  const la = BOUTIQUE.ios, mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`, P = [['mentions-legales', 'Mentions légales'], ['conditions', 'Conditions générales'], ['confidentialite', 'Politique de confidentialité']];
+  view.innerHTML = `<div class="hello attente">${dinoSvg({ ...DINO_DEF, m: '' }, { cls: 'hi wave', act: 'wave' })}
+    <h1>${(la ? tx('Dinokal est sur iPhone') : tx('Dinokal arrive sur iPhone')).replace(/Dinokal|iPhone/g, m => `<span lang="en">${m}</span>`)}</h1><p>${tx('Prends ton repas en photo, Rex le note.')}</p>
+    ${la ? `<a class="btn" href="${la}">${tx('Installer Dinokal')}</a>` : `<p class="mut">${tx('Bientôt dans l’App Store. Android suivra.')}</p>`}
+    <button type="button" class="link" id="login0">${tx('J’ai déjà un compte')}</button>
+    <footer class="small mut"><p>${tx('Une question ? {c}', { c: mail })}</p><p>${P.map(([f, t]) => `<a href="${pageLegale(f)}">${tx(t)}</a>`).join('&nbsp;· ')}&nbsp;· <a href="https://dinokal.com/supprimer-compte.html">${tx('Supprimer mon compte')}</a></p></footer></div>`;
+  $('#login0').onclick = () => { login = { step: 'email' }; render(); };
+}
 function quiz() {
+  if (!state && siteFerme()) return attente();
   if (!state) brouillonGarde();
   if (!state && !step && !draft.vu) return accueil();
   if (!state && step && ABO && !aboOffre?.length) aboLoad(); // les prix, pour l'offre de la fin

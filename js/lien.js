@@ -5,6 +5,11 @@
    Fichier partagé par l'appli et par la page i/ : aucune variable des autres fichiers. */
 /* Les adresses des boutiques, à remplir le jour de la sortie avec outils/liens.mjs. Vides : la page ouvre Dinokal dans le navigateur. */
 const BOUTIQUE = { ios: '', android: '' };
+/* Le site est fermé aux nouvelles personnes depuis le 30 décembre 2026 : Dinokal sort d'abord dans les boutiques. dinokal.com montre une page d'attente (attente, js/quiz.js)
+   et les pages légales ; qui a déjà un suivi dans ce navigateur, ou un compte, le retrouve comme avant. Pour rouvrir : true, puis une nouvelle version.
+   Jamais fermé dans l'appli, ni sur l'ordinateur où on la prépare (127.0.0.1). */
+const SITE_OUVERT = false;
+const siteFerme = () => !SITE_OUVERT && !globalThis.Capacitor?.isNativePlatform?.() && /(^|\.)dinokal\.(com|fr)$|\.github\.io$/.test(location.hostname);
 /* Le look tient en 6 signes (5 dans les anciens liens) : la place de chaque valeur dans ces listes. Elles suivent Calc.DINO (vérifié par tests/lien.test.js) ;
    le 6e n'est écrit que s'il sert, pour que les versions déjà installées lisent encore nos liens. Une nouveauté s'ajoute à la fin, sinon les liens déjà envoyés montreraient un autre dino. 36 valeurs au plus par liste : un seul signe chacune. */
 const LOOK = {

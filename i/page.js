@@ -8,7 +8,7 @@
   const os = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : '';
   const REX = { c: 'vert', h: '', y: '', k: '', m: '' }, dino = (d, cls) => dinoSvg({ ...d, m: '' }, { xmas: false, dodo: false, cls });
   $('#duo').innerHTML = dino(i?.d || MINA, '') + dino(REX, 'mina');
-  const suite = i ? lienEcrire(i) : '', web = racine + (suite ? '#ami=' + suite : ''), go = $('#go'), lien = os && BOUTIQUE[os];
+  const suite = i ? lienEcrire(i) : '', web = racine + (suite ? '#ami=' + suite : ''), go = $('#go'), lien = os && BOUTIQUE[os], navi = () => { if (!siteFerme()) { $('#web').hidden = false; $('#web').href = web; } }; // « Continuer dans le navigateur » : seulement si le site est ouvert
   if (i) {
     if (i.n) $('h1').textContent = T.titre.replace('{n}', i.n);
     $('#code').textContent = i.c; $('#bloc').hidden = false;
@@ -17,9 +17,9 @@
   if (!lien) { go.textContent = i ? T.rejoindre : T.decouvrir; go.href = web; } // pas encore dans la boutique, ou sur un ordinateur : Dinokal marche dans le navigateur
   else if (os === 'android') { // un seul bouton : Chrome ouvre l'appli si elle est là, sinon Google Play
     go.textContent = i ? T.rejoindre : T.installer; go.href = suite ? `intent://i/${suite}#Intent;scheme=dinokal;package=com.dinokal.app;S.browser_fallback_url=${encodeURIComponent(lien)};end` : lien;
-    $('#web').hidden = false; $('#web').href = web; if (i) $('#apres').hidden = false;
+    navi(); if (i) $('#apres').hidden = false;
   } else { // iPhone : la page ne peut pas savoir si l'appli est installée. Le lien l'ouvre tout seul quand elle l'est ; ici, on installe puis on revient.
-    go.textContent = T.installer; go.href = lien; $('#web').hidden = false; $('#web').href = web;
+    go.textContent = T.installer; go.href = lien; navi();
     if (i) {
       const o = $('#ouvre'); o.hidden = $('#apres').hidden = false; o.href = 'dinokal://i/' + suite;
       go.addEventListener('click', () => document.addEventListener('visibilitychange', () => { if (!document.hidden) { o.className = 'btn'; go.className = 'btn ghost'; o.after(go); } })); // de retour de l'App Store : « Ouvrir » passe devant

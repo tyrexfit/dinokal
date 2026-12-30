@@ -1,6 +1,6 @@
 /* Dinokal — socle commun : état, outils, affichage des onglets. Les fichiers de js/ se chargent dans l'ordre de index.html
    et partagent leurs variables (scripts classiques, pas de modules) : start.js lance l'app une fois tout chargé. */
-const VERSION = 59; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
+const VERSION = 60; // la même que CACHE dans sw.js (vérifié par les tests) : à monter à chaque publication
 /* La dernière erreur de la page, en mémoire seulement : elle s'ajoute au message si la personne nous écrit (ecrireView, js/compte.js). */
 let panne = '';
 const notePanne = (m, ou) => { panne = String(m || '').replace(/"[^"]*"/g, '"…"').slice(0, 160) + (ou ? ` (${ou})` : ''); }; // entre guillemets : parfois un bout de donnée, jamais gardé
