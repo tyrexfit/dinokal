@@ -84,6 +84,11 @@ function aboOffer() {
 }
 const CMP = [['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
   ['Stats mois par mois et records', '–', '✓'], ['Les couleurs et accessoires à couronne', '–', '✓'], ['Export en tableur', '–', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
+/* Les quatre raisons, en couleurs sous Rex ; le tableau complet est plus bas. [icône, couleur, titre, précision] */
+const AVANT = [['photo', 'lilas', 'Analyse des repas par l’IA', '30 par jour'], ['courbe', 'jaune', 'Objectif ajusté chaque semaine, sur ta dépense réelle'], ['seances', 'vif', 'Programmes tout prêts'], ['barres', 'btn', 'Stats mois par mois et records']];
+/* L'essai, date par date : ce qui s'ouvre, quand Rex prévient, quand on paie. */
+const aboDates = (n, prix) => { const t = today(), j = x => dt(Calc.addDays(t, x)), L = [[tx('Aujourd’hui'), tx('Tout Premium s’ouvre, et tu ne paies rien.')], ...(n > 2 ? [[j(n - 2), tx('Rex te prévient que l’essai se termine, si tu autorises les notifications.')]] : []), [j(n), tx('L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.', { p: prix })]];
+  return `<ol class="card adates">${L.map(([d, x]) => `<li><b>${d}</b><span>${x}</span></li>`).join('')}</ol>`; };
 const KIND = ['ANNUAL', 'DUO', 'MONTHLY', 'LIFETIME']; // dans l'ordre d'affichage
 const kind = p => p.packageType === 'CUSTOM' && p.identifier === 'duo' ? 'DUO' : p.packageType;
 async function aboLoad() {
@@ -122,26 +127,23 @@ function aboView() {
   const list = aboListe(), store = STORE(), choix = list?.length > 2;
   const prix = p => tx({ LIFETIME: '{p} une seule fois', MONTHLY: '{p} par mois' }[kind(p)] || '{p} par an', { p: p.product.priceString });
   const plan = p => { const k = kind(p), pr = p.product, e = essai(pr);
-    const sous = { ANNUAL: () => { const m = list.find(x => kind(x) === 'MONTHLY')?.product, eco = m?.currencyCode === pr.currencyCode ? m.price * 12 - pr.price : 0; return tx('soit {p} par mois', { p: money(pr.price / 12, pr.currencyCode) }) + (eco > 0 ? ' · ' + tx('{p} de moins que 12 mois payés un par un', { p: money(eco, pr.currencyCode) }) : ''); }, DUO: () => tx('Deux comptes, soit {p} par personne', { p: money(pr.price / 2, pr.currencyCode) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
+    const sous = { ANNUAL: () => { const m = list.find(x => kind(x) === 'MONTHLY')?.product, eco = m?.currencyCode === pr.currencyCode ? m.price * 12 - pr.price : 0; return tx('soit {p} par mois', { p: money(pr.price / 12, pr.currencyCode) }) + (eco > 0 ? ' <br>' + tx('{p} de moins que 12 mois payés un par un', { p: money(eco, pr.currencyCode) }) : ''); }, DUO: () => tx('Deux comptes, soit {p} par personne', { p: money(pr.price / 2, pr.currencyCode) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
     const mot = { ANNUAL: choix ? tx('Conseillé') : tx('Le meilleur prix'), DUO: tx('À deux'), LIFETIME: tx('À vie') }[k];
-    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><span><b>${prix(p)}</b>${e ? `<small class="aess">${tx('{n} jours gratuits pour essayer', { n: e })}</small>` : ''}${sous ? `<small>${sous}</small>` : ''}</span>${mot && !abonne ? `<i class="pbadge">${mot}</i>` : ''}</button>`; };
+    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><i class="arond" aria-hidden="true"></i><span><b>${prix(p)}</b>${e ? `<small class="aess">${tx('{n} jours gratuits pour essayer', { n: e })}</small>` : ''}${sous ? `<small>${sous}</small>` : ''}</span>${mot && !abonne ? `<i class="pbadge">${mot}</i>` : ''}</button>`; };
   const pick = list?.find(p => kind(p) === aboPick) || list?.[0], quoi = pick && kind(pick), e = abonne ? 0 : essai(pick?.product);
   const later = aboFirst ? `<button type="button" class="link" id="alater">${tx('Plus tard')}</button>` : '';
-  const cmp = `<table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table>`;
-  view.innerHTML = `<div class="row day" style="margin-bottom:4px"><button id="fb" aria-label="${tx('Retour')}">‹</button></div>
-    ${abonne ? `<div class="aboh">${duoArt()}<h1>${tx('Passe au Duo')}</h1></div><p style="text-align:center;margin:4px 0 10px">${tx('Premium pour toi et pour la personne de ton choix, avec un seul abonnement.')}</p>`
-      : `<div class="aboh">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }), { xmas: false, cls: 'mini' })}<h1>Dinokal Premium</h1></div>
-    ${aboFirst ? `<p class="mut" style="text-align:center;margin:0 0 4px">${aboMot()}</p>` : ''}
-    ${aboPlan()}
-    <p style="text-align:center;margin:4px 0 10px"><b>${tx('Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.')}</b></p>
-    ${cmp}`}
+  const cmp = `<div class="card acmpc"><table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>${CROWN}<br>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table></div>`;
+  const retour = `<button id="fb" aria-label="${tx('Retour')}">‹</button>`;
+  const raisons = `<ul class="card araisons">${AVANT.map(([i, c, t, x]) => `<li><i style="background:var(--${c})">${ico(i)}</i><span><b>${tx(t)}</b>${x ? `<small>${tx(x)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  view.innerHTML = `${abonne ? `<div class="row day" style="margin-bottom:4px">${retour}</div><div class="aboh">${duoArt()}<h1>${tx('Passe au Duo')}</h1></div><p style="text-align:center;margin:4px 0 10px">${tx('Premium pour toi et pour la personne de ton choix, avec un seul abonnement.')}</p>`
+      : `<header class="ahero" style="--t:-${Date.now() / 1000 % 80}s">${retour}${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }), { xmas: false, cls: 'mini' })}
+      <h1 lang="en">Dinokal <em>Premium</em></h1><p>${aboFirst ? aboMot() : tx('Premium suit ce que ton corps dépense vraiment et recale ton plan chaque semaine.')}</p></header>`}
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`
       : !list.length ? `<p class="mut" style="margin:16px 0">${tx('Les offres ne se chargent pas. Vérifie ta connexion et réessaie.')}</p><button class="btn ghost" id="aretry">${tx('Réessayer')}</button>`
-      : `${list.map(plan).join('')}<div class="achat"><button class="btn" id="abuy" ${aboBusy ? 'disabled' : ''}>${abonne ? tx('Passer au Duo') : quoi === 'LIFETIME' ? tx('Acheter') : e ? tx('Essayer {n} jours gratuits', { n: e }) : tx('S’abonner')}</button>
-          <p>${e ? tx('Gratuit pendant {n} jours, puis {p}', { n: e, p: `<b>${prix(pick)}</b>` }) : `<b>${prix(pick)}</b>`}</p>${later}</div>
-        ${e ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Arrête au moins 24 h avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.')}</p>` : ''}
-        ${quoi === 'DUO' ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Tu choisis la personne parmi tes amis Dinokal. Chacun garde son suivi pour lui.')}</p>` : ''}`}
-    ${list?.length ? '' : later}
+      : `<div class="aplans">${list.map(plan).join('')}</div>${quoi === 'DUO' ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Tu choisis la personne parmi tes amis Dinokal. Chacun garde son suivi pour lui.')}</p>` : ''}`}
+    ${abonne ? '' : raisons + (e ? aboDates(e, `<b>${prix(pick)}</b>`) : '') + aboPlan() + cmp}
+    ${list?.length ? `<div class="achat"><button class="btn" id="abuy" ${aboBusy ? 'disabled' : ''}>${abonne ? tx('Passer au Duo') : quoi === 'LIFETIME' ? tx('Acheter') : e ? tx('Essayer {n} jours gratuits', { n: e }) : tx('S’abonner')}</button>
+          <p>${e ? tx('Gratuit pendant {n} jours, puis {p}', { n: e, p: `<b>${prix(pick)}</b>` }) : `<b>${prix(pick)}</b>`}</p>${later}</div>` : later}
     <p class="mut small" style="margin-top:14px">${quoi === 'LIFETIME' ? tx('Un seul paiement, rien à renouveler. « À vie » veut dire tant que Dinokal existe.') : `${abonne ? tx('Ton abonnement actuel est remplacé, et {s} tient compte de ce que tu as déjà payé.', { s: store }) + ' ' : ''}${tx('L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.', { s: store })}`}</p>
     <div class="row" style="justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:8px"><button class="link" id="arest">${tx('Restaurer mes achats')}</button><button class="link" data-url="cgu">${tx('Conditions d’utilisation')}</button><button class="link" data-url="vie">${tx('Confidentialité')}</button></div>`;
   $('#fb').onclick = () => { abo = false; render(); };

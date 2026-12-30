@@ -1291,7 +1291,6 @@
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Mit einem kostenlosen Konto: Du fotografierst das Etikett, und wer das Produkt als Nächstes scannt, findet es.",
   "Le compléter sur Open Food Facts": "Auf Open Food Facts ergänzen",
   // Premium : dépense réelle et recalage
-  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal berechnet, was dein Körper wirklich verbraucht – aus deinem Gewicht und deinen Mahlzeiten – und stellt deinen Plan darauf ein.",
   "Stats mois par mois et records": "Statistiken Monat für Monat und Rekorde",
   "Recaler mon plan sur {k} kcal par jour": "Meinen Plan auf {k} kcal pro Tag einstellen",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Du behältst dein Wunschtempo, mit Kalorien nach deinem echten Verbrauch.",
@@ -1810,7 +1809,6 @@
   "Ton abonnement Premium ne s’arrête pas avec ton compte : {s} continuera de te le facturer. Si tu n’en veux plus, annule-le d’abord.": "Dein Premium-Abo endet nicht mit deinem Konto: {s} rechnet es weiter ab. Wenn du es nicht mehr willst, kündige es zuerst.",
   "Gérer mon abonnement": "Abo verwalten",
   "Supprimer quand même": "Trotzdem löschen",
-  "Arrête au moins 24 h avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Kündige mindestens 24 Stunden vor Ende des Tests und du zahlst nichts. Rex erinnert dich 2 Tage vorher, wenn du Mitteilungen erlaubst.",
   "Écrire à Dinokal": "Dinokal schreiben",
   "Un problème, une question, une idée": "Ein Problem, eine Frage, eine Idee",
   "Raconte ce qui ne va pas, pose ta question ou donne ton idée, par e-mail.": "Schreib per E-Mail, was nicht klappt, stell deine Frage oder teil deine Idee.",
@@ -2031,5 +2029,8 @@
   "Ma flamme avec Rex": "Meine Flamme mit Rex",
   "jours de flamme": "Tage Flamme",
   "{n} jour": "{n} Tag",
-  "{n} jours": "{n} Tage"
+  "{n} jours": "{n} Tage",
+  "Tout Premium s’ouvre, et tu ne paies rien.": "Ganz Premium öffnet sich, und du zahlst nichts.",
+  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex erinnert dich, dass der Test endet, wenn du Mitteilungen erlaubst.",
+  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Das Abo beginnt: {p}. Kündige mindestens 24 Stunden vorher und du zahlst nichts."
 };

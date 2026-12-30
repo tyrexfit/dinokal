@@ -1291,7 +1291,6 @@
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "Met een gratis account: je fotografeert het etiket, en wie dit product hierna scant, vindt het.",
   "Le compléter sur Open Food Facts": "Aanvullen op Open Food Facts",
   // Premium : dépense réelle et recalage
-  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal berekent wat je lichaam echt verbruikt, op basis van je gewicht en je maaltijden, en stelt je plan daarop af.",
   "Stats mois par mois et records": "Statistieken per maand en records",
   "Recaler mon plan sur {k} kcal par jour": "Mijn plan afstemmen op {k} kcal per dag",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "Je houdt je gekozen tempo, met calorieën op basis van wat je echt verbruikt.",
@@ -1810,7 +1809,6 @@
   "Ton abonnement Premium ne s’arrête pas avec ton compte : {s} continuera de te le facturer. Si tu n’en veux plus, annule-le d’abord.": "Je Premium-abonnement stopt niet met je account: {s} blijft het in rekening brengen. Wil je het niet meer, zeg het dan eerst op.",
   "Gérer mon abonnement": "Mijn abonnement beheren",
   "Supprimer quand même": "Toch verwijderen",
-  "Arrête au moins 24 h avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Zeg minstens 24 uur voor het einde van de proefperiode op en je betaalt niets. Rex waarschuwt je 2 dagen van tevoren, als je meldingen toestaat.",
   "Écrire à Dinokal": "Schrijf naar Dinokal",
   "Un problème, une question, une idée": "Een probleem, een vraag, een idee",
   "Raconte ce qui ne va pas, pose ta question ou donne ton idée, par e-mail.": "Vertel per e-mail wat er misgaat, stel je vraag of deel je idee.",
@@ -2031,5 +2029,8 @@
   "Ma flamme avec Rex": "Mijn vuurtje met Rex",
   "jours de flamme": "dagen vuur",
   "{n} jour": "{n} dag",
-  "{n} jours": "{n} dagen"
+  "{n} jours": "{n} dagen",
+  "Tout Premium s’ouvre, et tu ne paies rien.": "Heel Premium gaat open en je betaalt niets.",
+  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex waarschuwt je dat de proefperiode afloopt, als je meldingen toestaat.",
+  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Het abonnement begint: {p}. Zeg minstens 24 uur van tevoren op en je betaalt niets."
 };

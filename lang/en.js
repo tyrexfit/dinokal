@@ -1194,7 +1194,6 @@
   "Avec un compte gratuit : tu photographies l’étiquette, et le prochain qui scanne ce produit le trouvera.": "With a free account: snap the label, and the next person who scans this product will find it.",
   "Le compléter sur Open Food Facts": "Complete it on Open Food Facts",
   // Premium : dépense réelle et recalage
-  "Dinokal calcule ce que ton corps dépense vraiment, à partir de ton poids et de tes repas, et recale ton plan dessus.": "Dinokal works out what your body really burns, from your weight and your meals, and resets your plan to match.",
   "Stats mois par mois et records": "Month-by-month stats and records",
   "Recaler mon plan sur {k} kcal par jour": "Reset my plan to {k} kcal a day",
   "Tu gardes ton rythme visé, avec des calories calées sur ce que tu dépenses vraiment.": "You keep your target pace, with calories based on what you really burn.",
@@ -1712,7 +1711,6 @@
   "Ton abonnement Premium ne s’arrête pas avec ton compte : {s} continuera de te le facturer. Si tu n’en veux plus, annule-le d’abord.": "Your Premium subscription doesn’t end with your account: {s} will keep billing you. If you no longer want it, cancel it first.",
   "Gérer mon abonnement": "Manage my subscription",
   "Supprimer quand même": "Delete anyway",
-  "Arrête au moins 24 h avant la fin de l’essai et tu ne paies rien. Rex te prévient 2 jours avant, si tu autorises les notifications.": "Cancel at least 24 hours before the trial ends and you pay nothing. Rex will remind you 2 days before, if you allow notifications.",
   "Écrire à Dinokal": "Contact Dinokal",
   "Un problème, une question, une idée": "A problem, a question, an idea",
   "Raconte ce qui ne va pas, pose ta question ou donne ton idée, par e-mail.": "Tell us what went wrong, ask your question or share your idea, by email.",
@@ -1933,5 +1931,8 @@
   "Ma flamme avec Rex": "My streak with Rex",
   "jours de flamme": "days in a row",
   "{n} jour": "{n} day",
-  "{n} jours": "{n} days"
+  "{n} jours": "{n} days",
+  "Tout Premium s’ouvre, et tu ne paies rien.": "All of Premium opens up, and you pay nothing.",
+  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex reminds you the trial is ending, if you allow notifications.",
+  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Your subscription starts: {p}. Cancel at least 24 hours before and you pay nothing."
 };

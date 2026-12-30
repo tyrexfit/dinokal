@@ -430,9 +430,26 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 @media(prefers-reduced-motion:reduce){dialog.sheet,dialog.sheet.out{animation:none}}
 /* Écran d'abonnement Premium (appli iPhone / Android, js/abo.js) */
 .aboh{text-align:center}.aboh .mini{display:block;width:120px;height:120px;margin:0 auto}.aboh h1{margin-top:8px;font-size:2.1rem}
-.acmp{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:.92rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:0 4px 6px}
-.acmp td{padding:8px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:24%}.acmp td:last-child{color:var(--acc);font-weight:700}
-.aplan .aess{color:var(--acc);font-weight:650}
+/* En haut : Rex couronné sur fond nuit, de jour comme de nuit, avec des rayons dorés qui tournent doucement (--t : ils reprennent où ils en étaient quand l'écran se redessine) */
+.ahero{position:relative;isolation:isolate;overflow:hidden;margin:0 -8px 12px;padding:18px 20px 18px;border-radius:28px;background:#16092b;color:#fbf1de;text-align:center}
+[data-mode=nuit] .ahero{box-shadow:inset 0 0 0 1.5px #3a2560}
+.ahero::before{content:"";position:absolute;z-index:-1;left:50%;top:104px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(#ffc93c 0 9deg,transparent 0 18deg);opacity:.2;-webkit-mask-image:radial-gradient(#000 6%,transparent 34%);mask-image:radial-gradient(#000 6%,transparent 34%);animation:arayons 80s linear var(--t,0s) infinite}
+@keyframes arayons{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.ahero::before{animation:none}}
+.ahero .mini{display:block;width:146px;height:146px;margin:0 auto}.ahero h1{margin:8px 0 6px;font-size:2.25rem}.ahero h1 em{font-style:normal;color:#ffc93c}.ahero p{max-width:310px;margin:0 auto;font-size:.9375rem;text-wrap:balance}
+.ahero #fb{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;font-size:1.6rem;line-height:1}
+.araisons{list-style:none;margin:12px 0 0;padding:6px 16px}.araisons li{display:flex;align-items:center;gap:12px;padding:9px 0}.araisons li+li{border-top:1px solid var(--line)}
+.araisons i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px}.araisons .ico{--trou:var(--jaune);width:26px;height:26px}.araisons .ico .k{fill:#16092b}.araisons .ico :is(.v,.o){fill:#fbf1de}.araisons .ico .o+.v{fill:#16092b}
+.araisons b{display:block;font-size:.9688rem;line-height:1.25}.araisons small{display:block;color:var(--mut);font-size:.8125rem;line-height:1.3;margin-top:1px}
+.aplans{margin-top:20px}.arond{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dot)}
+[aria-pressed="true"]>.arond{display:grid;place-items:center;box-shadow:none;background:var(--acc)}[aria-pressed="true"]>.arond::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--card);border-width:0 0 2.6px 2.6px;border-radius:1px;transform:rotate(-45deg)}
+.aplan>span{flex:1;min-width:0}.aplan b{font-size:1.125rem}.aplan .aess{color:var(--acc);font-weight:650}
+.adates{list-style:none;margin:12px 0 0;padding:16px}.adates li{position:relative;padding:0 0 14px 28px}.adates li:last-child{padding-bottom:0}
+.adates li::before{content:"";position:absolute;left:2px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--btn)}.adates li:nth-child(2)::before{background:var(--jaune)}.adates li:last-child::before{background:var(--vif)}
+.adates li:not(:last-child)::after{content:"";position:absolute;left:8px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--line)}
+.adates b{display:block;line-height:1.35}.adates span{display:block;font-size:.875rem;color:var(--mut)}.adates span b{display:inline;color:var(--ink)}
+.acmpc{margin:12px 0 8px;padding:14px 12px 6px}.acmp{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:8px 4px;vertical-align:bottom}
+.acmp td{padding:9px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:25%}.acmp td:last-child{color:var(--acc);font-weight:700}
+.acmp :is(td,th):last-child{background:var(--wash)}.acmp th:last-child{border-radius:12px 12px 0 0;color:var(--ink)}.acmp tr:last-child td:last-child{border-radius:0 0 12px 12px}
 /* Le bouton et le prix restent visibles au-dessus des onglets pendant qu'on lit la page */
 .achat{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;margin:14px -20px 0;padding:10px 20px 9px;background:var(--bg);box-shadow:0 -8px 10px -2px var(--bg);text-align:center}
 .achat p{margin:8px 0 4px;font-size:.9375rem}.achat .link{display:block;width:100%}
@@ -441,9 +458,9 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 body:has(.achat) #toast{bottom:calc(224px + env(safe-area-inset-bottom))}
 .peek{position:relative}.peekin{filter:blur(6px);pointer-events:none;user-select:none;max-height:560px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .peekcta{position:absolute;left:8px;right:8px;top:72px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.18)}.peekcta h2{margin:6px 0}
-.aplan{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:10px;color:var(--ink)}
-.aplan[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--acc);background:var(--wash)}
-.aplan .pbadge{white-space:nowrap}.aplan small{display:block;color:var(--mut);margin-top:2px}
+.aplan{position:relative;display:flex;width:100%;align-items:center;gap:12px;text-align:left;box-shadow:inset 0 0 0 1.5px var(--line);margin-top:10px;color:var(--ink)}
+.aplan[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--acc);background:var(--wash)}
+.aplan .pbadge{position:absolute;right:14px;top:-10px;padding:3px 10px;white-space:nowrap;background:var(--jaune);color:#16092b}.aplan small{display:block;color:var(--mut);margin-top:2px}
 .aproj{margin:10px 0 4px}.aproj svg{display:block;width:100%;height:auto;margin:8px 0 2px}.aproj p{margin:6px 0 0}
 .aprojl{justify-content:space-between;font-weight:700}.aprojl span:last-child{text-align:right;color:var(--acc)}.aprojl small{display:block;font-weight:500;color:var(--mut)}
 /* Premier écran */
