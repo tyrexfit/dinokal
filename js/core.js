@@ -112,6 +112,7 @@ function render(top = true) {
   if (mineur && !info) ageView(); else if (abo) aboView(); else if (info) infoView(); else if (login) loginView(); else if (!state && food) foodView(); else if (!on) { draft ||= { goal: 'perte' }; quiz(); } else ({ jour, repas, seances, mesures, profil })[tab]();
   if (top) scrollTo(0, 0);
   if (on && tab === 'jour' && !touring && !abo) demandes();
+  if (feteQ.length) feteShow(); // une fête attendait qu'on quitte l'écran Premium
 }
 /* Ce que l'appli propose d'elle-même en arrivant sur Jour, une chose à la fois : d'abord la petite visite, puis une demande par jour au plus
    (Premium, le rappel du soir, les pas automatiques, l'installation sur le web), et jamais avant que la personne ait noté quelque chose. */

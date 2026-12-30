@@ -51,5 +51,6 @@
  "Tu veux défier un ami ?": "Tu veux lancer un défi à un ami ?",
   "Auto : comme ton téléphone.": "Auto : comme ton cellulaire.",
  "Glace": "Crème glacée",
- "Pastèque": "Melon d’eau"
+ "Pastèque": "Melon d’eau",
+ "Des séances déjà prêtes, à la salle ou à la maison": "Des séances déjà prêtes, au gym ou à la maison",
 };

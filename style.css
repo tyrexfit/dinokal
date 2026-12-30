@@ -435,20 +435,26 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 [data-mode=nuit] .ahero{box-shadow:inset 0 0 0 1.5px #3a2560}
 .ahero::before{content:"";position:absolute;z-index:-1;left:50%;top:104px;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(#ffc93c 0 9deg,transparent 0 18deg);opacity:.2;-webkit-mask-image:radial-gradient(#000 6%,transparent 34%);mask-image:radial-gradient(#000 6%,transparent 34%);animation:arayons 80s linear var(--t,0s) infinite}
 @keyframes arayons{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.ahero::before{animation:none}}
-.ahero .mini{display:block;width:146px;height:146px;margin:0 auto}.ahero h1{margin:8px 0 6px;font-size:2.25rem}.ahero h1 em{font-style:normal;color:#ffc93c}.ahero p{max-width:310px;margin:0 auto;font-size:.9375rem;text-wrap:balance}
+.ademo{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:0 -10px}.ahero .mini,.ascene{flex:0 1 146px;min-width:0;width:146px;height:auto;aspect-ratio:1}
+.ascene{overflow:visible}.ascene text{fill:#fbf1de;font-size:12.5px;font-weight:700;text-anchor:middle}.ascene .tot text{fill:#16092b;font-size:16.5px}.ascene .trait{opacity:0;animation:ascan 8s var(--t,0s) infinite}
+.ascene .et{transform-box:fill-box;transform-origin:center;animation:apop 8s calc(var(--t,0s) + var(--i)*.18s) infinite both}
+@keyframes ascan{0%{transform:none;opacity:0}2%{opacity:1}14%{transform:translateY(116px);opacity:1}16%,100%{transform:translateY(116px);opacity:0}}@keyframes apop{0%,13%{transform:scale(0);opacity:0}16%{transform:scale(1.15);opacity:1}18%,92%{transform:none;opacity:1}95%,100%{transform:scale(.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ascene :is(.trait,.et){animation:none}}
+@media(max-height:700px){.ahero{padding-top:12px;padding-bottom:14px}.ahero .mini,.ascene{flex-basis:104px}} /* petit téléphone : les deux prix se voient sans défiler */
+.ahero h1{margin:8px 0 6px;font-size:2.25rem}.ahero h1 em{font-style:normal;color:#ffc93c}.ahero p{max-width:330px;margin:0 auto;font-size:.9375rem;text-wrap:balance}.ahero p b{display:block;font-size:1.125rem;line-height:1.35}
 .ahero #fb{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;font-size:1.6rem;line-height:1}
 .araisons{list-style:none;margin:12px 0 0;padding:6px 16px}.araisons li{display:flex;align-items:center;gap:12px;padding:9px 0}.araisons li+li{border-top:1px solid var(--line)}
 .araisons i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px}.araisons .ico{--trou:var(--jaune);width:26px;height:26px}.araisons .ico .k{fill:#16092b}.araisons .ico :is(.v,.o){fill:#fbf1de}.araisons .ico .o+.v{fill:#16092b}
-.araisons b{display:block;font-size:.9688rem;line-height:1.25}
+.araisons b{display:block;font-size:.9688rem;line-height:1.25;text-wrap:balance}
 .aplans{margin-top:20px}.arond{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dot)}
 [aria-pressed="true"]>.arond{display:grid;place-items:center;box-shadow:none;background:var(--acc)}[aria-pressed="true"]>.arond::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--card);border-width:0 0 2.6px 2.6px;border-radius:1px;transform:rotate(-45deg)}
-.aplan>span{flex:1;min-width:0}.aplan b{font-size:1.125rem}.aplan .aess{color:var(--acc);font-weight:650}
-.acmpc{margin:12px 0 8px;padding:14px 12px 6px}.acmp{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:8px 4px;vertical-align:bottom}
-.acmp td{padding:9px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:25%}.acmp td:last-child{color:var(--acc);font-weight:700}
+.aplan>span{flex:1;min-width:0}.aprix{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em;font-weight:600}.aprix b{font-size:1.4375rem;line-height:1.2}.aprix em{align-self:center;margin-left:.2em;padding:2px 8px;border-radius:99px;background:var(--vif);color:#16092b;font-size:.8125rem;font-weight:700;font-style:normal;white-space:nowrap}.aplan .amois{color:var(--acc);font-size:.9375rem;font-weight:650}
+.acmpc{margin:12px 0 8px;padding:14px 12px 6px}.acmp{width:100%;border-collapse:separate;border-spacing:0;font-size:.875rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:8px 4px;vertical-align:bottom}
+.acmp td{padding:9px 0 9px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:1%;white-space:nowrap;padding-left:6px;padding-right:6px}.acmp td:nth-child(2){font-size:.8125rem}.acmp td:last-child{color:var(--acc);font-weight:700}
 .acmp :is(td,th):last-child{background:var(--wash)}.acmp th:last-child{border-radius:12px 12px 0 0;color:var(--ink)}.acmp tr:last-child td:last-child{border-radius:0 0 12px 12px}
 /* Le bouton et le prix restent visibles au-dessus des onglets pendant qu'on lit la page */
 .achat{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom));z-index:2;margin:14px -20px 0;padding:10px 20px 9px;background:var(--bg);box-shadow:0 -8px 10px -2px var(--bg);text-align:center}
-.achat p{margin:8px 0 4px;font-size:.9375rem}.achat .link{display:block;width:100%}
+.achat p{margin:8px 0 4px;font-size:.875rem}.achat .btn:not(:disabled){background:var(--jaune);color:#16092b}.achat .link{display:block;width:100%}
 @media(max-height:520px){.achat{position:static}}
 @media(max-height:700px){.rex.court{display:none}} /* petit téléphone : « Plus tard » se voit sans défiler */
 body:has(.achat) #toast{bottom:calc(224px + env(safe-area-inset-bottom))}

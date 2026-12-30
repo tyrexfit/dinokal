@@ -382,7 +382,6 @@
  "Poissons gras, œufs, produits enrichis. Le soleil en apporte aussi : ce repère vaut quand on s’expose peu.": "Pescados grasos, huevo, productos fortificados. El sol también ayuda: esta referencia vale si te da poco el sol.",
  "« ≥ » veut dire « au moins » : la valeur manque pour certains aliments.": "“≥” quiere decir “al menos”: falta el valor de algunos alimentos.",
  "Ton repas est noté en quelques secondes. Avec Premium, continue avec l’IA, et ton plan est recalé chaque semaine.": "Tu comida quedó registrada en unos segundos. Con Premium sigues con la IA y tu plan se ajusta cada semana.",
- "{p} de moins que 12 mois payés un par un": "{p} menos que 12 meses pagados uno por uno",
  "Invitation gardée : tu la retrouveras juste après.": "Invitación guardada: la vas a encontrar justo después.",
  "Un classement de la semaine entre vous, du lundi au dimanche. Seulement les pas, jamais le poids.": "Una tabla semanal entre ustedes, de lunes a domingo. Solo los pasos, nunca el peso.",
  "Il faut un compte gratuit pour relier vos deux téléphones : ton e-mail, un code, et c’est fait.": "Necesitas una cuenta gratis para conectar sus dos celulares: tu correo, un código y listo.",
@@ -467,5 +466,9 @@
   "Ta flamme grandit, et Rex t’a trouvé un œuf.": "Tu llama crece y Rex te encontró un huevo.",
   "Ta flamme est repartie !": "¡Tu llama volvió!",
   "Un repas ou une pesée à noter, et ta flamme de {n} jours en gagne un de plus 🔥": "Anota una comida o un pesaje y tu llama de {n} días gana uno más 🔥",
-  "Rex a mis une bûche : ta flamme de {n} jours tient toujours. Une note et elle repart 🔥": "Rex echó un leño: tu llama de {n} días aguanta. Anota algo y sigue 🔥"
+  "Rex a mis une bûche : ta flamme de {n} jours tient toujours. Une note et elle repart 🔥": "Rex echó un leño: tu llama de {n} días aguanta. Anota algo y sigue 🔥",
+ "Prends ton repas en photo, Rex le note.": "Toma una foto de tu comida, Rex la registra.",
+ "Ton repas noté en une photo": "Tu comida registrada con una foto",
+ "Des séances déjà prêtes, à la salle ou à la maison": "Entrenamientos listos, en el gimnasio o en casa",
+ "{p}, sans engagement": "{p}, cancela cuando quieras",
 };

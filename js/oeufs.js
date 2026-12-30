@@ -58,5 +58,5 @@ function oeufFiche(s, v) {
 /* Après un enregistrement : un œuf vient d'arriver ? On le dit une fois, sans rien ouvrir. */
 function oeufArrive() {
   const n = Calc.oeufs(state).dispo, avant = oeufVu; oeufVu = n;
-  if (avant !== null && n > avant && !oeufPont) setTimeout(() => { if (!oeufPont && state) toast(tx('Un œuf t’attend !'), 5000, [tx('Ouvrir'), () => oeufOuvrir()]); }, 2600);
+  if (avant !== null && n > avant && !oeufPont) setTimeout(() => { if (!oeufPont && !abo && state) toast(tx('Un œuf t’attend !'), 5000, [tx('Ouvrir'), () => oeufOuvrir()]); }, 2600);
 }
