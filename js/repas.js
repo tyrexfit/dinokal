@@ -311,7 +311,7 @@ function foodView() {
     $('#wf').onsubmit = async e => {
       e.preventDefault(); const t = ta.value.trim(); if (!t && !w.img) return ta.focus();
       const aboMur = () => { // les 10 analyses offertes sont faites
-        res.innerHTML = `<section class="card" style="margin-top:20px"><span class="pbadge">${CROWN} Premium</span><p style="margin:8px 0">${tx('Tu as utilisé tes 10 analyses offertes. Avec Premium, tu en as 30 par jour. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.')}</p><button class="btn" data-abo>${tx('Découvrir Premium')}</button></section>`;
+        res.innerHTML = `<section class="card" style="margin-top:20px"><span class="pbadge">${CROWN} Premium</span><p style="margin:8px 0">${tx('Tu as utilisé tes 10 analyses offertes. Avec Premium, tu continues avec l’IA. Sinon, ajoute tes aliments avec la recherche ou le scan du code-barres.')}</p><button class="btn" data-abo>${tx('Découvrir Premium')}</button></section>`;
         const b = res.querySelector('[data-abo]'); if (ABO) b.onclick = aboOpen; else b.remove();
       };
       if (sansCompte && !essaiLeft()) return fWrite();

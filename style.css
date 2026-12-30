@@ -439,7 +439,7 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 .ahero #fb{position:absolute;left:8px;top:8px;width:44px;height:44px;border-radius:50%;font-size:1.6rem;line-height:1}
 .araisons{list-style:none;margin:12px 0 0;padding:6px 16px}.araisons li{display:flex;align-items:center;gap:12px;padding:9px 0}.araisons li+li{border-top:1px solid var(--line)}
 .araisons i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px}.araisons .ico{--trou:var(--jaune);width:26px;height:26px}.araisons .ico .k{fill:#16092b}.araisons .ico :is(.v,.o){fill:#fbf1de}.araisons .ico .o+.v{fill:#16092b}
-.araisons b{display:block;font-size:.9688rem;line-height:1.25}.araisons small{display:block;color:var(--mut);font-size:.8125rem;line-height:1.3;margin-top:1px}
+.araisons b{display:block;font-size:.9688rem;line-height:1.25}
 .aplans{margin-top:20px}.arond{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dot)}
 [aria-pressed="true"]>.arond{display:grid;place-items:center;box-shadow:none;background:var(--acc)}[aria-pressed="true"]>.arond::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--card);border-width:0 0 2.6px 2.6px;border-radius:1px;transform:rotate(-45deg)}
 .aplan>span{flex:1;min-width:0}.aplan b{font-size:1.125rem}.aplan .aess{color:var(--acc);font-weight:650}

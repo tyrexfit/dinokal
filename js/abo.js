@@ -76,16 +76,16 @@ function aboOpen(first) { if (!ABO) return; abo = true; aboFirst = first === tru
    Le « Plus tard » est bien visible, et l'écran ne revient jamais tout seul. */
 const IAFAIT = 'palier.iafait'; // un repas reconnu par l'IA a été ajouté
 const aboMoment = () => localStorage.getItem(IAFAIT) ? 'ia' : Calc.joursNotes(state) >= 3 ? 'jours' : '';
-const aboMot = () => aboMoment() === 'ia' ? tx('Ton repas est noté en quelques secondes. Avec Premium : 30 analyses par jour, et ton plan recalé chaque semaine.')
+const aboMot = () => aboMoment() === 'ia' ? tx('Ton repas est noté en quelques secondes. Avec Premium, continue avec l’IA, et ton plan est recalé chaque semaine.')
   : txn(Calc.joursNotes(state), '{n} jour noté, bravo ! Premium s’en sert pour recaler ton plan chaque semaine.', '{n} jours notés, bravo ! Premium s’en sert pour recaler ton plan chaque semaine.');
 function aboOffer() {
   if (!ABO || premium || localStorage.getItem(ABO_ASK) || !aboMoment()) return false;
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
-const CMP = [['Analyse des repas par l’IA', '10 offertes', '30 par jour'], ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
+const CMP = [['Analyse des repas par l’IA', '10 offertes', '✓'], ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
   ['Stats mois par mois et records', '–', '✓'], ['Les couleurs et accessoires à couronne', '–', '✓'], ['Export en tableur', '–', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
-/* Les quatre raisons, en couleurs sous Rex ; le tableau complet est plus bas. [icône, couleur, titre, précision] */
-const AVANT = [['photo', 'lilas', 'Analyse des repas par l’IA', '30 par jour'], ['courbe', 'jaune', 'Objectif ajusté chaque semaine, sur ta dépense réelle'], ['seances', 'vif', 'Programmes tout prêts'], ['barres', 'btn', 'Stats mois par mois et records']];
+/* Les quatre raisons, en couleurs sous Rex ; le tableau complet est plus bas. [icône, couleur, titre] */
+const AVANT = [['photo', 'lilas', 'Analyse des repas par l’IA'], ['courbe', 'jaune', 'Objectif ajusté chaque semaine, sur ta dépense réelle'], ['seances', 'vif', 'Programmes tout prêts'], ['barres', 'btn', 'Stats mois par mois et records']];
 /* L'essai, date par date : ce qui s'ouvre, quand Rex prévient, quand on paie. */
 const aboDates = (n, prix) => { const t = today(), j = x => dt(Calc.addDays(t, x)), L = [[tx('Aujourd’hui'), tx('Tout Premium s’ouvre, et tu ne paies rien.')], ...(n > 2 ? [[j(n - 2), tx('Rex te prévient que l’essai se termine, si tu autorises les notifications.')]] : []), [j(n), tx('L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.', { p: prix })]];
   return `<ol class="card adates">${L.map(([d, x]) => `<li><b>${d}</b><span>${x}</span></li>`).join('')}</ol>`; };
@@ -134,7 +134,7 @@ function aboView() {
   const later = aboFirst ? `<button type="button" class="link" id="alater">${tx('Plus tard')}</button>` : '';
   const cmp = `<div class="card acmpc"><table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>${CROWN}<br>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table></div>`;
   const retour = `<button id="fb" aria-label="${tx('Retour')}">‹</button>`;
-  const raisons = `<ul class="card araisons">${AVANT.map(([i, c, t, x]) => `<li><i style="background:var(--${c})">${ico(i)}</i><span><b>${tx(t)}</b>${x ? `<small>${tx(x)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  const raisons = `<ul class="card araisons">${AVANT.map(([i, c, t]) => `<li><i style="background:var(--${c})">${ico(i)}</i><span><b>${tx(t)}</b></span></li>`).join('')}</ul>`;
   view.innerHTML = `${abonne ? `<div class="row day" style="margin-bottom:4px">${retour}</div><div class="aboh">${duoArt()}<h1>${tx('Passe au Duo')}</h1></div><p style="text-align:center;margin:4px 0 10px">${tx('Premium pour toi et pour la personne de ton choix, avec un seul abonnement.')}</p>`
       : `<header class="ahero" style="--t:-${Date.now() / 1000 % 80}s">${retour}${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }), { xmas: false, cls: 'mini' })}
       <h1 lang="en">Dinokal <em>Premium</em></h1><p>${aboFirst ? aboMot() : tx('Premium suit ce que ton corps dépense vraiment et recale ton plan chaque semaine.')}</p></header>`}
