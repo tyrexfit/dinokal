@@ -2029,7 +2029,4 @@
   "jours de flamme": "dias de chama",
   "{n} jour": "{n} dia",
   "{n} jours": "{n} dias",
-  "Tout Premium s’ouvre, et tu ne paies rien.": "Todo o Premium é liberado e você não paga nada.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "O Rex avisa que o teste está acabando, se você permitir as notificações.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "A assinatura começa: {p}. Cancele pelo menos 24 horas antes e você não paga nada."
 };

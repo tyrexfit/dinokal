@@ -1931,7 +1931,4 @@
   "jours de flamme": "days in a row",
   "{n} jour": "{n} day",
   "{n} jours": "{n} days",
-  "Tout Premium s’ouvre, et tu ne paies rien.": "All of Premium opens up, and you pay nothing.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex reminds you the trial is ending, if you allow notifications.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Your subscription starts: {p}. Cancel at least 24 hours before and you pay nothing."
 };

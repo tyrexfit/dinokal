@@ -2029,7 +2029,4 @@
   "jours de flamme": "giorni di fiamma",
   "{n} jour": "{n} giorno",
   "{n} jours": "{n} giorni",
-  "Tout Premium s’ouvre, et tu ne paies rien.": "Si apre tutto Premium e non paghi nulla.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex ti avvisa che la prova sta per finire, se permetti le notifiche.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Inizia l’abbonamento: {p}. Annulla almeno 24 ore prima e non paghi nulla."
 };

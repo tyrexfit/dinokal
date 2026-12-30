@@ -2029,7 +2029,4 @@
   "jours de flamme": "dni płomienia",
   "{n} jour": "{n} dzień",
   "{n} jours": {"one": "{n} dzień", "few": "{n} dni", "many": "{n} dni", "other": "{n} dnia"},
-  "Tout Premium s’ouvre, et tu ne paies rien.": "Otwiera się całe Premium, a ty nic nie płacisz.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex przypomni ci o końcu okresu próbnego, jeśli zezwolisz na powiadomienia.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Zaczyna się subskrypcja: {p}. Anuluj co najmniej 24 godziny wcześniej, a nic nie zapłacisz."
 };

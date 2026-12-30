@@ -2029,7 +2029,4 @@
   "jours de flamme": "günlük alev",
   "{n} jour": "{n} gün",
   "{n} jours": "{n} gün",
-  "Tout Premium s’ouvre, et tu ne paies rien.": "Premium’un tamamı açılır ve hiçbir şey ödemezsin.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Bildirimlere izin verirsen Rex denemenin biteceğini haber verir.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Abonelik başlar: {p}. En az 24 saat önce iptal edersen hiçbir şey ödemezsin."
 };

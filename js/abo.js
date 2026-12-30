@@ -82,13 +82,11 @@ function aboOffer() {
   if (!ABO || premium || localStorage.getItem(ABO_ASK) || !aboMoment()) return false;
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
-const CMP = [['Analyse des repas par l’IA', '10 offertes', '✓'], ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'],
-  ['Stats mois par mois et records', '–', '✓'], ['Les couleurs et accessoires à couronne', '–', '✓'], ['Export en tableur', '–', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Poids, repas, séances et pas', '✓', '✓']];
+/* D'abord ce que tout le monde a, puis ce que Premium ajoute. */
+const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Fibres, minéraux et vitamines de tes repas', '✓', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Analyse des repas par l’IA', '10 offertes', '✓'],
+  ['Objectif ajusté chaque semaine, sur ta dépense réelle', '–', '✓'], ['Régler tes macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'], ['Stats mois par mois et records', '–', '✓'], ['Les couleurs et accessoires à couronne', '–', '✓'], ['Export en tableur', '–', '✓']];
 /* Les quatre raisons, en couleurs sous Rex ; le tableau complet est plus bas. [icône, couleur, titre] */
 const AVANT = [['photo', 'lilas', 'Analyse des repas par l’IA'], ['courbe', 'jaune', 'Objectif ajusté chaque semaine, sur ta dépense réelle'], ['seances', 'vif', 'Programmes tout prêts'], ['barres', 'btn', 'Stats mois par mois et records']];
-/* L'essai, date par date : ce qui s'ouvre, quand Rex prévient, quand on paie. */
-const aboDates = (n, prix) => { const t = today(), j = x => dt(Calc.addDays(t, x)), L = [[tx('Aujourd’hui'), tx('Tout Premium s’ouvre, et tu ne paies rien.')], ...(n > 2 ? [[j(n - 2), tx('Rex te prévient que l’essai se termine, si tu autorises les notifications.')]] : []), [j(n), tx('L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.', { p: prix })]];
-  return `<ol class="card adates">${L.map(([d, x]) => `<li><b>${d}</b><span>${x}</span></li>`).join('')}</ol>`; };
 const KIND = ['ANNUAL', 'DUO', 'MONTHLY', 'LIFETIME']; // dans l'ordre d'affichage
 const kind = p => p.packageType === 'CUSTOM' && p.identifier === 'duo' ? 'DUO' : p.packageType;
 async function aboLoad() {
@@ -141,7 +139,7 @@ function aboView() {
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`
       : !list.length ? `<p class="mut" style="margin:16px 0">${tx('Les offres ne se chargent pas. Vérifie ta connexion et réessaie.')}</p><button class="btn ghost" id="aretry">${tx('Réessayer')}</button>`
       : `<div class="aplans">${list.map(plan).join('')}</div>${quoi === 'DUO' ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Tu choisis la personne parmi tes amis Dinokal. Chacun garde son suivi pour lui.')}</p>` : ''}`}
-    ${abonne ? '' : raisons + (e ? aboDates(e, `<b>${prix(pick)}</b>`) : '') + aboPlan() + cmp}
+    ${abonne ? '' : raisons + aboPlan() + cmp}
     ${list?.length ? `<div class="achat"><button class="btn" id="abuy" ${aboBusy ? 'disabled' : ''}>${abonne ? tx('Passer au Duo') : quoi === 'LIFETIME' ? tx('Acheter') : e ? tx('Essayer {n} jours gratuits', { n: e }) : tx('S’abonner')}</button>
           <p>${e ? tx('Gratuit pendant {n} jours, puis {p}', { n: e, p: `<b>${prix(pick)}</b>` }) : `<b>${prix(pick)}</b>`}</p>${later}</div>` : later}
     <p class="mut small" style="margin-top:14px">${quoi === 'LIFETIME' ? tx('Un seul paiement, rien à renouveler. « À vie » veut dire tant que Dinokal existe.') : `${abonne ? tx('Ton abonnement actuel est remplacé, et {s} tient compte de ce que tu as déjà payé.', { s: store }) + ' ' : ''}${tx('L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.', { s: store })}`}</p>

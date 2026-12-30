@@ -2029,7 +2029,4 @@
   "jours de flamme": "dagen vuur",
   "{n} jour": "{n} dag",
   "{n} jours": "{n} dagen",
-  "Tout Premium s’ouvre, et tu ne paies rien.": "Heel Premium gaat open en je betaalt niets.",
-  "Rex te prévient que l’essai se termine, si tu autorises les notifications.": "Rex waarschuwt je dat de proefperiode afloopt, als je meldingen toestaat.",
-  "L’abonnement commence : {p}. Arrête au moins 24 h avant et tu ne paies rien.": "Het abonnement begint: {p}. Zeg minstens 24 uur van tevoren op en je betaalt niets."
 };

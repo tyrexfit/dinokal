@@ -443,10 +443,6 @@ dialog.sheet i{font-style:normal;color:var(--acc);font-size:1.15rem}
 .aplans{margin-top:20px}.arond{flex:none;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--dot)}
 [aria-pressed="true"]>.arond{display:grid;place-items:center;box-shadow:none;background:var(--acc)}[aria-pressed="true"]>.arond::after{content:"";width:11px;height:6px;margin-top:-3px;border:solid var(--card);border-width:0 0 2.6px 2.6px;border-radius:1px;transform:rotate(-45deg)}
 .aplan>span{flex:1;min-width:0}.aplan b{font-size:1.125rem}.aplan .aess{color:var(--acc);font-weight:650}
-.adates{list-style:none;margin:12px 0 0;padding:16px}.adates li{position:relative;padding:0 0 14px 28px}.adates li:last-child{padding-bottom:0}
-.adates li::before{content:"";position:absolute;left:2px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--btn)}.adates li:nth-child(2)::before{background:var(--jaune)}.adates li:last-child::before{background:var(--vif)}
-.adates li:not(:last-child)::after{content:"";position:absolute;left:8px;top:22px;bottom:0;width:2px;border-radius:2px;background:var(--line)}
-.adates b{display:block;line-height:1.35}.adates span{display:block;font-size:.875rem;color:var(--mut)}.adates span b{display:inline;color:var(--ink)}
 .acmpc{margin:12px 0 8px;padding:14px 12px 6px}.acmp{width:100%;border-collapse:separate;border-spacing:0;font-size:.92rem}.acmp th{font-size:.8rem;color:var(--mut);font-weight:650;padding:8px 4px;vertical-align:bottom}
 .acmp td{padding:9px 4px;border-top:1px solid var(--line)}.acmp td+td,.acmp th+th{text-align:center;width:25%}.acmp td:last-child{color:var(--acc);font-weight:700}
 .acmp :is(td,th):last-child{background:var(--wash)}.acmp th:last-child{border-radius:12px 12px 0 0;color:var(--ink)}.acmp tr:last-child td:last-child{border-radius:0 0 12px 12px}
