@@ -157,17 +157,17 @@ function prixComme(v, pr, d) {
 function aboView() {
   dinoStop();
   const list = aboListe(), store = STORE(), choix = list?.length > 2;
-  // Toutes les cartes sur le même modèle : d'abord le prix par mois, de la même taille partout, puis le total.
-  // À l'année, le total est ce qui est payé pour de vrai : son montant reste écrit plus gros que le prix par mois (règle d'Apple et de Google).
+  // Toutes les cartes sur le même modèle : le prix par mois en gras, puis le total en petit. Choix du 30/12/2026, en sachant qu'Apple et Google veulent le montant vraiment payé le plus en vue :
+  // il est donc aussi en gras sous le bouton, toujours visible (.achat). S'ils refusent l'écran, remettre ce montant en gras et en plus gros dans la carte (commit 0e42b38).
   const prix = (p, v = p.product.priceString) => tx({ LIFETIME: '{p} une seule fois', MONTHLY: '{p} par mois' }[kind(p)] || '{p} par an', { p: v });
   const auMilieu = p => { const s = prix(p, '{p}'); return (s[0] === '{' ? s : s[0].toLocaleLowerCase(LOC()) + s.slice(1)).replace('{p}', () => p.product.priceString); }; // au milieu d'une phrase (en turc, « Yılda … » perd sa majuscule)
   const prod = k => list.find(x => kind(x) === k)?.product;
   const plan = p => { const k = kind(p), pr = p.product, e = essai(pr), par = v => prixComme(v, pr), autre = prod({ ANNUAL: 'MONTHLY', MONTHLY: 'ANNUAL' }[k]), meme = autre?.currencyCode === pr.currencyCode;
     const eco = k === 'ANNUAL' && meme ? Math.floor((1 - pr.price / (autre.price * 12)) * 100) : 0, an = k === 'ANNUAL' || k === 'DUO', gros = `<b>${pr.priceString}</b>`;
-    const haut = k === 'LIFETIME' ? prix(p, gros) : tx('{p} par mois', { p: an ? `<b>${par(pr.price / 12)}</b>` : gros }), total = an ? tx('{p}, payé en une fois', { p: prix(p, gros) }) : '';
+    const haut = k === 'LIFETIME' ? prix(p, gros) : tx('{p} par mois', { p: an ? `<b>${par(pr.price / 12)}</b>` : gros }), total = an ? tx('{p}, payé en une fois', { p: prix(p) }) : '';
     const sous = { MONTHLY: () => meme ? tx('soit {p} sur un an', { p: par(pr.price * 12) }) : '', DUO: () => tx('Deux comptes, soit {p} par personne', { p: par(pr.price / 2) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
     const mot = { ANNUAL: e ? tx('{n} jours gratuits', { n: e }) : choix ? tx('Conseillé') : tx('Le meilleur prix'), DUO: tx('À deux'), LIFETIME: tx('À vie') }[k];
-    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><i class="arond" aria-hidden="true"></i><span><span class="aprix">${haut}${eco > 4 ? ` <em>${(-eco / 100).toLocaleString(LOC(), { style: 'percent' }).replace('-', '−')}</em>` : ''}</span>${total ? ` <span class="atot">${total}</span>` : ''}${sous ? ` <small>${sous}</small>` : ''}</span>${mot && !abonne ? ` <i class="pbadge">${mot}</i>` : ''}</button>`; };
+    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><i class="arond" aria-hidden="true"></i><span><span class="aprix">${haut}${eco > 4 ? ` <em>${(-eco / 100).toLocaleString(LOC(), { style: 'percent' }).replace('-', '−')}</em>` : ''}</span>${[total, sous].filter(Boolean).map(t => ` <small>${t}</small>`).join('')}</span>${mot && !abonne ? ` <i class="pbadge">${mot}</i>` : ''}</button>`; };
   const pick = list?.find(p => kind(p) === aboPick) || list?.[0], quoi = pick && kind(pick), e = abonne ? 0 : essai(pick?.product);
   const later = aboFirst ? `<button type="button" class="link" id="alater">${tx('Plus tard')}</button>` : '';
   const cmp = `<div class="card acmpc"><table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>${CROWN}<br>Premium</th></tr></thead><tbody>${CMP.filter(l => l[1] !== '3' || oeufPlus()).map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table></div>`;
