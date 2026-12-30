@@ -59,7 +59,7 @@ function microsView() {
       ${all.some(([k]) => S[k].n && !S[k].ok) ? `<p class="small mut" style="margin-top:6px">${tx('« ≥ » veut dire « au moins » : la valeur manque pour certains aliments.')}</p>` : ''}</section>
       ${MIC.map(([g, L]) => `<h2>${tx(g)}</h2><section class="card list">${L.map(row).join('')}</section>`).join('')}`)
     + `<p class="mut small" style="margin-top:20px">${tx('Ce sont des estimations, pas un bilan de santé : être sous un repère quelques jours ne veut pas dire que tu manques de quelque chose. Les compléments ne sont pas comptés.')}</p>
-      <p class="mut small" style="margin-top:8px">${tx('Repères pour un adulte de ton âge et de ton sexe (EFSA 2017, et OMS pour le sel). Ils changent pendant une grossesse, un allaitement ou une maladie. Dans ce cas, demande à ton médecin.')}</p>
+      <p class="mut small" style="margin-top:8px">${tx('Repères pour ton âge et ton sexe (EFSA 2017, et OMS pour le sel). Ils changent pendant une grossesse, un allaitement ou une maladie. Dans ce cas, demande à ton médecin.')}</p>
       <p class="mut small" style="margin-top:8px">${tx('Valeurs des aliments : Ciqual 2025 (Anses), USDA FoodData Central, base suisse des valeurs nutritives (OSAV). Produits scannés : Open Food Facts.')}</p>`;
   back();
   view.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { micSpan = +b.dataset.sp; render(false); });

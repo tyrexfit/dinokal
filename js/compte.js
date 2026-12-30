@@ -278,7 +278,7 @@ function infoView() {
       'Ton poids, tes mesures et tes repas sont des <b>données de santé</b> : elles ne partent en ligne qu’avec ton accord, donné en créant ton compte.',
       'Les autres utilisateurs ne voient pas tes données. L’administrateur de l’app pourrait techniquement y accéder, mais ne les consulte pas.',
       ...(NATIF ? [OS === 'ios' ? '<b>Santé</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans l’app Santé. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.' : '<b>Health Connect</b> : avec ton accord, Dinokal lit seulement tes pas et, si tu l’actives, ton poids et tes séances de cardio dans Health Connect. Rien n’y est écrit. Ces données sont rangées avec les autres, comme si tu les avais notées.'] : []),
-      ...(NATIF ? ['<b>Ton âge</b> : seulement là où la loi l’exige, comme au Texas ou au Brésil, ton compte {m} dit à Dinokal si tu as 18 ans ou plus. Cette réponse sert uniquement à vérifier que l’appli est pour toi et ne quitte pas ton téléphone.'] : []),
+      ...(NATIF ? ['<b>Ton âge</b> : seulement là où la loi l’exige, comme au Texas ou au Brésil, ton compte {m} dit à Dinokal si tu as 16 ans ou plus. Cette réponse sert uniquement à vérifier que l’appli est pour toi et ne quitte pas ton téléphone.'] : []),
       ...(CUISINE_L[lang] ? [CUISINE_L[lang][6]] : [])])}
     ${sec('Ce qui est partagé', ['<b>Défi entre potes</b> : seulement avec les amis que tu as ajoutés, ton prénom, ton dino, tes pas de cette semaine et de la précédente, ton nombre de séances de la semaine et de trophées. Jamais ton poids, tes repas ni tes mesures.',
       '<b>Recherche et scan d’aliments</b> : le mot cherché ou le code-barres est envoyé à Open Food Facts, rien d’autre.',
@@ -293,7 +293,7 @@ function infoView() {
       '<b>Tout effacer</b> : au même endroit, « Supprimer mon compte » efface ta copie en ligne, et « Tout effacer » vide ce téléphone. Ta copie en ligne est gardée tant que ton compte existe.',
       'Un compte qui ne sert plus pendant 3 ans est supprimé automatiquement, avec sa copie en ligne. Tes données restent sur ton téléphone.',
       'Une question ou une demande : {c}. Tu peux aussi saisir la CNIL.'])}
-    ${sec('Ta santé', ['Dinokal donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 18 ans et plus.',
+    ${sec('Ta santé', ['Dinokal donne des <b>estimations</b>, pas un avis médical. Elle est réservée aux 16 ans et plus.',
       'Enceinte, maladie, traitement ou antécédent de trouble alimentaire : vois d’abord un médecin ou un diététicien.'])}
     ${sec('Sources', [isFr() ? 'Valeurs nutritionnelles : table <b>Ciqual</b> de l’Anses (Licence Ouverte) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.'
       : 'Valeurs nutritionnelles : <b>USDA FoodData Central</b> (domaine public) et <b>Open Food Facts</b> (licence ODbL), la base collaborative des produits alimentaires.',

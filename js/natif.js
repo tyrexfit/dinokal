@@ -288,34 +288,34 @@ async function montrePull() { // pesées faites sur la montre, gardées par l'iP
 }
 
 /* ---------- L'âge, là où la loi l'exige (Texas, Brésil, Californie…) ----------
-   L'appli est réservée aux 18 ans et plus, et le questionnaire le demande partout. Dans quelques endroits, la loi veut en plus que l'appli
+   L'appli est réservée aux 16 ans et plus, et le questionnaire le demande partout. Dans quelques endroits, la loi veut en plus que l'appli
    interroge Apple ou Google : c'est le téléphone qui dit si on est concerné (extension Age). Ailleurs, comme en France, rien n'est demandé.
-   Gardé sur ce téléphone seulement : « ok » (18 ans ou plus, plus jamais demandé), « non » (moins de 18 ans, l'appli reste fermée) ou le jour
+   Gardé sur ce téléphone seulement : « ok » (16 ans ou plus, plus jamais demandé), « non » (moins de 16 ans, l'appli reste fermée) ou le jour
    d'une demande sans réponse (pas redemandé avant le lendemain). La tranche d'âge elle-même n'est ni gardée, ni envoyée, ni utilisée ailleurs. */
 const AGE = 'palier.age';
 let mineur = NATIF && localStorage.getItem(AGE) === 'non', ageRetour = false;
-const ageDit = r => !r?.demande ? 'libre' : r.bas >= 18 ? 'adulte' : Number.isFinite(r.haut) && r.haut <= 18 ? 'mineur' : r.magasin ? 'magasin' : 'inconnu';
+const ageDit = r => !r?.demande ? 'libre' : r.bas >= 16 ? 'ok' : Number.isFinite(r.haut) && r.haut <= 16 ? 'mineur' : r.magasin ? 'magasin' : 'inconnu';
 async function ageVerif(force = false) {
   if (!NATIF || (!force && [today(), 'ok', 'non'].includes(localStorage.getItem(AGE)))) return;
   const d = ageDit(await nat('Age', 'verifie', { force })), avant = mineur;
   if (d === 'libre') return d;
-  mineur = d === 'mineur' || (mineur && d !== 'adulte'); // refus ou pas de réponse : la question d'âge du questionnaire suffit, mais n'ouvre pas une appli déjà fermée
-  try { localStorage.setItem(AGE, d === 'adulte' ? 'ok' : mineur ? 'non' : today()); } catch { /* stockage plein : redemandé la prochaine fois */ }
+  mineur = d === 'mineur' || (mineur && d !== 'ok'); // refus ou pas de réponse : la question d'âge du questionnaire suffit, mais n'ouvre pas une appli déjà fermée
+  try { localStorage.setItem(AGE, d === 'ok' ? 'ok' : mineur ? 'non' : today()); } catch { /* stockage plein : redemandé la prochaine fois */ }
   if (mineur !== avant) { if (mineur) await rappelPlan().catch(() => {}); location.reload(); } // l'appli repart de zéro, fermée ou ouverte ; le suivi n'est pas touché
   else if (d === 'magasin' && !force && !$('#dlg').open) ask(tx('Dans ta région, la loi demande à Google de vérifier ton âge. Ça se fait dans le Play Store.'), tx('Ouvrir le Play Store'), () => { ageRetour = true; open('https://play.google.com/store/apps/details?id=com.dinokal.app'); }, tx('Plus tard'));
   return d;
 }
 function ageView() {
   const m = OS === 'ios' ? 'Apple' : 'Google', p = (t, c = '') => `<p${c && ` class="${c}"`} style="margin-top:12px">${t}</p>`;
-  view.innerHTML = `<div class="hello">${dinoSvg({ ...myDino(), m: '' }, { cls: 'hi', xmas: false })}<h1>${tx('Dinokal est faite pour les adultes')}</h1>
-    ${p(tx('D’après ton compte {m}, tu as moins de 18 ans. Les calculs de Dinokal sont prévus pour un corps adulte : pendant la croissance, ils ne te conviendraient pas.', { m }))}
+  view.innerHTML = `<div class="hello">${dinoSvg({ ...myDino(), m: '' }, { cls: 'hi', xmas: false })}<h1>${tx('Dinokal est faite pour les 16 ans et plus')}</h1>
+    ${p(tx('D’après ton compte {m}, tu as moins de 16 ans. Les calculs de Dinokal sont prévus à partir de 16 ans : avant, ils ne te conviendraient pas.', { m }))}
     ${p(tx('Une question sur ton poids ou ton alimentation ? Parles-en à un adulte de confiance ou à un médecin.'))}${state ? p(tx('Ton suivi n’est pas effacé : il reste sur ce téléphone.')) : ''}
     ${p(tx('C’est une erreur ? Corrige ta date de naissance dans ton compte {m}, puis vérifie à nouveau.', { m }), 'mut small')}
     <button class="btn" id="agev" style="margin-top:20px">${tx('Vérifier à nouveau')}</button><p>${infoLink()}</p></div>`;
   bindInfo();
   $('#agev').onclick = async e => {
     const b = e.currentTarget; b.disabled = true; const d = await ageVerif(true).catch(() => null); b.disabled = false;
-    if (d !== 'adulte') toast(d === 'mineur' ? tx('Ton compte {m} indique toujours moins de 18 ans.', { m }) : tx('Impossible pour l’instant. Réessaie.'), 3500);
+    if (d !== 'ok') toast(d === 'mineur' ? tx('Ton compte {m} indique toujours moins de 16 ans.', { m }) : tx('Impossible pour l’instant. Réessaie.'), 3500);
   };
 }
 

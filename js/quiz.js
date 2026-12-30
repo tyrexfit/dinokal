@@ -21,6 +21,7 @@ const GOALS = { perte: ['Perdre du poids', 'Sécher en gardant un max de muscle'
 const LEVELS = { debutant: ['Débutant', 'Moins d’1 an de pratique régulière'], intermediaire: ['Intermédiaire', '1 à 3 ans'], avance: ['Avancé', 'Plus de 3 ans'], nsp: ['Je ne sais pas', 'On part sur débutant'] };
 const DAILY = { assis: ['Surtout assis', 'Bureau, études, voiture'], debout: ['Souvent debout', 'Vente, service, cours, tu marches pas mal'], physique: ['Métier physique', 'Chantier, manutention, livraison à pied'] };
 const SPORTS = { muscu: 'Musculation', course: 'Course à pied', velo: 'Vélo', natation: 'Natation', foot: 'Foot', collectif: 'Basket, hand, volley', combat: 'Sports de combat', raquette: 'Tennis, padel, badminton', fitness: 'Fitness, cardio, HIIT', danse: 'Danse', autre: 'Autre sport' };
+const JEUNE = 'Avant 18 ans, ton corps grandit encore : ces chiffres sont des ordres de grandeur. Ne te prive pas et, au moindre doute, parles-en à un médecin.';
 const ACT_DAILY = { faible: 'assis', moyen: 'assis', actif: 'debout', tres: 'physique' }; // anciens profils
 // Les libellés des listes (GOALS, LEVELS…) restent en français dans le code et sont traduits ici.
 const opts = (name, map, title, cls = '') => `<fieldset><legend>${title}</legend><div class="opts ${cls}">${Object.entries(map).map(([v, [a, b]]) =>
@@ -138,7 +139,7 @@ function quiz() {
     const note = forme ? tx('Pas de poids à atteindre : tu notes ce que tu manges et tu compares avec ces repères, calculés pour garder un poids stable.') : recomp ? tx('Le miroir et tes charges à la salle compteront plus que la balance.') : tx('Pour aller vers {w}, en {d} environ si tu tiens le rythme.', { w: wt(draft.target), d: span(p.weeks) });
     body = `<h1>${tx('Ton plan de départ')}</h1><div class="hero">${nf(p.kcal)} <small>${tx('kcal par jour')}</small></div><p style="margin:8px 0 20px">${note}</p>
       <div class="card"><dl><dt>${tx('Protéines')}</dt><dd>${p.p} g</dd><dt>${tx('Glucides')}</dt><dd>${p.c} g</dd><dt>${tx('Lipides')}</dt><dd>${p.f} g</dd>${forme ? '' : `<dt>${tx('Rythme')}</dt><dd>${pace}</dd>`}<dt>${tx('Dépense estimée')}</dt><dd>${nf(p.tdee)} kcal</dd></dl></div>
-      <p class="mut small" style="margin-top:16px">${tx('C’est une estimation : le bilan la corrige selon ton poids réel. Enceinte, suivi médical ou antécédent de trouble alimentaire : vois d’abord un professionnel de santé.')}</p>${infoLink(tx('D’où viennent ces chiffres ?'), 'calcul')}${edit && state.plan.own ? `<p class="mut small" style="margin-top:8px">${tx('Ce plan remplacera les macros que tu as réglées toi-même.')}</p>` : ''}`;
+      <p class="mut small" style="margin-top:16px">${tx('C’est une estimation : le bilan la corrige selon ton poids réel. Enceinte, suivi médical ou antécédent de trouble alimentaire : vois d’abord un professionnel de santé.')}</p>${Calc.jeune(draft) ? `<p class="mut small" style="margin-top:8px">${tx(JEUNE)}</p>` : ''}${infoLink(tx('D’où viennent ces chiffres ?'), 'calcul')}${edit && state.plan.own ? `<p class="mut small" style="margin-top:8px">${tx('Ce plan remplacera les macros que tu as réglées toi-même.')}</p>` : ''}`;
     next = edit ? tx('Appliquer ce plan') : tx('Commencer');
   }
   view.innerHTML = `${bar}<form novalidate>${body}<div class="foot"><button class="btn">${next}</button>${back}</div></form>`;
@@ -190,6 +191,9 @@ function quiz() {
       ['sex'].forEach(k => { if (!draft[k]) errs[k] = tx('Choisis une réponse.'); });
       ['age', 'height', 'weight', 'bf'].forEach(k => { if (all[k]) errs[k] = vmsg(all[k]); });
     }
+    if (s === 'toi' && !Object.keys(errs).length && Calc.jeune(draft) && draft.goal === 'perte') // 16 et 17 ans : pas de perte de poids (calc.js)
+      return ask(`${tx('Avant 18 ans, ton corps grandit encore : Dinokal ne propose pas de perte de poids.')} ${tx('Une question sur ton poids ou ton alimentation ? Parles-en à un adulte de confiance ou à un médecin.')}`,
+        tx('Rester en forme'), () => { draft.goal = 'forme'; step++; render(); }, tx('Changer d’objectif'), () => { step = 0; render(); });
     if (s === 'sport') {
       if (!draft.daily) errs.daily = tx('Choisis une réponse.');
       const bad = draft.sports.find(x => !(Number.isInteger(x.n) && x.n >= 1 && x.n <= 14) || !(Number.isInteger(x.d) && x.d >= 10 && x.d <= 300));

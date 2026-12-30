@@ -15,9 +15,9 @@ const BOUTIQUE_NOM = { nom: 'Boutique', c: '#2FB98A', encre: '#16092B' }; // ce 
 const rareteDit = (s, v) => (r => r ? `<em class="rar" style="background:${r.c};color:${r.encre}">${tx(r.nom)}</em>` : '')(rareteDe(s, v) || Calc.BOUTIQUE[s + ':' + v] && BOUTIQUE_NOM);
 const chanceDit = n => tx('1 sur {n}', { n: nf(Math.round(Calc.CHANCES[n])) });
 /* Premium double les œufs des missions. Pas sur le web, où personne n'est abonné, ni en Belgique : un tirage au hasard compris dans une offre payante y est regardé comme un jeu d'argent
-   (Commission des jeux de hasard, rapport de 2018). Là-bas, Premium donne autant d'œufs que la version gratuite, et l'écran Premium n'en parle pas. Le pays est celui du compte Apple ou Google (abo.js). */
+   (Commission des jeux de hasard, rapport de 2018). Ni au Brésil, où la loi 15.211 de 2025 (article 20) écarte les tirages des jeux que des mineurs peuvent utiliser, ni avant 18 ans, où que ce soit. Là-bas, Premium donne autant d'œufs que la version gratuite, et l'écran Premium n'en parle pas. Le pays est celui du compte Apple ou Google (abo.js). */
 const MAGASIN = 'palier.magasin';
-const oeufPlus = () => ABO && !/^BEL?$/.test(localStorage.getItem(MAGASIN) || navigator.language.split('-')[1] || '');
+const oeufPlus = () => ABO && !Calc.jeune(state?.profile || draft) && !/^(BEL?|BRA?)$/.test(localStorage.getItem(MAGASIN) || navigator.language.split('-')[1] || '');
 const oeufFois = () => premium && oeufPlus() ? 2 : 1;
 /* Avant chaque enregistrement (save) : les missions faites donnent leurs œufs. */
 function oeufsMaj() { const x = Calc.oeufsJour(state, today(), oeufFois()); if (x) state.oeufs = x; }

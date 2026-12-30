@@ -8,6 +8,9 @@ const Calc = (() => {
   const MAX_DEFICIT_KCAL = 750; // AHA/ACC/TOS 2013 : 500 à 750 kcal par jour
   const CALC_VERSION = 3;
   const FLOOR = { h: 1500, f: 1200 }; // bas des fourchettes AHA/ACC/TOS 2013
+  /* 16 et 17 ans : le corps grandit encore. Pas d'objectif de perte de poids, jamais de déficit, et les besoins viennent de la formule de la FAO, de l'OMS et de l'ONU
+     pour les 10 à 18 ans (Schofield, 1985), sans descendre sous Mifflin. Poids plafonné comme pour les protéines : elle surestime en cas de surpoids important. */
+  const AGE_MIN = 16, jeune = p => !!p && p.age < 18;
   const LIMITES = { kg: KCAL_PER_KG, deficit: MAX_DEFICIT_KCAL, ...FLOOR }; // montrées dans « Comment c'est calculé »
 
   const round = (n, step) => Math.round(n / step) * step;
@@ -53,7 +56,8 @@ const Calc = (() => {
      (MET - 1) x kg x heures, répartie sur la semaine. Les anciens profils gardent leur niveau d'activité unique. */
   const DAILY = { assis: 1.4, debout: 1.55, physique: 1.75 };
   const SPORT_MET = { muscu: 4.5, course: 9, velo: 7, natation: 7, foot: 7, collectif: 6.5, combat: 7.5, raquette: 6.5, fitness: 7, danse: 5.5, autre: 6 };
-  const bmr = (p, w) => 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161);
+  const mifflin = (p, w) => 10 * w + 6.25 * p.height - 5 * p.age + (p.sex === 'h' ? 5 : -161);
+  const bmr = (p, w) => jeune(p) ? Math.max(mifflin(p, w), p.sex === 'h' ? 17.686 * refWeight(p, w) + 658.2 : 13.384 * refWeight(p, w) + 692.6) : mifflin(p, w);
   function cleanSports(a) {
     if (!Array.isArray(a)) return [];
     const seen = new Set();
@@ -114,12 +118,13 @@ const Calc = (() => {
   function validate(p, weight) {
     const e = {};
     const within = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
-    if (!within(p.age, 18, 90)) e.age = 'Entre un âge de 18 à 90 ans.';
+    if (!within(p.age, AGE_MIN, 90)) e.age = 'Entre un âge de 16 à 90 ans.';
     if (!within(p.height, 130, 220)) e.height = ['Entre une taille de {h1} à {h2}.', { h1: 130, h2: 220 }];
     if (!within(weight, 35, 300)) e.weight = ['Entre un poids de {w1} à {w2}.', { w1: 35, w2: 300 }];
     if (p.bf != null && !within(p.bf, 4, 60)) e.bf = 'Entre un pourcentage de 4 à 60, ou coche « Je ne sais pas ».';
     if (Object.keys(e).length) return e;
     if (stable(p)) return e;
+    if (jeune(p) && p.goal === 'perte') return { goal: 'Avant 18 ans, ton corps grandit encore : Dinokal ne propose pas de perte de poids.' };
     if (!within(p.target, 35, 300)) e.target = ['Entre un poids de {w1} à {w2}.', { w1: 35, w2: 300 }];
     else if (p.goal === 'perte' && p.target >= weight) e.target = 'Pour une perte, vise moins que ton poids actuel.';
     else if (p.goal === 'prise' && p.target <= weight) e.target = 'Pour une prise, vise plus que ton poids actuel.';
@@ -143,7 +148,7 @@ const Calc = (() => {
     // Poids de référence plafonné : évite des protéines démesurées en cas de surpoids important.
     // [protéines mini, protéines visées, lipides] en g/kg, puis part maximum des lipides dans les calories. On vise le deuxième chiffre tant que les protéines restent sous
     // 35 % des calories ; avec peu de calories, on descend au plus bas au premier, pour laisser de la place aux glucides.
-    const ref = refWeight(p, weight), [lo, hi, fk, fmax] = { perte: [2, 2.2, 1, 0.32], recomp: [2, 2.2, 1.1, 0.35], prise: [2.1, 2.1, 1.3, 0.35], forme: [1.6, 1.6, 1.2, 0.35] }[goalOf(p)];
+    const ref = refWeight(p, weight), [lo, hi, fk, fmax] = { perte: [2, 2.2, 1, 0.32], recomp: [2, 2.2, 1.1, 0.35], prise: [2.1, 2.1, 1.3, 0.35], forme: [1.6, 1.6, 1.2, 0.35] }[jeune(p) ? 'forme' : goalOf(p)];
     const prot = round(Math.max(ref * lo, Math.min(ref * hi, kcal * 0.35 / 4)), 5);
     const fat = round(Math.min(ref * fk, kcal * fmax / 9), 5);
     return { p: prot, f: fat, c: Math.max(0, round((kcal - prot * 4 - fat * 9) / 4, 5)) };
@@ -162,7 +167,8 @@ const Calc = (() => {
   function checkMacros(m, p, w, plan) {
     const v = [m.p, m.f, m.c]; if (!v.every(x => Number.isFinite(x) && x >= 0)) return { err: 'vide' };
     const [P, F, C] = v.map(Math.round), kcal = P * 4 + F * 9 + C * 4, ref = refWeight(p, w), near = x => round(x, 5), { tdee } = plan;
-    const min = Math.max(FLOOR[p.sex], Math.min(plan.kcal, round(tdee - Math.min(tdee * MAX_DEFICIT, MAX_DEFICIT_KCAL), 10)));
+    const min = jeune(p) ? round(tdee * 0.95, 10) // la marge des arrondis, pas un déficit
+      : Math.max(FLOOR[p.sex], Math.min(plan.kcal, round(tdee - Math.min(tdee * MAX_DEFICIT, MAX_DEFICIT_KCAL), 10)));
     const err = P > 600 || F > 500 || C > 1500 || kcal > 8000 ? 'trop' : kcal < min ? 'bas' : null;
     const warn = F < ref * 0.5 ? ['f', Math.ceil(ref * 0.5 / 5) * 5] : P < ref * 1.2 ? ['p', near(ref * 1.6)] : P > ref * 2.6 ? ['P', near(ref * 2.2)] : null;
     return { p: P, f: F, c: C, kcal, rate: (kcal - tdee) * 7 / KCAL_PER_KG, err, min, warn };
@@ -176,7 +182,7 @@ const Calc = (() => {
   function computePlan(p, weight) {
     const tdee = expend(p, weight), floor = FLOOR[p.sex];
     let kcal, rate = 0;
-    if (stable(p)) kcal = goalOf(p) === 'forme' || bmi(weight, p.height) < 20 ? tdee : tdee * 0.95;
+    if (stable(p) || jeune(p) && p.goal === 'perte') kcal = goalOf(p) === 'forme' || jeune(p) || bmi(weight, p.height) < 20 ? tdee : tdee * 0.95;
     else {
       rate = Math.min(p.pace, paceZones(p, weight).max) * (p.goal === 'perte' ? -1 : 1);
       kcal = tdee + rate * KCAL_PER_KG / 7;
@@ -198,7 +204,7 @@ const Calc = (() => {
     const swing = Math.min(400, pl.kcal * 0.2), train = trainDay(state, d);
     const want = train ? swing * (7 - n) / 7 : -swing * n / 7;
     // Jamais sous le plancher de calories, jamais des glucides négatifs
-    const low = Math.max(-pl.c, (FLOOR[state.profile?.sex] ?? 0) - pl.kcal) / 4;
+    const low = Math.max(-pl.c, (jeune(state.profile) ? Math.min(pl.kcal, pl.tdee * 0.9) : FLOOR[state.profile?.sex] ?? 0) - pl.kcal) / 4;
     const dc = Math.max(Math.ceil(low / 5) * 5, round(want / 4, 5));
     return { ...pl, kcal: pl.kcal + dc * 4, c: pl.c + dc, day: train ? 'train' : 'rest' };
   }
@@ -230,7 +236,8 @@ const Calc = (() => {
     const dev = trend - plan.rate;
     if (Math.abs(dev) < (weightOnly ? 0.3 : 0.2)) return { ...out, status: 'ok', weightOnly, trend };
     const step = weightOnly ? 100 : clamp(round(Math.abs(dev) * KCAL_PER_KG / 7 * 0.5, 50), 100, 200);
-    const next = Math.max(FLOOR[p.sex], plan.kcal - Math.sign(dev) * step);
+    const next = Math.max(jeune(p) ? Math.min(plan.kcal, round(expend(p, out.avg), 10)) : FLOOR[p.sex], plan.kcal - Math.sign(dev) * step);
+    if (jeune(p) && next <= plan.kcal && (stable(p) || next === plan.kcal)) return { ...out, status: 'ok', weightOnly, trend }; // prendre du poids en grandissant est normal
     if (next === plan.kcal) return { ...out, status: 'plancher', weightOnly, trend };
     return { ...out, status: 'ajuster', delta: next - plan.kcal, newKcal: next, weightOnly, trend };
   }
@@ -897,7 +904,8 @@ marmelade|confiture = 1 c. à soupe 20`;
      zinc pour 600 mg de phytates par jour ; vitamine A en équivalent rétinol, B9 en équivalent folates) ; sel : moins de 5 g, OMS. */
   const MICROS = ['fi', 'su', 'sa', 'ca', 'fe', 'mg', 'po', 'zn', 'va', 'vc', 'vd', 've', 'b9', 'b12'];
   const MICRO_MAX = { fi: 100, su: 100, sa: 100, ca: 8000, fe: 130, mg: 3000, po: 17000, zn: 100, va: 30000, vc: 2500, vd: 260, ve: 150, b9: 6000, b12: 100 }; // au-delà, pour 100 g : erreur de saisie
-  const microRef = p => { const h = p.sex === 'h'; return { fi: 25, sa: 5, ca: p.age < 25 ? 1000 : 950, fe: h || p.age > 50 ? 11 : 16, mg: h ? 350 : 300, po: 3500, zn: h ? 11.7 : 9.3, va: h ? 750 : 650, vc: h ? 110 : 95, vd: 15, ve: h ? 13 : 11, b9: 330, b12: 4 }; };
+  const microRef = p => { const h = p.sex === 'h'; if (jeune(p)) return { fi: 21, sa: 5, ca: 1150, fe: h ? 11 : 13, mg: h ? 300 : 250, po: 3500, zn: h ? 14.2 : 11.9, va: h ? 750 : 650, vc: h ? 100 : 90, vd: 15, ve: h ? 13 : 11, b9: 330, b12: 4 }; // 15 à 17 ans
+    return { fi: 25, sa: 5, ca: p.age < 25 ? 1000 : 950, fe: h || p.age > 50 ? 11 : 16, mg: h ? 350 : 300, po: 3500, zn: h ? 11.7 : 9.3, va: h ? 750 : 650, vc: h ? 110 : 95, vd: 15, ve: h ? 13 : 11, b9: 330, b12: 4 }; };
   const microKey = n => { let h = 2166136261; for (const ch of String(n)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   const microTable = (...txt) => { const m = new Map(); for (const t of txt) for (const l of String(t || '').split('\n')) { const i = l.indexOf(':'); if (i > 0) m.set(l.slice(0, i), l.slice(i + 1)); } return m; };
   /* Un aliment mangé -> { fi: [quantité, sûr], … } ; absent = inconnu. sûr = false : une partie des ingrédients de la recette est inconnue. */
@@ -1144,9 +1152,10 @@ marmelade|confiture = 1 c. à soupe 20`;
   function recal(state, t) {
     const R = realTdee(state, t), pl = state.plan, p = state.profile, w = avg7(state.entries, t) ?? lastWeight(state.entries, t);
     if (!R.ok || !w) return null;
-    let kcal = stable(p) ? (goalOf(p) === 'forme' || bmi(w, p.height) < 20 ? R.kcal : R.kcal * 0.95) : R.kcal + (pl.rate || 0) * KCAL_PER_KG / 7;
+    const besoin = jeune(p) ? Math.max(R.kcal, round(expend(p, w), 10)) : R.kcal; // avant 18 ans, des repas oubliés dans le suivi ne font jamais baisser le plan
+    let kcal = stable(p) ? (goalOf(p) === 'forme' || jeune(p) || bmi(w, p.height) < 20 ? besoin : besoin * 0.95) : besoin + (pl.rate || 0) * KCAL_PER_KG / 7;
     kcal = Math.max(FLOOR[p.sex], round(kcal, 10));
-    return { ...withKcal(pl, kcal, p, w), tdee: R.kcal };
+    return { ...withKcal(pl, kcal, p, w), tdee: besoin };
   }
   const volOf = e => daySessions(e).reduce((a, g) => a + g.x.filter(o => !o.m).reduce((b, o) => b + o.s.reduce((c, [r, k]) => c + r * k, 0), 0), 0);
   /* Mois par mois (les `n` derniers mois ayant des données, du plus récent au plus ancien). */
@@ -1370,7 +1379,7 @@ marmelade|confiture = 1 c. à soupe 20`;
     const p = raw.profile, t = raw.plan;
     if (!p || !t || !['perte', 'prise', 'recomp'].includes(p.goal) || !['h', 'f'].includes(p.sex)
       || !Object.hasOwn(ACTIVITY, p.activity) || !Object.hasOwn(GAIN_CAP, p.level)
-      || !num(p.age, 18, 90) || !num(p.height, 130, 220) || !isDate(raw.planDate)) return null;
+      || !num(p.age, AGE_MIN, 90) || !num(p.height, 130, 220) || !isDate(raw.planDate)) return null;
     if (p.goal !== 'recomp' && !num(p.target, 35, 300)) return null;
     if (!num(t.kcal, 1200, 10000) || !num(t.rate, -5, 5) || !['p', 'f', 'c', 'steps', 'tdee'].every(x => num(t[x], 0, 50000))) return null;
     const entries = {}, lim = { w: [35, 300], k: [0, 15000], p: [0, 1000], s: [0, 150000], t: [40, 200], c: [20, 70], h: [50, 200], z: [0, 16] };
@@ -1408,6 +1417,6 @@ marmelade|confiture = 1 c. à soupe 20`;
     };
   }
 
-  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUFS_JOUR, OEUF_PRIX, CHANCES, BOUTIQUE, PALIERS, flamme, noteJour, missions, oeufs, oeufsJour, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
+  return { LIMITES, jeune, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUFS_JOUR, OEUF_PRIX, CHANCES, BOUTIQUE, PALIERS, flamme, noteJour, missions, oeufs, oeufsJour, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
