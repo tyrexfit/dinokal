@@ -139,6 +139,15 @@ function aboPlan() {
     <p class="small">${tx('Premium recale ton plan chaque semaine pour garder le cap.')}</p><p class="small mut">${tx('Estimation au rythme que tu as choisi.')}</p></section>`;
 }
 const money = (v, cur, d) => { try { return v.toLocaleString(LOC(), { style: 'currency', currency: cur, ...(d === undefined ? {} : { minimumFractionDigits: d, maximumFractionDigits: d }) }); } catch { return ''; } };
+/* Un prix calculé (par mois, sur un an), écrit comme le magasin écrit les siens : « $44.99 » donne « $3.75 », « 34,99 € » donne « 2,92 € », même si l'appli est dans une autre langue.
+   On retrouve l'écriture en comparant le texte au vrai montant ; si ça ne colle pas, on garde l'écriture de la langue. */
+function prixComme(v, pr, d) {
+  const m = pr.priceString.match(/\d(?:[\d.,\s'’]*\d)?/)?.[0], n = m?.replace(/\D/g, ''), k = m?.match(/[.,](\d+)$/)?.[1].length || 0;
+  const dec = k && Math.abs(n / 10 ** k - pr.price) < 1e-6 ? k : 0; if (!m || Math.abs(n / 10 ** dec - pr.price) > 1e-6) return money(v, pr.currencyCode, d);
+  const sep = dec ? m.at(-dec - 1) : '', loc = (12345).toLocaleString(LOC()).replace(/\d/g, ''), mille = m.slice(0, dec ? -dec - 1 : undefined).match(/\D/)?.[0] || (sep === '.' ? ',' : loc && loc !== sep ? loc : '\u00a0');
+  const [e, f] = v.toFixed(d ?? dec).split('.');
+  return pr.priceString.replace(m, () => e.replace(/\B(?=(\d{3})+$)/g, mille) + (f ? sep + f : ''));
+}
 function aboView() {
   dinoStop();
   const list = aboListe(), store = STORE(), choix = list?.length > 2;
@@ -146,7 +155,7 @@ function aboView() {
   const prix = (p, v = p.product.priceString) => tx({ LIFETIME: '{p} une seule fois', MONTHLY: '{p} par mois' }[kind(p)] || '{p} par an', { p: v });
   const auMilieu = p => { const s = prix(p, '{p}'); return (s[0] === '{' ? s : s[0].toLocaleLowerCase(LOC()) + s.slice(1)).replace('{p}', () => p.product.priceString); }; // au milieu d'une phrase (en turc, « Yılda … » perd sa majuscule)
   const prod = k => list.find(x => kind(x) === k)?.product;
-  const plan = p => { const k = kind(p), pr = p.product, e = essai(pr), par = v => money(v, pr.currencyCode), autre = prod({ ANNUAL: 'MONTHLY', MONTHLY: 'ANNUAL' }[k]), meme = autre?.currencyCode === pr.currencyCode;
+  const plan = p => { const k = kind(p), pr = p.product, e = essai(pr), par = v => prixComme(v, pr), autre = prod({ ANNUAL: 'MONTHLY', MONTHLY: 'ANNUAL' }[k]), meme = autre?.currencyCode === pr.currencyCode;
     const eco = k === 'ANNUAL' && meme ? Math.floor((1 - pr.price / (autre.price * 12)) * 100) : 0;
     const sous = { ANNUAL: () => tx('soit {p} par mois, payé en une fois', { p: par(pr.price / 12) }), MONTHLY: () => meme ? tx('soit {p} sur un an', { p: par(pr.price * 12) }) : '', DUO: () => tx('Deux comptes, soit {p} par personne', { p: par(pr.price / 2) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
     const mot = { ANNUAL: e ? tx('{n} jours gratuits', { n: e }) : choix ? tx('Conseillé') : tx('Le meilleur prix'), DUO: tx('À deux'), LIFETIME: tx('À vie') }[k];
@@ -164,7 +173,7 @@ function aboView() {
       : `<div class="aplans">${list.map(plan).join('')}</div>${quoi === 'DUO' ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Tu choisis la personne parmi tes amis Dinokal. Chacun garde son suivi pour lui.')}</p>` : ''}`}
     ${abonne ? '' : raisons + aboPlan() + cmp}
     ${list?.length ? `<div class="achat"><button class="btn" id="abuy" ${aboBusy ? 'disabled' : ''}>${abonne ? tx('Passer au Duo') : quoi === 'LIFETIME' ? tx('Acheter') : e ? tx('Essayer {n} jours gratuits', { n: e }) : tx('S’abonner')}</button>
-          <p>${e ? tx('{z} aujourd’hui, puis {p} après {n} jours', { z: `<b>${money(0, pick.product.currencyCode, 0)}</b>`, p: `<b>${auMilieu(pick)}</b>`, n: e })
+          <p>${e ? tx('{z} aujourd’hui, puis {p} après {n} jours', { z: `<b>${prixComme(0, pick.product, 0)}</b>`, p: `<b>${auMilieu(pick)}</b>`, n: e })
             : !abonne && quoi === 'MONTHLY' ? tx('{p}, sans engagement', { p: `<b>${prix(pick)}</b>` }) : !abonne && quoi === 'ANNUAL' ? tx('{p}, payé en une fois', { p: `<b>${prix(pick)}</b>` }) : `<b>${prix(pick)}</b>`}</p>${later}</div>` : later}
     <p class="mut small" style="margin-top:14px">${quoi === 'LIFETIME' ? tx('Un seul paiement, rien à renouveler. « À vie » veut dire tant que Dinokal existe.') : `${abonne ? tx('Ton abonnement actuel est remplacé, et {s} tient compte de ce que tu as déjà payé.', { s: store }) + ' ' : ''}${tx('L’abonnement se renouvelle tout seul. Tu peux l’arrêter quand tu veux dans les réglages de ton compte {s}, au plus tard 24 h avant la fin de la période en cours.', { s: store })}`}</p>
     <div class="row" style="justify-content:center;flex-wrap:wrap;gap:4px 14px;margin-top:8px"><button class="link" id="arest">${tx('Restaurer mes achats')}</button><button class="link" data-url="cgu">${tx('Conditions d’utilisation')}</button><button class="link" data-url="vie">${tx('Confidentialité')}</button></div>`;
