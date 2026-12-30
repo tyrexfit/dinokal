@@ -10,8 +10,8 @@ document.documentElement.classList.toggle('nuit', !!V.nuit);
 for (const k in V) if (k !== 'nuit') document.documentElement.style.setProperty('--' + k, V[k]);
 
 const NUIT = '#16092B', CREME = '#FFFAF0';
-/* les 9 raretés : leur nom et leurs couleurs viennent de l'appli (RARETES) ; sur = une chance sur combien, à chaque œuf (null : le reste, un peu plus d'une sur deux). Ces chances sont écrites à la boutique, avant d'acheter un œuf (boutique.js), et nulle part ailleurs. */
-const NIVEAUX = [{ sur: null }, { sur: 4 }, { sur: 8 }, { sur: 18 }, { sur: 40 }, { sur: 100 }, { sur: 250 }, { sur: 1000, secret: 1 }, { sur: 6000, secret: 1 }].map((N, n) => ({ ...N, ...(pont ? pont.raretes[n] : {}) }));
+/* les 9 raretés : leur nom, leurs couleurs et leurs chances viennent de l'appli (RARETES, Calc.CHANCES) ; sur = une chance sur combien, à chaque œuf. Ces chances sont écrites avant d'acheter un œuf avec ses os (boutique.js), et sur l'écran Premium. */
+const NIVEAUX = Array.from({ length: 9 }, (_, n) => ({ secret: n > 6, ...(pont ? { ...pont.raretes[n], sur: pont.chances[n] } : {}) }));
 const ENSEIGNE = pont ? pont.enseigne : {}; // la carte de ce qui ne se trouve qu'à la boutique : même forme, sa couleur à elle
 /* la liste et les raretés sont dans Calc.OEUFS, le reste dans Calc.BOUTIQUE ; ici, le fond de chaque carte [fond, rond] */
 const F = { or: ['#FFC632', '#FFDD7D'], violet: ['#7A4FD0', '#9A74E6'], eau: ['#25B4C2', '#5FD3DD'], rose: ['#FF9DBC', '#FFC3D6'], bleu: ['#3B86E8', '#6CA8F5'], abricot: ['#FF8A4C', '#FFAE80'], rouge: ['#EE5A4F', '#FF8074'], nuit: ['#2A1A6E', '#3F2A9E'], creme: ['#FFF3DC', '#FFD9E8'], feu: ['#FFC23C', '#FFD87A'], acide: ['#C4F04A', '#DDFB83'] };

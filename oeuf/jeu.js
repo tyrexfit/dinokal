@@ -230,8 +230,8 @@ if (pont) {
     else { const q = e.ciel; if (q) va(.2, k => { q.k = 1 - k; }).then(() => { e.ciel = null; }); Fx.teinte(V.bg, .28); if (la) { const e0 = rex.e, { sx, sy } = la, e1 = TAILLER(); va(.5, k => { rex.e = lerp(e0, e1, k); la.sx = lerp(sx, 195 + rex.dx * e1, k); la.sy = lerp(sy, SOLR(), k); la.o = lerp(1, .8, k); }, doux).then(() => { if (rex.vue == la) rex.vue = null; }); await attends(.16); distribue(); } }
     /* sinon, la même carte remonte se ranger en haut */
     if (!la) { if (c.vie) c.montre(false); c.libre = 0; const { x, y, rz, e: e0 } = c; c.z = 6; va(.42, k => { c.x = lerp(x, 195, k); c.y = lerp(y, Y, k); c.e = lerp(e0, E, k); c.rz = lerp(rz, RZ, k); }, doux); Son.joue('carte', .5); }
-    const gain = main.double || 0, { dispo, dans, os } = pont.compte();
-    $('aide').innerHTML = [propre(gain ? tx('Tu l’avais déjà. Il se change en os.') : tx('C’est rangé dans ta collection. Tu le mets quand tu veux.')), gain ? `<b>${propre(tx('Tu as maintenant {n}.', { n: pont.osDit(os) }))}</b>` : '', dispo ? '' : propre(txn(dans, 'Prochain œuf dans {n} jour noté.', 'Prochain œuf dans {n} jours notés.'))].filter(Boolean).join('<br>');
+    const gain = main.double || 0, { dispo, os } = pont.compte();
+    $('aide').innerHTML = [propre(gain ? tx('Tu l’avais déjà. Il se change en os.') : tx('C’est rangé dans ta collection. Tu le mets quand tu veux.')), gain ? `<b>${propre(tx('Tu as maintenant {n}.', { n: pont.osDit(os) }))}</b>` : '', dispo ? '' : propre(pont.prochain())].filter(Boolean).join('<br>');
     /* il tombe, avec la tenue qu'il avait */
     if (la) { await attends(.55); await reprend(); } else { dino = pont.dino(); await attends(.14); rex.vu = 1; await va(.3, k => { rex.y = H * (1 - k); }, k => k * k); rex.y = 0; Son.pose('rex'); coupCam(.3); rex.mode = 'saut'; const j = ++saute; seTient(j); } if (gain) await enOs(c, gain); etat = 'fini'; montre(); for (const i of ['encore', 'voir', 'aide']) va(.25, k => { $(i).style.opacity = k; });
   }

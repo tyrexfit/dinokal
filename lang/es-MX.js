@@ -1,5 +1,6 @@
 // Español de México: solo lo que se dice distinto que en España (celular, correo, porción, 10,000…). Lo demás sigue lang/es.js. Clave = texto en francés.
 (self.I18N ||= {})['es-MX'] = {
+  "Tes œufs du jour sont tous gagnés. À demain !": "Ya ganaste todos los huevos de hoy. ¡Hasta mañana!",
   "Stop": "Detener",
  "Séances": "Ejercicio",
  "Ajouter": "Agregar",
@@ -449,8 +450,6 @@
  "Faire ta séance": "Hacer tu entrenamiento",
  "{n} repas noté": "{n} comida anotada",
  "{n} repas notés": "{n} comidas anotadas",
- "Prochain œuf dans {n} jour noté.": "Próximo huevo tras {n} día anotado.",
- "Prochain œuf dans {n} jours notés.": "Próximo huevo tras {n} días anotados.",
  "Citron vert": "Verde limón",
  "Pêche": "Durazno",
  "Bordeaux": "Vino",

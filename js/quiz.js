@@ -84,6 +84,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !st
 function quiz() {
   if (!state) brouillonGarde();
   if (!state && !step && !draft.vu) return accueil();
+  if (!state && step && ABO && !aboOffre?.length) aboLoad(); // les prix, pour l'offre de la fin
   const edit = !!state, forme = draft.goal === 'forme', recomp = forme || draft.goal === 'recomp'; // recomp : sans poids visé ni rythme
   const seq = recomp ? ['goal', 'toi', 'sport', 'plan'] : ['goal', 'toi', 'sport', 'cible', 'plan'];
   if (!draft.sports) { draft.daily ||= ACT_DAILY[draft.activity]; draft.sports = []; draft.mlevel = edit ? draft.level : undefined; } // anciens profils
@@ -203,7 +204,11 @@ function quiz() {
     if (!save()) { state = old; return; }
     navigator.storage?.persist?.();
     draft = null; step = 0; tab = repas ? 'repas' : 'jour'; day = today(); brouillonGarde();
-    if (!old) { mesure('plan'); if (repas) mesure('repas'); if (invite()) { tab = 'profil'; pview = null; fview = true; } } // invité par un ami : le défi tout de suite. Le compte n'est pas demandé ici : il est proposé après 3 jours notés (saveCard), ou quand il sert
+    if (!old) {
+      mesure('plan'); if (repas) mesure('repas');
+      if (invite()) { tab = 'profil'; pview = null; fview = true; } // invité par un ami : le défi tout de suite. Le compte n'est pas demandé ici : il est proposé après 3 jours notés (saveCard), ou quand il sert
+      else if (aboDepart()) return; // le plan est prêt : l'offre Premium, une seule fois (abo.js)
+    }
     render(); if (repas && !fview) toast(tx('Ton repas est noté, avec tes objectifs en face.'), 3500);
   };
 }

@@ -15,7 +15,7 @@ const LEGAL = { // obligatoires sur l'écran d'abonnement (Apple 3.1.2). Pages l
 const ABO = NATIF && !!RC_KEYS[OS];
 let abonne = null, duoPaye = false; // ce que la personne paie elle-même : son droit Premium chez RevenueCat, et si c'est un Duo
 let abo = false, aboOffre = null, aboPick = 'ANNUAL', aboBusy = false, aboFirst = false, aboT0 = 0, essaiOk = {}, rcUser;
-const ABO_ASK = 'palier.aboask', ESSAI_ID = 52; // offre montrée une fois, après une réussite ; id du rappel de fin d'essai : jamais un de IDS (js/natif.js), que rappelPlan efface à chaque passage
+const ABO_ASK = 'palier.aboask', ABO_DEPART = 'palier.abodepart', ESSAI_ID = 52; // offre montrée une fois après une réussite, et une fois à la fin du questionnaire ; id du rappel de fin d'essai : jamais un de IDS (js/natif.js), que rappelPlan efface à chaque passage
 const STORE = () => OS === 'ios' ? 'Apple' : 'Google Play';
 if (ABO) premium = localStorage.getItem(PREM) === '1'; // dernier état connu, en attendant RevenueCat (marche hors ligne)
 
@@ -35,7 +35,7 @@ function premiumMaj() {
   localStorage.setItem(PREM, on ? '1' : '0');
   if (on === premium) return;
   premium = on;
-  if (state) { pushStats().catch(() => {}); render(false); } // la couronne et le look suivent chez les amis
+  if (state) { if (on) save(); pushStats().catch(() => {}); render(false); } // les œufs du jour doublent tout de suite ; la couronne et le look suivent chez les amis
 }
 async function aboRefresh() { // au lancement et à chaque retour dans l'appli
   if (!ABO) return;
@@ -45,6 +45,7 @@ async function aboRefresh() { // au lancement et à chaque retour dans l'appli
     const r = uid ? await nat('Purchases', 'logIn', { appUserID: uid }) : await nat('Purchases', 'logOut').catch(() => null);
     rcUser = uid; if (r?.customerInfo) { aboSet(r.customerInfo); return offresMaj(true); }
   }
+  nat('Purchases', 'getStorefront').then(r => localStorage.setItem(MAGASIN, r?.countryCode || '')).catch(() => {}); // le pays du compte Apple ou Google : les œufs de Premium (js/oeufs.js)
   aboSet((await nat('Purchases', 'getCustomerInfo')).customerInfo);
   offresMaj().catch(() => {});
 }
@@ -71,22 +72,27 @@ function essai(pr) {
 }
 
 /* ---------- Écran d'abonnement ---------- */
-function aboOpen(first) { if (!ABO) return; abo = true; aboFirst = first === true; aboT0 = Date.now(); mesure('premium'); aboPick = abonne ? 'DUO' : 'ANNUAL'; render(); aboLoad(); } // les prix déjà connus s'affichent tout de suite, puis se rafraîchissent
-/* Présenté de lui-même une seule fois, après une vraie réussite : un premier repas reconnu par l'IA, ou 3 jours notés.
-   Le « Plus tard » est bien visible, et l'écran ne revient jamais tout seul. */
+function aboOpen(first) { if (!ABO) return; abo = true; aboFirst = first === true || first === 'plan' ? first : false; aboT0 = Date.now(); mesure('premium'); aboPick = abonne ? 'DUO' : 'ANNUAL'; render(); aboLoad(); } // les prix déjà connus s'affichent tout de suite, puis se rafraîchissent
+/* Présenté de lui-même deux fois au plus, avec un « Plus tard » bien visible, puis plus jamais :
+   à la fin du questionnaire, quand le plan est prêt (aboDepart) ; et un autre jour, après une vraie réussite : un premier repas reconnu par l'IA, ou 3 jours notés (aboOffer). */
 const IAFAIT = 'palier.iafait'; // un repas reconnu par l'IA a été ajouté
 const aboMoment = () => localStorage.getItem(IAFAIT) ? 'ia' : Calc.joursNotes(state) >= 3 ? 'jours' : '';
 const aboMot = () => aboMoment() === 'ia' ? tx('Ton repas est noté en quelques secondes. Avec Premium, continue avec l’IA, et ton plan est recalé chaque semaine.')
   : txn(Calc.joursNotes(state), '{n} jour noté, bravo ! Premium s’en sert pour recaler ton plan chaque semaine.', '{n} jours notés, bravo ! Premium s’en sert pour recaler ton plan chaque semaine.');
+/* Les prix sont demandés pendant le questionnaire (quiz.js). S'ils ne sont pas arrivés, on n'accueille personne avec un écran vide : il reste la deuxième fois. */
+function aboDepart() {
+  if (!ABO || premium || mineur || localStorage.getItem(ABO_DEPART) || !aboListe()?.length) return false;
+  localStorage.setItem(ABO_DEPART, today()); aboOpen('plan'); return true;
+}
 function aboOffer() {
-  if (!ABO || premium || localStorage.getItem(ABO_ASK) || !aboMoment()) return false;
+  if (!ABO || premium || localStorage.getItem(ABO_ASK) || localStorage.getItem(ABO_DEPART) === today() || !aboMoment()) return false;
   localStorage.setItem(ABO_ASK, '1'); aboOpen(true); return true;
 }
 /* D'abord ce que tout le monde a, puis ce que Premium ajoute. */
-const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Fibres et vitamines', '✓', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Analyse des repas par l’IA', '10 offertes', '✓'],
+const CMP = [['Poids, repas, séances et pas', '✓', '✓'], ['Fibres et vitamines', '✓', '✓'], ['Bilan de la semaine', '✓', '✓'], ['Analyse des repas par l’IA', '10 offertes', '✓'], ['Œufs de Rex par jour', '3', '6'],
   ['Plan recalé chaque semaine', '–', '✓'], ['Macros au gramme près', '–', '✓'], ['Programmes tout prêts', '–', '✓'], ['Stats et records', '–', '✓'], ['Plus de tenues pour Rex', '–', '✓'], ['Export en tableur', '–', '✓']];
-/* Les quatre raisons, dites comme un résultat et pas comme une fonction ; le tableau complet est plus bas. [icône, couleur, titre] */
-const AVANT = [['photo', 'lilas', 'Ton repas noté en une photo'], ['courbe', 'jaune', 'Un plan qui s’adapte à ton corps, chaque semaine'], ['seances', 'vif', 'Des séances déjà prêtes, à la salle ou à la maison'], ['barres', 'btn', 'Tes progrès et tes records, mois par mois']];
+/* Les raisons, dites comme un résultat et pas comme une fonction ; le tableau complet est plus bas. [icône, couleur, titre] */
+const AVANT = [['photo', 'lilas', 'Ton repas noté en une photo'], ['courbe', 'jaune', 'Un plan qui s’adapte à ton corps, chaque semaine'], ['seances', 'vif', 'Des séances déjà prêtes, à la salle ou à la maison'], ['barres', 'btn', 'Tes progrès et tes records, mois par mois'], ['oeuf', 'jaune', '6 œufs de Rex par jour, au lieu de 3']];
 /* La démonstration, à côté de Rex : l'appareil photo regarde l'assiette, puis les calories tombent. C'est un dessin, mais les chiffres sont ceux de la table
    (150 g de poulet grillé, 150 g de riz cuit, 100 g de brocoli). Sans animation, on voit directement le résultat. */
 const ASSIETTE = [[212, 30, 46], [233, 132, 50], [30, 38, 106]];
@@ -151,23 +157,25 @@ function prixComme(v, pr, d) {
 function aboView() {
   dinoStop();
   const list = aboListe(), store = STORE(), choix = list?.length > 2;
-  // Règle d'Apple et de Google : le montant vraiment payé reste le prix le plus gros. Le prix par mois et l'économie viennent dessous, en plus petit.
+  // Toutes les cartes sur le même modèle : d'abord le prix par mois, de la même taille partout, puis le total.
+  // À l'année, le total est ce qui est payé pour de vrai : son montant reste écrit plus gros que le prix par mois (règle d'Apple et de Google).
   const prix = (p, v = p.product.priceString) => tx({ LIFETIME: '{p} une seule fois', MONTHLY: '{p} par mois' }[kind(p)] || '{p} par an', { p: v });
   const auMilieu = p => { const s = prix(p, '{p}'); return (s[0] === '{' ? s : s[0].toLocaleLowerCase(LOC()) + s.slice(1)).replace('{p}', () => p.product.priceString); }; // au milieu d'une phrase (en turc, « Yılda … » perd sa majuscule)
   const prod = k => list.find(x => kind(x) === k)?.product;
   const plan = p => { const k = kind(p), pr = p.product, e = essai(pr), par = v => prixComme(v, pr), autre = prod({ ANNUAL: 'MONTHLY', MONTHLY: 'ANNUAL' }[k]), meme = autre?.currencyCode === pr.currencyCode;
-    const eco = k === 'ANNUAL' && meme ? Math.floor((1 - pr.price / (autre.price * 12)) * 100) : 0;
-    const sous = { ANNUAL: () => tx('soit {p} par mois, payé en une fois', { p: par(pr.price / 12) }), MONTHLY: () => meme ? tx('soit {p} sur un an', { p: par(pr.price * 12) }) : '', DUO: () => tx('Deux comptes, soit {p} par personne', { p: par(pr.price / 2) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
+    const eco = k === 'ANNUAL' && meme ? Math.floor((1 - pr.price / (autre.price * 12)) * 100) : 0, an = k === 'ANNUAL' || k === 'DUO', gros = `<b>${pr.priceString}</b>`;
+    const haut = k === 'LIFETIME' ? prix(p, gros) : tx('{p} par mois', { p: an ? `<b>${par(pr.price / 12)}</b>` : gros }), total = an ? tx('{p}, payé en une fois', { p: prix(p, gros) }) : '';
+    const sous = { MONTHLY: () => meme ? tx('soit {p} sur un an', { p: par(pr.price * 12) }) : '', DUO: () => tx('Deux comptes, soit {p} par personne', { p: par(pr.price / 2) }), LIFETIME: () => txn(infos.reste, 'Il reste {n} place sur {m}', 'Il reste {n} places sur {m}', { m: infos.max }) }[k]?.();
     const mot = { ANNUAL: e ? tx('{n} jours gratuits', { n: e }) : choix ? tx('Conseillé') : tx('Le meilleur prix'), DUO: tx('À deux'), LIFETIME: tx('À vie') }[k];
-    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><i class="arond" aria-hidden="true"></i><span><span class="aprix">${prix(p, `<b>${pr.priceString}</b>`)}${eco > 4 ? ` <em>${(-eco / 100).toLocaleString(LOC(), { style: 'percent' }).replace('-', '−')}</em>` : ''}</span>${sous ? ` <small${k === 'ANNUAL' ? ' class="amois"' : ''}>${sous}</small>` : ''}</span>${mot && !abonne ? ` <i class="pbadge">${mot}</i>` : ''}</button>`; };
+    return `<button type="button" class="card aplan" data-pk="${k}" aria-pressed="${pick === p}"><i class="arond" aria-hidden="true"></i><span><span class="aprix">${haut}${eco > 4 ? ` <em>${(-eco / 100).toLocaleString(LOC(), { style: 'percent' }).replace('-', '−')}</em>` : ''}</span>${total ? ` <span class="atot">${total}</span>` : ''}${sous ? ` <small>${sous}</small>` : ''}</span>${mot && !abonne ? ` <i class="pbadge">${mot}</i>` : ''}</button>`; };
   const pick = list?.find(p => kind(p) === aboPick) || list?.[0], quoi = pick && kind(pick), e = abonne ? 0 : essai(pick?.product);
   const later = aboFirst ? `<button type="button" class="link" id="alater">${tx('Plus tard')}</button>` : '';
-  const cmp = `<div class="card acmpc"><table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>${CROWN}<br>Premium</th></tr></thead><tbody>${CMP.map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table></div>`;
+  const cmp = `<div class="card acmpc"><table class="acmp"><thead><tr><th></th><th>${tx('Gratuit')}</th><th>${CROWN}<br>Premium</th></tr></thead><tbody>${CMP.filter(l => l[1] !== '3' || oeufPlus()).map(([t, a, b]) => `<tr><td>${tx(t)}</td><td>${a.length > 1 ? tx(a) : a}</td><td>${b.length > 1 ? tx(b) : b}</td></tr>`).join('')}</tbody></table></div>`;
   const retour = `<button id="fb" aria-label="${tx('Retour')}">‹</button>`;
-  const raisons = `<ul class="card araisons">${AVANT.map(([i, c, t]) => `<li><i style="background:var(--${c})">${ico(i)}</i><span><b>${tx(t)}</b></span></li>`).join('')}</ul>`;
+  const raisons = `<ul class="card araisons">${AVANT.filter(l => l[0] !== 'oeuf' || oeufPlus()).map(([i, c, t]) => `<li><i style="background:var(--${c})">${i === 'oeuf' ? OEUF_ICO : ico(i)}</i><span><b>${tx(t)}</b>${i === 'oeuf' ? `<button type="button" class="link" id="achan">${tx('Voir les chances')}</button>` : ''}</span></li>`).join('')}</ul>`;
   view.innerHTML = `${abonne ? `<div class="row day" style="margin-bottom:4px">${retour}</div><div class="aboh">${duoArt()}<h1>${tx('Passe au Duo')}</h1></div><p style="text-align:center;margin:4px 0 10px">${tx('Premium pour toi et pour la personne de ton choix, avec un seul abonnement.')}</p>`
       : `<header class="ahero" style="--t:${(aboT0 - Date.now()) / 1000}s">${retour}<div class="ademo">${dinoSvg(dinoOf({ ...state?.dino, h: 'couronne' }), { xmas: false, cls: 'mini' })}${assiette()}</div>
-      <h1 lang="en">Dinokal <em>Premium</em></h1><p>${aboFirst ? aboMot() : `${aboCap() ? `<b>${tx('Cap sur {w} !', { w: wt(state.profile.target).replace(/[.,]0(?=\D|$)/, '') })}</b> ` : ''}${tx('Prends ton repas en photo, Rex le note.')}`}</p></header>`}
+      <h1 lang="en">Dinokal <em>Premium</em></h1><p>${aboFirst === 'plan' ? `<b>${tx('Ton plan est prêt !')}</b> ${tx('Prends ton repas en photo, Rex le note.')}` : aboFirst ? aboMot() : `${aboCap() ? `<b>${tx('Cap sur {w} !', { w: wt(state.profile.target).replace(/[.,]0(?=\D|$)/, '') })}</b> ` : ''}${tx('Prends ton repas en photo, Rex le note.')}`}</p></header>`}
     ${list === null ? `<p class="mut" style="text-align:center;margin:24px 0">${tx('Chargement…')}</p>`
       : !list.length ? `<p class="mut" style="margin:16px 0">${tx('Les offres ne se chargent pas. Vérifie ta connexion et réessaie.')}</p><button class="btn ghost" id="aretry">${tx('Réessayer')}</button>`
       : `<div class="aplans">${list.map(plan).join('')}</div>${quoi === 'DUO' ? `<p class="small" style="margin-top:10px;text-align:center">${tx('Tu choisis la personne parmi tes amis Dinokal. Chacun garde son suivi pour lui.')}</p>` : ''}`}
@@ -181,6 +189,7 @@ function aboView() {
   if ($('#alater')) $('#alater').onclick = $('#fb').onclick;
   view.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { aboPick = b.dataset.pk; aboView(); });
   view.querySelectorAll('[data-url]').forEach(b => b.onclick = () => window.open(LEGAL[b.dataset.url], '_blank'));
+  if ($('#achan')) $('#achan').onclick = oeufChances;
   if ($('#aretry')) $('#aretry').onclick = () => { aboOffre = null; aboView(); aboLoad(); };
   if ($('#abuy')) $('#abuy').onclick = () => aboBuy(pick);
   $('#arest').onclick = aboRestore;

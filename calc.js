@@ -1011,7 +1011,7 @@ marmelade|confiture = 1 c. à soupe 20`;
       ...(a.dino || b.dino ? { dino: a.dino || b.dino } : {}),
       ...(a.tdays || b.tdays ? { tdays: a.tdays || b.tdays } : {}),
       ...(a.acquis || b.acquis ? { acquis: [...a.acquis || [], ...b.acquis || []] } : {}), // un trophée gagné sur un des deux téléphones reste gagné
-      ...(a.oeufs || b.oeufs ? { oeufs: (([x, y]) => Object.fromEntries(['o', 'q', 'b', 'a', 'd'].map(k => [k, Math.max(x?.[k] || 0, y?.[k] || 0)])))([a.oeufs, b.oeufs].map(cleanOeufs)) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
+      ...(a.oeufs || b.oeufs ? { oeufs: oeufsReunis(a, b) } : {}), // rien de perdu, et jamais deux fois les mêmes œufs
       ...(a.flamme || b.flamme ? { flamme: Math.max(a.flamme || 0, b.flamme || 0) } : {}),
       ...(a.eus || b.eus ? { eus: [...a.eus || [], ...b.eus || []] } : {}),
       defis: uniq([...a.defis || [], ...b.defis || []], x => x.wk, 200),
@@ -1298,10 +1298,11 @@ marmelade|confiture = 1 c. à soupe 20`;
   const DINO_FREE = { c: ['vert', 'bleu', 'orange'], h: ['', 'bandeau', 'casquette'], y: [''], k: [''], m: ['haltere', '', 'eau', 'pomme'], p: [''] };
   const DINO_DEF = { c: 'vert', h: '', y: '', k: '', m: '', p: '' }; // Rex tout simple : chacun l'habille ensuite
   /* ---------- Les œufs ----------
-     Un œuf de bienvenue, puis un tous les 3 jours notés, et un à chaque palier de la flamme. Un double se change en os, et les os se dépensent à la boutique : un œuf de plus, ou ce qui ne se trouve que là.
-     Rien de tout ça ne se vend : ni les œufs ni les os ne s'achètent avec de l'argent, Premium n'en donne pas, et le poids n'y change rien.
+     Un œuf de bienvenue, puis un par mission du jour faite, trois par jour au plus (deux fois plus avec Premium), et un à chaque palier de la flamme. Un double se change en os, et les os se dépensent à la boutique : un œuf de plus, ou ce qui ne se trouve que là.
+     Ni les œufs ni les os ne se vendent à l'unité. C'est noter qui donne un œuf : le poids lu sur la balance et ce qu'on a mangé n'y changent rien.
      OEUFS : ce qu'on peut y trouver, par rareté (0 Caillou, 1 Squelette, 2 Ambre, 3 Fossile, 4 Cristal, 5 Volcan, 6 Météorite, 7 Big Bang, 8 Extinction). Les skins (p) ne se trouvent que là. BOUTIQUE : le reste, avec son prix en os.
-     state.oeufs = { o : œufs ouverts, q : os gagnés, d : os dépensés, a : œufs achetés, b : jours déjà notés qui ne comptent pas } ; state.eus = ce qu'on a trouvé ou acheté, « p:tigre ». */
+     state.oeufs = { o : œufs ouverts, q : os gagnés, d : os dépensés, a : œufs achetés avec des os, g : œufs gagnés par les missions, jour par jour, b : jours notés qui ne comptent plus } ; state.eus = ce qu'on a trouvé ou acheté, « p:tigre ».
+     Avant les missions (v58), un œuf venait tous les 3 jours notés : tant que g manque, c'est encore cette règle ; au premier œuf de mission, ceux-là passent dans a et leurs jours dans b (oeufsJour). */
   const OEUFS = [
     ['c:violet', 'c:rose', 'c:rouge', 'c:jaune', 'c:turquoise', 'c:chocolat', 'h:envers', 'h:fete', 'y:rondes', 'k:echarpe', 'k:noeud', 'k:cravate', 'm:fleur', 'm:crayon'],
     ['c:gris', 'c:neige', 'h:couronne', 'h:casque', 'y:soleil', 'y:coeur', 'k:medaille', 'k:ceinture', 'm:glace'],
@@ -1309,25 +1310,51 @@ marmelade|confiture = 1 c. à soupe 20`;
     ['c:nuit', 'p:ocean', 'p:glace', 'p:couchant', 'p:papa', 'p:arcenciel', 'p:tricot'],
     ['k:diamants', 'p:amethyste', 'p:disco', 'p:vitrail', 'p:origami', 'p:aquarium'],
     ['k:ailesdragon', 'p:dragon', 'p:lave', 'p:eruption'], ['p:robot', 'p:meteorite', 'p:pixel', 'p:alien'], ['p:univers', 'p:trouNoir', 'p:soleil', 'p:lune'], ['p:ultime', 'p:momie']
-  ], OEUF_JOURS = 3, OEUF_PRIX = 30, dansOeuf = OEUFS.flat();
+  ], OEUFS_JOUR = 3, OEUF_PRIX = 30, dansOeuf = OEUFS.flat();
+  /* Une chance sur combien, à chaque œuf et par rareté (0 : tout le reste, un peu plus d'une sur deux). Elles sont écrites à la boutique, et sur l'écran Premium puisqu'il donne plus d'œufs (règles d'Apple et de Google). */
+  const CHANCES = [0, 4, 8, 18, 40, 100, 250, 1000, 6000]; CHANCES[0] = 1 / (1 - CHANCES.reduce((a, n) => a + (n ? 1 / n : 0), 0));
   const BOUTIQUE = { 'y:pirate': 25, 'c:citron': 40, 'h:haut': 40, 'k:bouee': 60, 'c:lavande': 60, 'k:baudruche': 80, 'c:peche': 80, 'y:masque': 100, 'c:bordeaux': 120, 'm:baguette': 150, 'k:ailes': 250, 'c:massif': 400 };
   const aSoi = x => dansOeuf.includes(x) || Object.hasOwn(BOUTIQUE, x);
   const cleanOeufs = x => {
     const ent = v => Number.isInteger(v) && v >= 0 && v <= 1e7; if (!x || !ent(x.o) || !ent(x.q) || !ent(x.b)) return null;
     const a = ent(x.a) ? x.a : Math.floor(x.q / 20), d = ent(x.d) ? x.d : a * 20; // avant la boutique, 20 coquilles donnaient un œuf : ceux-là restent donnés, le reste devient des os
-    return { o: x.o, q: x.q, b: x.b, a, d };
+    const g = x.g && typeof x.g === 'object' && Object.fromEntries(Object.entries(x.g).filter(([j, n]) => isDate(j) && ent(n) && n > 0 && n <= 2 * OEUFS_JOUR));
+    return { o: x.o, q: x.q, b: x.b, a, d, ...(g ? { g } : {}) };
   };
-  /* dispo : œufs à ouvrir ; dans : jours à noter avant le prochain ; os : ce qu'on peut dépenser ; n : ce qu'on a trouvé dans les œufs, sur « sur ». */
+  /* Les missions d'un jour, et si elles sont faites. Un jour de repos ne demande pas de séance, mais une séance faite compte. */
+  function missions(state, d) {
+    const e = state.entries[d] || {}, pas = dayPlan(state, d).steps, seance = daySessions(e).length > 0;
+    return [['poids', e.w !== undefined], ['repas', e.f?.length > 0 || e.k > 0], ...(seance || trainDay(state, d) ? [['seance', seance]] : []), ...(pas ? [['pas', e.s >= pas]] : [])].map(([id, ok]) => ({ id, ok }));
+  }
+  /* Ce qui est gardé, avec la règle d'avant si aucune mission n'a encore donné d'œuf. Suivi commencé avant les œufs : trois au plus pour commencer. */
+  function panier(state) {
+    const j = joursNotes(state), x = cleanOeufs(state.oeufs) || { o: 0, q: 0, b: Math.max(0, j - 6), a: 0, d: 0 };
+    return x.g ? x : { ...x, a: x.a + Math.floor(Math.max(0, j - x.b) / 3), b: Math.max(x.b, j), g: {} };
+  }
+  /* dispo : œufs à ouvrir ; os : ce qu'on peut dépenser ; n : ce qu'on a trouvé dans les œufs, sur « sur ». */
   function oeufs(state) {
-    const j = joursNotes(state), { o, q, b, a, d } = cleanOeufs(state.oeufs) || { o: 0, q: 0, b: Math.max(0, j - 2 * OEUF_JOURS), a: 0, d: 0 }, n = Math.max(0, j - b); // suivi commencé avant les œufs : trois au plus pour commencer
-    return { dispo: Math.max(0, 1 + Math.floor(n / OEUF_JOURS) + a + PALIERS.filter(x => x <= (state.flamme || 0)).length - o), dans: OEUF_JOURS - n % OEUF_JOURS, os: Math.max(0, q - d), n: dansOeuf.filter(x => (state.eus || []).includes(x)).length, sur: dansOeuf.length, o, q, b, a, d };
+    const x = panier(state), eus = 1 + x.a + Object.values(x.g).reduce((a, n) => a + n, 0) + PALIERS.filter(p => p <= (state.flamme || 0)).length;
+    return { ...x, dispo: Math.max(0, eus - x.o), os: Math.max(0, x.q - x.d), n: dansOeuf.filter(i => (state.eus || []).includes(i)).length, sur: dansOeuf.length };
+  }
+  const garde = ({ o, q, b, a, d, g }) => ({ o, q, b, a, d, g });
+  /* Deux appareils : le plus grand de chaque compte, et de chaque jour. Si un seul connaît les missions, l'autre passe d'abord à la nouvelle règle. */
+  function oeufsReunis(a, b) {
+    const neuf = !!(a.oeufs?.g || b.oeufs?.g), [x, y] = [a, b].map(s => s.oeufs && neuf ? panier(s) : cleanOeufs(s.oeufs)), max = (u, v, L) => Object.fromEntries(L.map(k => [k, Math.max(u?.[k] || 0, v?.[k] || 0)]));
+    return { ...max(x, y, ['o', 'q', 'b', 'a', 'd']), ...(neuf ? { g: max(x?.g, y?.g, [...new Set([...Object.keys(x?.g || {}), ...Object.keys(y?.g || {})])].sort()) } : {}) };
+  }
+  /* Les missions faites donnent leurs œufs, fois : 1, ou 2 avec Premium. Celles d'aujourd'hui, et celles d'hier (des pas reçus après minuit, un dîner noté le lendemain).
+     Ce qui est gagné reste gagné, même si on corrige la saisie ou si Premium s'arrête. Rend le nouveau panier, ou null si rien n'a changé. */
+  function oeufsJour(state, t, fois = 1) {
+    const x = panier(state), g = { ...x.g };
+    for (const d of cleanOeufs(state.oeufs)?.g ? [addDays(t, -1), t] : [t]) { const n = fois * Math.min(OEUFS_JOUR, missions(state, d).filter(m => m.ok).length); if (n > (g[d] || 0)) g[d] = n; }
+    return JSON.stringify(g) === JSON.stringify(x.g) ? null : garde({ ...x, g });
   }
   /* Un œuf ouvert : ce qu'il donne est rangé tout de suite, avant la fin de l'animation. */
-  function oeufOuvre(state, eus, os) { const { o, q, b, a, d } = oeufs(state); return { ...state, oeufs: { o: o + 1, q: q + os, b, a, d }, eus: [...new Set([...state.eus || [], ...eus])].filter(aSoi) }; }
+  function oeufOuvre(state, eus, os) { const x = oeufs(state); return { ...state, oeufs: garde({ ...x, o: x.o + 1, q: x.q + os }), eus: [...new Set([...state.eus || [], ...eus])].filter(aSoi) }; }
   /* Acheter avec ses os : « oeuf », ou une clé de BOUTIQUE. Pas assez d'os, ou déjà à soi : null, et rien ne change. */
   function achete(state, quoi) {
-    const { os, o, q, b, a, d } = oeufs(state), eus = state.eus || [], oeuf = quoi === 'oeuf', prix = oeuf ? OEUF_PRIX : Object.hasOwn(BOUTIQUE, quoi) && !eus.includes(quoi) ? BOUTIQUE[quoi] : Infinity;
-    return os < prix ? null : { ...state, oeufs: { o, q, b, a: a + (oeuf ? 1 : 0), d: d + prix }, ...(oeuf ? {} : { eus: [...eus, quoi] }) };
+    const x = oeufs(state), eus = state.eus || [], oeuf = quoi === 'oeuf', prix = oeuf ? OEUF_PRIX : Object.hasOwn(BOUTIQUE, quoi) && !eus.includes(quoi) ? BOUTIQUE[quoi] : Infinity;
+    return x.os < prix ? null : { ...state, oeufs: garde({ ...x, a: x.a + (oeuf ? 1 : 0), d: x.d + prix }), ...(oeuf ? {} : { eus: [...eus, quoi] }) };
   }
   /* eus : ce qu'on a trouvé dans les œufs ou acheté avec ses os, à soi avec ou sans Premium. Sans Premium, un choix Premium redevient celui de base ; un skin ou un objet de la boutique, lui, n'est dans aucune offre. Une récompense se porte avec ou sans Premium : l'écran « Mon dino » ne propose que celles qu'on a gagnées.
      eus = null : on ne vérifie que les noms (le look d'un ami, déjà vérifié par son appli, ou ce qui est enregistré). */
@@ -1381,6 +1408,6 @@ marmelade|confiture = 1 c. à soupe 20`;
     };
   }
 
-  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUF_JOURS, OEUF_PRIX, BOUTIQUE, PALIERS, flamme, noteJour, oeufs, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
+  return { LIMITES, MICROS, MICRO_MAX, microRef, microKey, microTable, microItem, microSum, microDays, goalOf, withKcal, checkMacros, advised, FIRST, setCommon, dayPlan, trainDay, DINO, DINO_FREE, cleanDino, OEUFS, OEUFS_JOUR, OEUF_PRIX, CHANCES, BOUTIQUE, PALIERS, flamme, noteJour, missions, oeufs, oeufsJour, oeufOuvre, achete, matchFood, plausible, realTdee, recal, months, lightWeek, regularity, records, monthCard, moisPlus, moisNotes, moisJours, dernierRecord, csv, e1rm, exMode, EX_LIM, MUSCLES, cleanExo, muscleVolume, daySessions, setSessions, cleanTpl, EXTRA, portions, spoony, cleanRecipe, recipeFood, pal, actOf, cleanSports, SPORT_MET, goalStatus, isDrink, merge, baseJours, bodyFat, navy, dayFoods, COMMON, norm, itemTotal, foodTotal, foodIndex, searchFoods, offItem, cleanItem, CALC_VERSION, refWeight, waist, iso, addDays, diffDays, isDate, r1, mean, values, avg7, lastWeight, validate, macros, advice, paceZones, paceLevel, computePlan, weekly, projection, sanitize , cleanEx, lastEx, badges, friendStats, joursNotes, note, serie, weekCard, monday, BADGES, PRIX, prixDe, pasOk, pasSemaine, defiBilan};
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

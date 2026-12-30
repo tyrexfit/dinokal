@@ -72,7 +72,7 @@ function nom(n) {
   return noms.get(n) || n;
 }
 function save() {
-  const gagne = acquisMaj(), feu = flammeMaj(); // trophées et récompenses (js/prix.js) : gagnés avant d'enregistrer, fêtés après
+  oeufsMaj(); const gagne = acquisMaj(), feu = flammeMaj(); // œufs des missions (js/oeufs.js), trophées et récompenses (js/prix.js) : gagnés avant d'enregistrer, fêtés après
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { toast(tx('Impossible d’enregistrer sur ce téléphone. Quitte la navigation privée et réessaie.'), 6000); return false; }
   if (Cloud.session()) { Cloud.setMeta({ ...Cloud.meta(), dirty: Date.now() }); queueSync(); }

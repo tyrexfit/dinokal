@@ -1,9 +1,8 @@
 /* La boutique : ce qu'on peut avoir avec ses os. Un œuf de plus, ou des couleurs et des accessoires qui ne se trouvent que là. Les prix sont dans Calc (OEUF_PRIX, BOUTIQUE).
-   Les os viennent des doubles, et de rien d'autre : ils ne se vendent pas, et Premium n'en donne pas. Un œuf reste une surprise, alors ses chances sont écrites avant l'achat.
+   Les os viennent des doubles, et de rien d'autre : ils ne se vendent pas. Un œuf reste une surprise, alors ses chances sont écrites avant l'achat.
    Ce fichier dessine l'onglet et ses fiches ; c'est jeu.js qui l'ouvre et qui enregistre (met, rafraichit, ouvre). */
 const Boutique = (() => {
-  const reste = 1 - NIVEAUX.reduce((a, N) => a + (N.sur ? 1 / N.sur : 0), 0); // Caillou : tout ce qui n'est pas plus rare
-  const chance = n => propre(tx('1 sur {n}', { n: pont.nf(Math.round(n ? NIVEAUX[n].sur : 1 / reste)) }));
+  const chance = n => propre(pont.chance(n));
   const prix = n => `<span class="prix">${pont.os}${propre(pont.nf(n))}</span>`, manque = n => propre(txn(n, 'Il te manque 1 os.', 'Il te manque {n} os.'));
   function page() {
     const { os } = pont.compte(), eus = pont.eus();
