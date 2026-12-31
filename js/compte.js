@@ -88,7 +88,7 @@ function bindAccount() {
    Sur iPhone, jamais Google sans Apple (règle 4.8 de l'App Store). Sur Android, Google seulement.
    GOOGLE_ID : identifiants publics créés dans Google Cloud. iPhone : client « iOS ». Android : client « Web » (c'est lui que Google demande).
    Vides : pas de bouton Google. Les mêmes identifiants vont dans Supabase, dans la liste « Client IDs » de Google. */
-const GOOGLE_ID = { ios: '', android: '' };
+const GOOGLE_ID = { ios: '407993985068-4qpr5c6ogpe9cr0si5hpji6ko97mkjdg.apps.googleusercontent.com', android: '' };
 const connexionOk = () => NATIF && !!Capacitor.isPluginAvailable?.('Connexion');
 let boutons = [];
 async function connexions() {
