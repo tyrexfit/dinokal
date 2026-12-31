@@ -5,7 +5,7 @@
    - Offres du store reconnues : annuel, mensuel, « à vie » (paquet LIFETIME) et Duo (paquet personnalisé nommé « duo », avec aussi le droit « duo »).
      Celles qui n'existent pas dans RevenueCat ne s'affichent pas. Mois offerts, Duo et places à vie : js/offres.js.
    - Avec un compte Dinokal, l'abonné RevenueCat porte l'identifiant du compte : l'abonnement suit sur un nouveau téléphone. */
-const RC_KEYS = { ios: 'appl_bahSOqbpiFsciQsiWovPRXLDgBw', android: '' }; // clés publiques « SDK » de RevenueCat (appl_… / goog_…), faites pour être dans l'appli. Android : à coller quand Google sera réglé
+const RC_KEYS = { ios: 'appl_bahSOqbpiFsciQsiWovPRXLDgBw', android: 'goog_HhQSlCHAKqjUqIMkDvhxXxNtdEl' }; // clés publiques « SDK » de RevenueCat (appl_… / goog_…), faites pour être dans l'appli
 const RC_ENT = 'premium', PREM = 'palier.premium';
 const LEGAL = { // obligatoires sur l'écran d'abonnement (Apple 3.1.2). Pages légales à publier sur dinokal.com avant l'envoi aux stores.
   get cgu() { return OS === 'ios' ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : pageLegale('conditions'); },
