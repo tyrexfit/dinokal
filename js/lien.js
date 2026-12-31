@@ -5,6 +5,8 @@
    Fichier partagé par l'appli et par la page i/ : aucune variable des autres fichiers. */
 /* Les adresses des boutiques, à remplir le jour de la sortie avec outils/liens.mjs. Vides : la page ouvre Dinokal dans le navigateur. */
 const BOUTIQUE = { ios: '', android: '' };
+/* Le téléphone qui lit la page : 'ios', 'android', ou '' pour un ordinateur. */
+const telephone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : '';
 /* false : le site est fermé aux nouvelles personnes. dinokal.com montre alors une page d'attente (attente, js/quiz.js) et les pages légales ; qui a déjà un suivi dans ce
    navigateur, ou un compte, le retrouve comme avant. Fermé quelques heures le 30 décembre 2026 (v60), rouvert le soir même (v61). Pour changer : une nouvelle version.
    Jamais fermé dans l'appli, ni sur l'ordinateur où on la prépare (127.0.0.1). */

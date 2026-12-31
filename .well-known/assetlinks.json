@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dinokal.app",
+      "sha256_cert_fingerprints": [
+        "25:A6:F9:0C:52:49:75:35:D9:97:F8:96:C5:60:2C:02:81:35:9D:69:AD:9A:9C:85:89:F1:D3:94:23:99:6C:97",
+        "7F:AF:E3:2A:2A:9F:03:14:EE:1B:D4:2D:D0:A0:C7:75:B3:D2:6C:67:D4:AB:B6:C6:65:2D:C0:71:CC:BE:99:F7"
+      ]
+    }
+  }
+]

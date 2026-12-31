@@ -350,6 +350,7 @@
   "Dinokal est sur iPhone": "Dinokal artık iPhone’da",
   "Bientôt dans l’App Store. Android suivra.": "Çok yakında App Store’da. Ardından Android gelecek.",
   "Installer Dinokal": "Dinokal’ı yükle",
+  "Continuer dans le navigateur": "Tarayıcıda devam et",
   "Une question ? {c}": "Aklına takılan bir şey mi var? {c}",
   "Pas encore de suivi sur ce compte.": "Bu hesapta henüz kayıtlı bir şey yok.",
   "J’ai un fichier de sauvegarde": "Yedek dosyam var",

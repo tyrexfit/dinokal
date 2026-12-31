@@ -5,7 +5,7 @@
   // La page s'ouvre dans la langue de qui invite : si le téléphone parle une autre langue disponible, on y passe (le « # » suit).
   const ici = document.documentElement.lang, dispo = T.langues.split(' '), veut = (navigator.languages || [navigator.language]).map(l => dispo.find(x => x.toLowerCase() === l.toLowerCase()) || dispo.find(x => x === l.slice(0, 2).toLowerCase())).find(Boolean);
   if (veut && veut !== ici && !location.search.includes('fixe')) location.replace(`${racine}i/${veut === 'fr' ? '' : veut + '/'}${location.hash}`);
-  const os = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : '';
+  const os = telephone();
   const REX = { c: 'vert', h: '', y: '', k: '', m: '' }, dino = (d, cls) => dinoSvg({ ...d, m: '' }, { xmas: false, dodo: false, cls });
   $('#duo').innerHTML = dino(i?.d || MINA, '') + dino(REX, 'mina');
   const suite = i ? lienEcrire(i) : '', web = racine + (suite ? '#ami=' + suite : ''), go = $('#go'), lien = os && BOUTIQUE[os], navi = () => { if (!siteFerme()) { $('#web').hidden = false; $('#web').href = web; } }; // « Continuer dans le navigateur » : seulement si le site est ouvert

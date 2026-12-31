@@ -350,6 +350,7 @@
   "Dinokal est sur iPhone": "Dinokal jest już na iPhonie",
   "Bientôt dans l’App Store. Android suivra.": "Już niedługo w App Store. Potem przyjdzie czas na Androida.",
   "Installer Dinokal": "Zainstaluj Dinokal",
+  "Continuer dans le navigateur": "Kontynuuj w przeglądarce",
   "Une question ? {c}": "Masz pytanie? {c}",
   "Pas encore de suivi sur ce compte.": "Na tym koncie nic jeszcze nie ma.",
   "J’ai un fichier de sauvegarde": "Mam plik kopii zapasowej",

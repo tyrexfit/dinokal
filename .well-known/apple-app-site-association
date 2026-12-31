@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "7X2ML866AU.com.dinokal.app"
+        ],
+        "components": [
+          {
+            "/": "/i/*",
+            "comment": "Invitations au défi de pas"
+          }
+        ]
+      }
+    ]
+  }
+}

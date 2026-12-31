@@ -52,13 +52,13 @@ const PACE = {
 /* Tout premier écran : ce que fait Dinokal, en trois lignes, avant la première question. On peut déjà choisir la couleur de Rex,
    essayer l'IA sur une photo (si l'essai sans compte est ouvert), et répondre à l'invitation d'un ami. Aucun compte demandé ici. */
 function accueil() {
-  const inv = invite();
+  const inv = invite(), store = !NATIF && !inv && BOUTIQUE[telephone()]; // store : sur le site, une fois l'appli sortie, on propose d'abord de l'installer
   const li = [['barres', 'Tes calories et tes protéines, selon ton corps et ton sport'], ['photo', 'Tes repas notés vite : recherche, code-barres ou photo'], ['courbe', 'Un bilan chaque semaine, d’après ton vrai poids']];
   view.innerHTML = `<div class="hello">${inv ? inviteDuo(inv) : dinoSvg({ ...myDino(), m: '' }, { cls: 'hi wave', act: 'wave' })}
     <div class="pal" role="group" aria-label="${tx('Couleur de ton dino')}">${Calc.DINO_FREE.c.map(c => `<button type="button" data-pc="${c}" aria-pressed="${myDino().c === c}" aria-label="${tx(DINO_COL[c][0])}"><i style="background:${DINO_COL[c][1]}"></i></button>`).join('')}</div>
     <h1>${inv ? tx('{n} te lance un défi de pas !', { n: esc(inviteQui(inv)) }) : tx('Bienvenue sur Dinokal')}</h1><p>${inv ? tx('Qui marchera le plus cette semaine ? D’abord quelques questions pour ton plan, puis tu rejoins le défi.') : tx('Moi c’est Rex ! Je t’aide à perdre du poids, à en prendre ou juste à mieux manger, avec des chiffres calculés pour toi.')}</p>
     <ul class="card">${li.map(([d, t]) => `<li>${ico(d)}<span>${tx(t)}</span></li>`).join('')}</ul>
-    <button class="btn" id="go0">${inv ? tx('Relever le défi') : tx('C’est parti')}</button><button type="button" class="btn ghost" id="ia0" style="margin-top:12px" hidden>${tx('Essayer d’abord sur mon repas')}</button><p class="mut small">${tx('Gratuit pour commencer. Sans pub.')}</p>
+    ${store ? `<a class="btn" href="${store}" style="display:grid;place-items:center;text-decoration:none;margin-bottom:12px">${tx('Installer Dinokal')}</a>` : ''}<button class="btn${store ? ' ghost' : ''}" id="go0">${inv ? tx('Relever le défi') : store ? tx('Continuer dans le navigateur') : tx('C’est parti')}</button><button type="button" class="btn ghost" id="ia0" style="margin-top:12px" hidden>${tx('Essayer d’abord sur mon repas')}</button><p class="mut small">${tx('Gratuit pour commencer. Sans pub.')}</p>
     <button type="button" class="link" id="login0">${tx('J’ai déjà un compte')}</button>${inv ? '' : `<button type="button" class="link" id="inv0">${tx('J’ai une invitation')}</button>`}<button type="button" class="link" id="restore">${tx('J’ai un fichier de sauvegarde')}</button><p>${infoLink()}</p></div>`;
   view.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { draft.dino = { ...DINO_DEF, c: b.dataset.pc }; mesure('rex'); render(false); dinoHop(inv ? view.querySelector('.mina') : undefined); });
   if (aiOn && essaiLeft()) Cloud.canTry().catch(() => false).then(ok => { const b = $('#ia0'); if (ok && b) { b.hidden = false; b.onclick = () => { day = today(); food = { v: 'write', essai: true }; render(); }; } });
