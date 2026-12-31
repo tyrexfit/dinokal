@@ -23,7 +23,7 @@
  "La connexion a échoué. Réessaie, ou utilise ton e-mail.": "La connexion a échoué. Réessaie, ou utilise ton courriel.",
  "<b>Continuer avec Apple ou Google</b> : Dinokal reçoit ton e-mail et un identifiant de compte. Apple ou Google sait que tu utilises Dinokal, mais ne reçoit rien de ton suivi.": "<b>Continuer avec Apple ou Google</b> : Dinokal reçoit ton courriel et un identifiant de compte. Apple ou Google sait que tu utilises Dinokal, mais ne reçoit rien de ton suivi.",
  "<b>Continuer avec Google</b> : Dinokal reçoit ton e-mail, ton nom et le lien de ta photo de profil, mais ne se sert que de l’e-mail. Google sait que tu utilises Dinokal, mais ne reçoit rien de ton suivi.": "<b>Continuer avec Google</b> : Dinokal reçoit ton courriel, ton nom et le lien de ta photo de profil, mais ne se sert que du courriel. Google sait que tu utilises Dinokal, mais ne reçoit rien de ton suivi.",
- "Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.": "Entre ton courriel : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.",
+ "Crée ton compte ou connecte-toi avec ton e-mail : tu reçois un code, sans mot de passe. Tes progrès sont sauvegardés en ligne, et tu les retrouves même si tu changes de téléphone.": "Crée ton compte ou connecte-toi avec ton courriel : tu reçois un code, sans mot de passe. Tes progrès sont sauvegardés en ligne, et tu les retrouves même si tu changes de téléphone.",
  "Code reçu par e-mail": "Code reçu par courriel",
  "Ton e-mail": "Ton courriel",
  "Changer d’e-mail": "Changer de courriel",

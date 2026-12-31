@@ -146,7 +146,7 @@
  "Compte supprimé. Tes données restent sur ce téléphone.": "Cuenta eliminada. Tus datos se quedan en este celular.",
  "Pas de connexion internet. Réessaie quand tu as du réseau.": "No hay conexión a internet. Inténtalo cuando tengas señal.",
  "Un code à 6 chiffres a été envoyé à {m}. Il peut mettre une minute à arriver : regarde aussi dans les spams.": "Enviamos un código de 6 dígitos a {m}. Puede tardar un minuto en llegar: mira también en el spam.",
- "Entre ton e-mail : tu recevras un code pour te connecter, sans mot de passe. Tes données seront copiées en ligne, et tu les retrouveras sur un autre téléphone.": "Escribe tu correo: recibirás un código para entrar, sin contraseña. Tus datos se copiarán en línea y los recuperarás en otro celular.",
+ "Crée ton compte ou connecte-toi avec ton e-mail : tu reçois un code, sans mot de passe. Tes progrès sont sauvegardés en ligne, et tu les retrouves même si tu changes de téléphone.": "Crea tu cuenta o inicia sesión con tu correo: recibes un código, sin contraseña. Tu progreso se guarda en línea y lo recuperas aunque cambies de celular.",
  "Code reçu par e-mail": "Código recibido por correo",
  "Ton e-mail": "Tu correo",
  "Changer d’e-mail": "Cambiar de correo",
